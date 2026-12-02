@@ -175,3 +175,33 @@ window.ReelFetch = (function () {
 
   return { parseUrl: parseUrl, info: info, num: num, pretty: pretty };
 })();
+(function(){
+if(window.__rareThumb)return;window.__rareThumb=1;
+var st=document.createElement('style');st.id='rare-thumb-style';
+st.textContent='.rare-grid-thumb{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important;gap:9px!important}.rare-card--thumb{padding:0!important;gap:0!important;display:block;overflow:hidden}.rare-card__cover{position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;background:linear-gradient(160deg,#EDE9FB,#DCD4F6);border-radius:13px 13px 0 0}.rare-card__img{display:block;width:100%;height:100%;object-fit:cover}.rare-card__ph{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#7A6BB8}.rare-card__badges{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap}.rare-card__top-badge{padding:3px 8px;border-radius:7px;background:#6C5CE7;color:#fff;font-size:10.5px;font-weight:900}.rare-card__rank{padding:3px 7px;border-radius:7px;background:rgba(23,20,43,.72);color:#fff;font-size:10.5px;font-weight:800}.rare-card__wait{padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#7A6BB8;font-size:10.5px;font-weight:800}.rare-card__play{position:absolute;right:8px;bottom:34px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(23,20,43,.55);color:#fff;font-size:10px}.rare-card__views{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:7px;background:rgba(23,20,43,.72);color:#fff;font-size:11px;font-weight:800}.rare-card__body{display:grid;gap:5px;padding:10px 12px 12px}.rare-card__t{font-size:13px;font-weight:750;color:#1B1830;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rare-card__foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.rare-card__who{font-size:11px;font-weight:800;color:#5443C9}.rare-card__stat{font-size:11px;font-weight:700;color:#7A7590}.rare-card__cat2{font-size:10.5px;font-weight:700;color:#B0ACC0}';
+document.head.appendChild(st);
+function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n(v){var s=String(v==null?'':v).replace(/[,\s]/g,'');if(!s)return null;var m=s.match(/^([\d.]+)(만|천|억|k|m)?$/i);if(!m)return null;var x=parseFloat(m[1]);if(isNaN(x))return null;var u=(m[2]||'').toLowerCase();if(u==='만'||u==='m')x*=10000;else if(u==='천'||u==='k')x*=1000;else if(u==='억')x*=100000000;return x}
+function o(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+function h(v){return v!=null&&String(v).trim()!==''}
+function build(){
+var host=document.getElementById('rare-host');if(!host)return;
+var grid=host.querySelector('.rare-list__grid');if(!grid)return;
+if(grid.getAttribute('data-v2'))return;
+var items=[];try{items=JSON.parse(localStorage.getItem('sfs.reelreq.v1')||'[]')}catch(x){return}
+if(!items.length)return;
+var rk=items.filter(function(i){return n(o(i.metrics).likes)!=null}).sort(function(a,b){return n(o(b.metrics).likes)-n(o(a.metrics).likes)});
+grid.className='rare-list__grid rare-grid-thumb';
+grid.innerHTML=items.map(function(it){
+var d=it.status==='completed',m=o(it.metrics),mt=o(it.meta),r=0;
+for(var k=0;k<rk.length;k++)if(rk[k].id===it.id)r=k+1;
+var t=d&&h(o(it.analysis).verdict)?String(o(it.analysis).verdict):(h(mt.caption)?String(mt.caption).split('\n')[0]:(h(mt.author)?'@'+mt.author:String(it.url||'')));
+if(t.length>60)t=t.slice(0,59)+'…';
+var v=h(m.views)?String(m.views):'',l=h(m.likes)?String(m.likes):'',c=h(m.comments)?String(m.comments):'';
+return '<button class="rare-card rare-card--thumb" data-rare-open="'+e(it.id)+'"><span class="rare-card__cover">'+(h(mt.thumbnail)?'<img class="rare-card__img" src="'+e(mt.thumbnail)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="rare-card__ph">'+e(String(it.cat||'릴스').split('·')[0])+'</span>')+'<span class="rare-card__badges">'+(r&&r<=3?'<span class="rare-card__top-badge">TOP '+r+'</span>':'')+(r>3?'<span class="rare-card__rank">'+r+'위</span>':'')+(!d?'<span class="rare-card__wait">요청됨</span>':'')+'</span><span class="rare-card__play">▶</span>'+(v?'<span class="rare-card__views">▶ '+e(v)+'</span>':(l?'<span class="rare-card__views">♥ '+e(l)+'</span>':''))+'</span><span class="rare-card__body"><span class="rare-card__t">'+e(t)+'</span><span class="rare-card__foot">'+(h(mt.author)?'<span class="rare-card__who">@'+e(mt.author)+'</span>':'')+(l?'<span class="rare-card__stat">♥ '+e(l)+'</span>':'')+(c?'<span class="rare-card__stat">💬 '+e(c)+'</span>':'')+'</span><span class="rare-card__cat2">'+e(it.cat||'업종 미지정')+'</span></span></button>';
+}).join('');
+grid.setAttribute('data-v2','1');
+}
+function go(){build();if(typeof MutationObserver!=='undefined'){new MutationObserver(build).observe(document.body,{childList:true,subtree:true})}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
