@@ -149,6 +149,7 @@ window.ReelLibrary = (function () {
 
     bind();
     main.scrollTop = 0;
+    window.scrollTo({ top: 0 });
   }
 
   function renderGrid() {
