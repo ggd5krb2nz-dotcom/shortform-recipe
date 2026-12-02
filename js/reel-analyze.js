@@ -1,4 +1,4 @@
-/* ─────────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────────
    숏폼레시피 스튜디오 — 🔍 터진 릴스 뜯어보기 (4단계)
    ─────────────────────────────────────────────────────────────
    · 릴스 링크 + 업종 + 좋아요·댓글·팔로워(선택)를 넣어 분석을 요청하고,
@@ -41,6 +41,7 @@ window.ReelAnalyze = (function () {
     } catch (e) { return []; }
   }
   var state = { items: read() };
+  var lastFetched = null;   /* 🔗 자동 가져오기 결과 (아직 저장 전) */
   function write() {
     try { localStorage.setItem(KEY, JSON.stringify(state.items)); } catch (e) {}
   }
@@ -113,6 +114,10 @@ window.ReelAnalyze = (function () {
           '<span class="rare-field__k">릴스 링크 <i>*</i></span>' +
           '<input class="input" id="rare-url" type="url" placeholder="https://www.instagram.com/reel/…" autocomplete="off" spellcheck="false" />' +
           '<span class="rare-field__h">인스타그램 릴스 주소를 그대로 붙여 주세요. (프로필에서 공유 → 링크 복사)</span>' +
+          '<span class="rare-fetchbar">' +
+            '<button type="button" class="btn btn--soft btn--sm" data-rare-fetch="1">🔗 링크로 자동 가져오기</button>' +
+            '<span class="rare-fetchmsg" id="rare-fetchmsg"></span>' +
+          '</span>' +
         '</label>' +
         '<label class="rare-field">' +
           '<span class="rare-field__k">업종</span>' +
@@ -154,6 +159,48 @@ window.ReelAnalyze = (function () {
     }, 80);
   }
 
+  /* ── 🔗 링크로 자동 가져오기 ─────────────────────────────────── */
+  function setFetchMsg(msg, warn) {
+    var el = document.getElementById('rare-fetchmsg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'rare-fetchmsg' + (warn ? ' is-warn' : (msg ? ' is-ok' : ''));
+  }
+  function fillField(id, val) {
+    var el = document.getElementById(id);
+    if (el && val) el.value = val;
+  }
+  function autoFetch(btn) {
+    var F = window.ReelFetch;
+    if (!F) { toast('자동 수집 모듈을 불러오지 못했어요 · 새로고침해 주세요', { warn: true }); return; }
+    var raw = S((document.getElementById('rare-url') || {}).value).trim();
+    var p = F.parseUrl(raw);
+    if (!p.ok) { setFetchMsg(p.error, true); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '가져오는 중…'; }
+    setFetchMsg('인스타그램에서 정보를 가져오고 있어요…');
+    F.info(raw).then(function (r) {
+      lastFetched = r;
+      fillField('rare-likes', r.metrics.likes);
+      fillField('rare-comments', r.metrics.comments);
+      fillField('rare-views', r.metrics.views);
+      var noteEl = document.getElementById('rare-note');
+      if (noteEl && !S(noteEl.value).trim() && r.caption) noteEl.value = r.caption;
+      var urlEl = document.getElementById('rare-url');
+      if (urlEl) urlEl.value = r.url;
+      var bits = [];
+      if (r.author) bits.push('@' + r.author);
+      if (r.metrics.likes) bits.push('좋아요 ' + r.metrics.likes);
+      if (r.metrics.comments) bits.push('댓글 ' + r.metrics.comments);
+      if (!r.metrics.views) bits.push('조회수는 공개 화면에 없어 비워 뒀어요');
+      setFetchMsg('가져왔어요 · ' + (bits.join(' · ') || '기본 정보만 확인됨'));
+      toast('릴스 정보를 채웠어요 · 저장을 눌러 목록에 넣어 주세요', { ms: 3000 });
+    }).catch(function (err) {
+      setFetchMsg((err && err.message) || '가져오지 못했어요', true);
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '🔗 링크로 자동 가져오기'; }
+    });
+  }
+
   function readForm() {
     return {
       url: S((document.getElementById('rare-url') || {}).value).trim(),
@@ -184,6 +231,15 @@ window.ReelAnalyze = (function () {
       cat: data.cat,
       note: data.note,
       metrics: data.metrics,
+      meta: (lastFetched && lastFetched.url === data.url) ? {
+        author: lastFetched.author || '',
+        authorUrl: lastFetched.authorUrl || '',
+        caption: lastFetched.caption || '',
+        thumbnail: lastFetched.thumbnail || '',
+        date: lastFetched.date || '',
+        source: lastFetched.source || '',
+        fetchedAt: lastFetched.fetchedAt || ''
+      } : null,
       analysis: null
     };
     state.items.push(item);
@@ -522,6 +578,11 @@ window.ReelAnalyze = (function () {
       metrics: O(item.metrics), hook3s: {}, scenes: [], captions: { lines: [], note: '' },
       sound: null, comments: null, verdict: '', drafts: []
     };
+    var meta = O(item.meta);
+    var metaLine = [];
+    if (has(meta.author)) metaLine.push('@' + esc(meta.author));
+    if (has(meta.date)) metaLine.push(esc(meta.date));
+    if (has(meta.source)) metaLine.push(esc(meta.source) + '에서 자동 수집');
     var req = '<div class="rare-hero">' +
       '<div class="rare-hero__top">' +
         '<span class="pill ' + (done ? 'pill--ok' : 'pill--wait') + '"><i class="pill__dot"></i>' + (done ? '분석 완료' : '요청됨') + '</span>' +
@@ -529,6 +590,8 @@ window.ReelAnalyze = (function () {
         (item.url ? '<a class="rare-hero__url" href="' + esc(item.url) + '" target="_blank" rel="noopener">원본 릴스 열기 ↗</a>' : '') +
       '</div>' +
       '<p class="rare-hero__t">' + esc(done && has(a.verdict) ? trim(a.verdict, 90) : (item.cat ? item.cat + ' 릴스 분석' : '릴스 분석')) + '</p>' +
+      (has(meta.thumbnail) ? '<img class="rare-thumb" src="' + esc(meta.thumbnail) + '" alt="' + esc(meta.author || '릴스') + ' 썸네일" loading="lazy" referrerpolicy="no-referrer" />' : '') +
+      (metaLine.length ? '<p class="rare-hero__src">' + metaLine.join(' · ') + '</p>' : '') +
       '<div class="rare-metrics">' + metricChips(item) + '</div>' +
       (has(item.note) ? '<p class="rare-hero__note">메모 · ' + nl2br(item.note) + '</p>' : '') +
     '</div>';
@@ -600,7 +663,7 @@ window.ReelAnalyze = (function () {
             '<span class="pill ' + (done ? 'pill--ok' : 'pill--wait') + '">' + (done ? '분석 완료' : '요청됨') + '</span>' +
             '<span class="rare-card__cat">' + esc(it.cat || '업종 미지정') + '</span>' +
           '</span>' +
-          '<span class="rare-card__t">' + esc(done && has(it.analysis.verdict) ? trim(it.analysis.verdict, 54) : trim(it.url.replace(/^https?:\/\/(www\.)?/, ''), 46)) + '</span>' +
+          '<span class="rare-card__t">' + esc(done && has(it.analysis.verdict) ? trim(it.analysis.verdict, 54) : (has(O(it.meta).author) ? '@' + S(O(it.meta).author) + ' · ' : '') + trim(it.url.replace(/^https?:\/\/(www\.)?/, ''), 40)) + '</span>' +
           '<span class="rare-card__meta">' + (r ? '팔로워 대비 반응 ' + r.rate.toFixed(1) + '%' : (has(O(it.metrics).views) ? '조회 ' + esc(it.metrics.views) : '조회수 확인 불가/비공개')) + '</span>' +
           '<span class="rare-card__go">' + (done ? '7가지 분석 보기' : '기본 구조 프리뷰 보기') + ' →</span>' +
         '</button>';
@@ -714,6 +777,9 @@ window.ReelAnalyze = (function () {
 
     var sub = t.closest('[data-rare-submit]');
     if (sub) { e.preventDefault(); submitRequest(); return; }
+
+    var ftc = t.closest('[data-rare-fetch]');
+    if (ftc) { e.preventDefault(); autoFetch(ftc); return; }
 
     var cg = t.closest('[data-rare-chatgpt]');
     if (cg) {
