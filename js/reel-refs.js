@@ -682,6 +682,3 @@ window.REEL_REFS = {
     }
   ]
 };
-**주소창에 이걸 그대로 치세요.**
-
-`github.com/ggd5krb2nz-dotcom/shortform-recipe/edit/main/js/reel-refs.js`
