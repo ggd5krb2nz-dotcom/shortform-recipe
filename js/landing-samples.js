@@ -1154,3 +1154,235 @@ window.LP_SAMPLES = {
   Object.keys(S).forEach(function (k) { try { delete S[k]; } catch (e) {} });
   Object.keys(out).forEach(function (k) { S[k] = out[k]; });
 })();
+/* ══════════════════════════════════════════════════════════════
+   프리미엄 테마 시안 3종 + 사진 매칭 수정
+   landing-samples.js 맨 끝에 통째로 붙여넣으세요
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var S = window.LP_SAMPLES;
+  var R = window.LPRender;
+  if (!S) return;
+
+  /* ── 1. 테마별 예시 사진이 실제로 나오게 고칩니다 ──────────────
+     렌더러는 사진을 page_data.example_photo 로만 찾습니다.
+     새 테마는 그 값이 비어 있어서 기본 사진으로 떨어지고 있었습니다. */
+  var THEME_PHOTO = {
+    cream: 'pilates', rose: 'nail', clean: 'laundry', dark: 'frame09', cafe: 'cafe',
+    interior: 'interior', clinic: 'clinic', lawyer: 'lawyer', exportcar: 'exportcar',
+    flower: 'flower', stay: 'stay', academy: 'academy',
+    atelier: 'https://images.pexels.com/photos/5974012/pexels-photo-5974012.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    noir: 'https://images.pexels.com/photos/8851561/pexels-photo-8851561.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    sage: 'https://images.pexels.com/photos/7593193/pexels-photo-7593193.jpeg?auto=compress&cs=tinysrgb&w=1600'
+  };
+
+  function seedPhoto(raw) {
+    try {
+      if (raw && typeof raw === 'object' && !raw.example_photo) {
+        var t = (R && R.themeOf) ? R.themeOf(raw.theme) : raw.theme;
+        var m = THEME_PHOTO[t];
+        if (!m) return raw;
+        if (m.indexOf('http') === 0) {
+          /* 업종 사진이 외부 주소면 hero_image 로 넣습니다 (직접 올린 사진이 없을 때만) */
+          if (!raw.hero_image) raw.hero_image = m;
+        } else {
+          raw.example_photo = m;
+        }
+      }
+    } catch (e) {}
+    return raw;
+  }
+
+  if (R && typeof R.docHtml === 'function' && !R.__photoSeeded) {
+    R.__photoSeeded = 1;
+    var baseDoc = R.docHtml;
+    R.docHtml = function (raw, opts) {
+      seedPhoto(raw);
+      return baseDoc.apply(R, arguments);
+    };
+    if (typeof R.bodyHtml === 'function') {
+      var baseBody = R.bodyHtml;
+      R.bodyHtml = function (raw, opts) {
+        seedPhoto(raw);
+        return baseBody.apply(R, arguments);
+      };
+    }
+  }
+
+  /* ── 2. 시안별 사진이 업종과 맞는지 한 번 더 맞춥니다 ──────────
+     예전 시안 중 세무회계(tax)가 병원 사진을 쓰고 있었습니다. */
+  var SAMPLE_PHOTO = {
+    pilates: 'pilates', nail: 'nail', laundry: 'laundry', frame09: 'frame09',
+    cafe: 'cafe', interior: 'interior', clinic: 'clinic', lawyer: 'lawyer',
+    exportcar: 'exportcar', flower: 'flower', stay: 'stay', academy: 'academy',
+    tax: 'lawyer',        /* 전문직·상담 → 서재 사진 */
+    derma: 'clinic',      /* 병원·의원 → 진료실 사진 */
+    usedcar: 'exportcar', /* 자동차 → 차량 사진 */
+    atelier: 'https://images.pexels.com/photos/5974012/pexels-photo-5974012.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    noir: 'https://images.pexels.com/photos/8851561/pexels-photo-8851561.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    sage: 'https://images.pexels.com/photos/7593193/pexels-photo-7593193.jpeg?auto=compress&cs=tinysrgb&w=1600'
+  };
+
+  Object.keys(SAMPLE_PHOTO).forEach(function (k) {
+    var s0 = S[k];
+    if (!s0 || !s0.page) return;
+    var v = SAMPLE_PHOTO[k];
+    if (v.indexOf('http') === 0) {
+      s0.page.hero_image = v;
+      delete s0.page.example_photo;
+    } else {
+      s0.page.example_photo = v;
+      s0.page.hero_image = '';
+    }
+  });
+
+  /* ── 2. 새 테마 시안 3종 추가 ───────────────────────────── */
+  if (S.__premiumSamples) return;
+  S.__premiumSamples = 1;
+
+  var ADD = {
+    atelier: {
+      key: 'atelier',
+      lpCat: 'life',
+      label: '아뜰리에 봄',
+      toneLabel: '아뜰리에 아이보리',
+      industry: '공방·원목가구',
+      page: {
+        version: 1,
+        name: '아뜰리에 봄',
+        eyebrow: '울산 중구 · 원목 가구 제작',
+        tagline: '빠르게 만들지 않고\n오래 쓰게 만듭니다',
+        theme: 'atelier',
+        menu_title: '제작 항목',
+        hero_image: 'https://images.pexels.com/photos/5974012/pexels-photo-5974012.jpeg?auto=compress&cs=tinysrgb&w=1600',
+        example_photo: 'flower',
+        story: {
+          title: '주문 전에\n제작 기간을 알려드립니다',
+          body: '모든 제품은 주문을 받은 뒤 하나씩 만듭니다.\n\n제작 기간은 평균 3주, 원목 종류에 따라 달라집니다. 주문하시기 전에 정확한 날짜를 말씀드리고, 만드는 중간 사진도 보내 드려요. 기다리는 시간이 아깝지 않게요.'
+        },
+        features: [
+          { t: '1:1 제작 상담', d: '원목 종류와 사이즈를 직접 보고 정합니다.' },
+          { t: '제작 사진 공유', d: '만드는 과정을 사진으로 보내 드려요.' },
+          { t: '평생 A/S', d: '목재가 갈라지면 평생 무상으로 고쳐 드립니다.' }
+        ],
+        menu: [
+          { name: '원목 사이드테이블', price: '280,000원', note: '3주 · 오크' },
+          { name: '원목 의자', price: '190,000원', note: '2주 · 월넛' },
+          { name: '주문제작 수납장', price: '600,000원~', note: '실측 후 견적' }
+        ],
+        menu_note: '주문제작 · 제작 기간 평균 3주',
+        quote: {
+          text: '급하게 만든 가구가 아니라, 오래 쓸 가구를 사고 싶었어요.',
+          from: '김O현 · 신혼집 의자'
+        },
+        badges: ['원목가구', '주문제작', '평생 A/S'],
+        cta: { label: '카톡으로 상담하기', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 중구 성남동 00, 1층',
+          hours: '화–토 11:00 – 19:00',
+          note: '일·월 휴무 · 공방 방문은 예약제'
+        },
+        contact: { phone: '052-000-0000', detail: '인스타 DM @atelier.bom' }
+      }
+    },
+
+    noir: {
+      key: 'noir',
+      lpCat: 'premium',
+      label: '레스토랑 누아',
+      toneLabel: '누아르 샴페인',
+      industry: '다이닝·레스토랑',
+      page: {
+        version: 1,
+        name: '레스토랑 누아',
+        eyebrow: '울산 남구 · 코스 요리',
+        tagline: '여섯 개의 코스,\n한 번에 앉아서',
+        theme: 'noir',
+        menu_title: '코스 안내',
+        hero_image: 'https://images.pexels.com/photos/8851561/pexels-photo-8851561.jpeg?auto=compress&cs=tinysrgb&w=1600',
+        example_photo: 'cafe',
+        story: {
+          title: '코스는\n계절마다 바뀝니다',
+          body: '제철 재료로만 구성합니다. 예약하실 때 알레르기와 드시지 못하는 재료를 미리 알려 주세요.\n\n하루 열두 석만 받습니다. 예약 없이 오시면 자리가 없을 수 있어요.'
+        },
+        features: [
+          { t: '하루 12석', d: '예약제로만 운영합니다.' },
+          { t: '제철 코스', d: '계절마다 메뉴가 완전히 바뀝니다.' },
+          { t: '알레르기 대응', d: '미리 알려 주시면 코스를 조정합니다.' }
+        ],
+        menu: [
+          { name: '디너 코스 (6코스)', price: '120,000원', note: '1인 · 페어링 별도' },
+          { name: '런치 코스 (4코스)', price: '65,000원', note: '주중 한정' },
+          { name: '와인 페어링', price: '55,000원', note: '4잔' }
+        ],
+        menu_note: '예약제 · 하루 12석 · 3일 전까지 취소 가능',
+        quote: {
+          text: '기념일에 갔는데, 한 접시씩 나올 때마다 설명을 해 주셔서 좋았어요.',
+          from: '박O진 · 결혼기념일'
+        },
+        badges: ['코스요리', '예약제', '12석'],
+        cta: { label: '예약 문의하기', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 남구 삼산로 00, 2층',
+          hours: '화–일 18:00 – 23:00',
+          note: '월요일 휴무 · 예약제로만 운영'
+        },
+        contact: { phone: '052-000-0000', detail: '카카오톡 채널 @누아' }
+      }
+    },
+
+    sage: {
+      key: 'sage',
+      lpCat: 'beauty',
+      label: '고요 요가',
+      toneLabel: '세이지 스파',
+      industry: '요가·웰니스',
+      page: {
+        version: 1,
+        name: '고요 요가',
+        eyebrow: '울산 중구 · 소수정예 요가',
+        tagline: '숨을 고르는\n한 시간',
+        theme: 'sage',
+        menu_title: '수업 안내',
+        hero_image: 'https://images.pexels.com/photos/7593193/pexels-photo-7593193.jpeg?auto=compress&cs=tinysrgb&w=1600',
+        example_photo: 'pilates',
+        story: {
+          title: '수업은\n여덟 명까지만',
+          body: '한 클래스에 여덟 명까지만 받습니다. 처음 오시는 분은 개인 자세를 먼저 확인한 뒤 수업에 들어갑니다.\n\n매트와 소도구는 모두 준비되어 있어요. 몸이 불편한 곳이 있으면 미리 말씀해 주세요.'
+        },
+        features: [
+          { t: '8명 정원', d: '한 클래스에 여덟 명까지만 받습니다.' },
+          { t: '첫 방문 자세 확인', d: '들어가기 전에 개인 자세를 먼저 봅니다.' },
+          { t: '매트·소도구 무료', d: '준비물 없이 오시면 됩니다.' }
+        ],
+        menu: [
+          { name: '주 2회 클래스', price: '160,000원', note: '한 달 · 8회' },
+          { name: '개인 레슨 (10회)', price: '500,000원', note: '1:1 · 60분' },
+          { name: '1회 체험', price: '25,000원', note: '첫 방문' }
+        ],
+        menu_note: '8명 정원 · 매트와 소도구 무료',
+        quote: {
+          text: '여덟 명이라 선생님이 제 자세를 매번 봐 주세요. 그것만으로도 달라요.',
+          from: '이O아 · 6개월째'
+        },
+        badges: ['소수정예', '요가', '체험 가능'],
+        cta: { label: '체험 수업 신청', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 중구 옥교동 00, 3층',
+          hours: '평일 07:00 – 21:00 · 토 09:00 – 13:00',
+          note: '일요일 휴무 · 수업은 예약제'
+        },
+        contact: { phone: '052-000-0000', detail: '인스타 DM @goyo.yoga' }
+      }
+    }
+  };
+
+  /* 새 시안을 맨 앞에 놓아 눈에 띄게 합니다 */
+  var out = {};
+  ['atelier', 'noir', 'sage'].forEach(function (k) { out[k] = ADD[k]; });
+  Object.keys(S).forEach(function (k) {
+    if (k !== '__premiumSamples' && !out[k]) out[k] = S[k];
+  });
+  Object.keys(S).forEach(function (k) { try { delete S[k]; } catch (e) {} });
+  Object.keys(out).forEach(function (k) { S[k] = out[k]; });
+})();
