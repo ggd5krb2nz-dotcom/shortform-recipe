@@ -2109,3 +2109,503 @@ window.LP_SAMPLES = {
     if (k.charAt(0) === '_') { try { delete S[k]; } catch (e) {} }
   });
 })();
+/* ══════════════════════════════════════════════════════════════
+   프리미엄 테마 시안 3종 + 사진 매칭 수정
+   landing-samples.js 맨 끝에 통째로 붙여넣으세요
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var S = window.LP_SAMPLES;
+  var R = window.LPRender;
+  if (!S) return;
+
+  /* ── 1. 테마별 예시 사진이 실제로 나오게 고칩니다 ──────────────
+     렌더러는 사진을 page_data.example_photo 로만 찾습니다.
+     새 테마는 그 값이 비어 있어서 기본 사진으로 떨어지고 있었습니다. */
+  var THEME_PHOTO = {
+    cream: 'pilates', rose: 'nail', clean: 'laundry', dark: 'frame09', cafe: 'cafe',
+    interior: 'interior', clinic: 'clinic', lawyer: 'lawyer', exportcar: 'exportcar',
+    flower: 'flower', stay: 'stay', academy: 'academy',
+    atelier: 'https://images.pexels.com/photos/7563458/pexels-photo-7563458.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    noir: 'https://images.pexels.com/photos/37307284/pexels-photo-37307284.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    sage: 'https://assets.lummi.ai/assets/QmdK6iuGczJZkPRAREGydGmBeTJTxRFRxdhKjRbSkifxpS'
+  };
+
+  function seedPhoto(raw) {
+    try {
+      if (raw && typeof raw === 'object' && !raw.example_photo) {
+        var t = (R && R.themeOf) ? R.themeOf(raw.theme) : raw.theme;
+        var m = THEME_PHOTO[t];
+        if (!m) return raw;
+        if (m.indexOf('http') === 0) {
+          /* 업종 사진이 외부 주소면 hero_image 로 넣습니다 (직접 올린 사진이 없을 때만) */
+          if (!raw.hero_image) raw.hero_image = m;
+        } else {
+          raw.example_photo = m;
+        }
+      }
+    } catch (e) {}
+    return raw;
+  }
+
+  if (R && typeof R.docHtml === 'function' && !R.__photoSeeded) {
+    R.__photoSeeded = 1;
+    var baseDoc = R.docHtml;
+    R.docHtml = function (raw, opts) {
+      seedPhoto(raw);
+      return baseDoc.apply(R, arguments);
+    };
+    if (typeof R.bodyHtml === 'function') {
+      var baseBody = R.bodyHtml;
+      R.bodyHtml = function (raw, opts) {
+        seedPhoto(raw);
+        return baseBody.apply(R, arguments);
+      };
+    }
+  }
+
+  /* ── 2. 시안별 사진이 업종과 맞는지 한 번 더 맞춥니다 ──────────
+     예전 시안 중 세무회계(tax)가 병원 사진을 쓰고 있었습니다. */
+  var SAMPLE_PHOTO = {
+    pilates: 'pilates', nail: 'nail', laundry: 'laundry', frame09: 'frame09',
+    cafe: 'cafe', interior: 'interior', clinic: 'clinic', lawyer: 'lawyer',
+    exportcar: 'exportcar', flower: 'flower', stay: 'stay', academy: 'academy',
+    tax: 'lawyer',        /* 전문직·상담 → 서재 사진 */
+    derma: 'clinic',      /* 병원·의원 → 진료실 사진 */
+    usedcar: 'exportcar', /* 자동차 → 차량 사진 */
+    atelier: 'https://images.pexels.com/photos/7563458/pexels-photo-7563458.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    noir: 'https://images.pexels.com/photos/37307284/pexels-photo-37307284.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    sage: 'https://assets.lummi.ai/assets/QmdK6iuGczJZkPRAREGydGmBeTJTxRFRxdhKjRbSkifxpS'
+  };
+
+  Object.keys(SAMPLE_PHOTO).forEach(function (k) {
+    var s0 = S[k];
+    if (!s0 || !s0.page) return;
+    var v = SAMPLE_PHOTO[k];
+    if (v.indexOf('http') === 0) {
+      s0.page.hero_image = v;
+      delete s0.page.example_photo;
+    } else {
+      s0.page.example_photo = v;
+      s0.page.hero_image = '';
+    }
+  });
+
+  /* ── 2. 새 테마 시안 3종 추가 ─────────────────────────────
+     같은 블록이 파일에 여러 번 붙어 있을 수 있습니다.
+     그때는 가장 최근 판(버전이 높은 것)이 이깁니다. */
+  var VER = 11;
+  if ((window.__lpSamplesVer || 0) >= VER) return;
+  window.__lpSamplesVer = VER;
+  S.__premiumSamples = 1;
+
+  var ADD = {
+    atelier: {
+      key: 'atelier',
+      lpCat: 'life',
+      label: '아뜰리에 봄',
+      toneLabel: '아뜰리에 아이보리',
+      industry: '공방·원목가구',
+      page: {
+        version: 1,
+        name: '아뜰리에 봄',
+        eyebrow: '울산 중구 · 원목 가구 제작',
+        tagline: '빠르게 만들지 않고\n오래 쓰게 만듭니다',
+        theme: 'atelier',
+        menu_title: '제작 항목',
+        hero_image: 'https://images.pexels.com/photos/7563458/pexels-photo-7563458.jpeg?auto=compress&cs=tinysrgb&w=1600',
+        example_photo: 'flower',
+        story: {
+          title: '주문 전에\n제작 기간을 알려드립니다',
+          body: '모든 제품은 주문을 받은 뒤 하나씩 만듭니다.\n\n제작 기간은 평균 3주, 원목 종류에 따라 달라집니다. 주문하시기 전에 정확한 날짜를 말씀드리고, 만드는 중간 사진도 보내 드려요. 기다리는 시간이 아깝지 않게요.'
+        },
+        features: [
+          { t: '1:1 제작 상담', d: '원목 종류와 사이즈를 직접 보고 정합니다.' },
+          { t: '제작 사진 공유', d: '만드는 과정을 사진으로 보내 드려요.' },
+          { t: '평생 A/S', d: '목재가 갈라지면 평생 무상으로 고쳐 드립니다.' }
+        ],
+        menu: [
+          { name: '원목 사이드테이블', price: '280,000원', note: '3주 · 오크' },
+          { name: '원목 의자', price: '190,000원', note: '2주 · 월넛' },
+          { name: '주문제작 수납장', price: '600,000원~', note: '실측 후 견적' }
+        ],
+        menu_note: '주문제작 · 제작 기간 평균 3주',
+        quote: {
+          text: '급하게 만든 가구가 아니라, 오래 쓸 가구를 사고 싶었어요.',
+          from: '김O현 · 신혼집 의자'
+        },
+        badges: ['원목가구', '주문제작', '평생 A/S'],
+        cta: { label: '카톡으로 상담하기', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 중구 성남동 00, 1층',
+          hours: '화–토 11:00 – 19:00',
+          note: '일·월 휴무 · 공방 방문은 예약제'
+        },
+        contact: { phone: '052-000-0000', detail: '인스타 DM @atelier.bom' }
+      }
+    },
+
+    noir: {
+      key: 'noir',
+      lpCat: 'dining',
+      label: '레스토랑 누아',
+      toneLabel: '누아르 샴페인',
+      industry: '다이닝·레스토랑',
+      page: {
+        version: 1,
+        name: '레스토랑 누아',
+        eyebrow: '울산 남구 · 코스 요리',
+        tagline: '여섯 개의 코스,\n한 번에 앉아서',
+        theme: 'noir',
+        menu_title: '코스 안내',
+        hero_image: 'https://images.pexels.com/photos/37307284/pexels-photo-37307284.jpeg?auto=compress&cs=tinysrgb&w=1600',
+        example_photo: 'cafe',
+        story: {
+          title: '코스는\n계절마다 바뀝니다',
+          body: '제철 재료로만 구성합니다. 예약하실 때 알레르기와 드시지 못하는 재료를 미리 알려 주세요.\n\n하루 열두 석만 받습니다. 예약 없이 오시면 자리가 없을 수 있어요.'
+        },
+        features: [
+          { t: '하루 12석', d: '예약제로만 운영합니다.' },
+          { t: '제철 코스', d: '계절마다 메뉴가 완전히 바뀝니다.' },
+          { t: '알레르기 대응', d: '미리 알려 주시면 코스를 조정합니다.' }
+        ],
+        menu: [
+          { name: '디너 코스 (6코스)', price: '120,000원', note: '1인 · 페어링 별도' },
+          { name: '런치 코스 (4코스)', price: '65,000원', note: '주중 한정' },
+          { name: '와인 페어링', price: '55,000원', note: '4잔' }
+        ],
+        menu_note: '예약제 · 하루 12석 · 3일 전까지 취소 가능',
+        quote: {
+          text: '기념일에 갔는데, 한 접시씩 나올 때마다 설명을 해 주셔서 좋았어요.',
+          from: '박O진 · 결혼기념일'
+        },
+        badges: ['코스요리', '예약제', '12석'],
+        cta: { label: '예약 문의하기', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 남구 삼산로 00, 2층',
+          hours: '화–일 18:00 – 23:00',
+          note: '월요일 휴무 · 예약제로만 운영'
+        },
+        contact: { phone: '052-000-0000', detail: '카카오톡 채널 @누아' }
+      }
+    },
+
+    sage: {
+      key: 'sage',
+      lpCat: 'beauty',
+      label: '고요 요가',
+      toneLabel: '세이지 스파',
+      industry: '요가·웰니스',
+      page: {
+        version: 1,
+        name: '고요 요가',
+        eyebrow: '울산 중구 · 소수정예 요가',
+        tagline: '숨을 고르는\n한 시간',
+        theme: 'sage',
+        menu_title: '수업 안내',
+        hero_image: 'https://assets.lummi.ai/assets/QmdK6iuGczJZkPRAREGydGmBeTJTxRFRxdhKjRbSkifxpS',
+        example_photo: 'pilates',
+        story: {
+          title: '수업은\n여덟 명까지만',
+          body: '한 클래스에 여덟 명까지만 받습니다. 처음 오시는 분은 개인 자세를 먼저 확인한 뒤 수업에 들어갑니다.\n\n매트와 소도구는 모두 준비되어 있어요. 몸이 불편한 곳이 있으면 미리 말씀해 주세요.'
+        },
+        features: [
+          { t: '8명 정원', d: '한 클래스에 여덟 명까지만 받습니다.' },
+          { t: '첫 방문 자세 확인', d: '들어가기 전에 개인 자세를 먼저 봅니다.' },
+          { t: '매트·소도구 무료', d: '준비물 없이 오시면 됩니다.' }
+        ],
+        menu: [
+          { name: '주 2회 클래스', price: '160,000원', note: '한 달 · 8회' },
+          { name: '개인 레슨 (10회)', price: '500,000원', note: '1:1 · 60분' },
+          { name: '1회 체험', price: '25,000원', note: '첫 방문' }
+        ],
+        menu_note: '8명 정원 · 매트와 소도구 무료',
+        quote: {
+          text: '여덟 명이라 선생님이 제 자세를 매번 봐 주세요. 그것만으로도 달라요.',
+          from: '이O아 · 6개월째'
+        },
+        badges: ['소수정예', '요가', '체험 가능'],
+        cta: { label: '체험 수업 신청', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+        place: {
+          address: '울산 중구 옥교동 00, 3층',
+          hours: '평일 07:00 – 21:00 · 토 09:00 – 13:00',
+          note: '일요일 휴무 · 수업은 예약제'
+        },
+        contact: { phone: '052-000-0000', detail: '인스타 DM @goyo.yoga' }
+      }
+    }
+  };
+
+  /* 새 시안을 맨 앞에 놓아 눈에 띄게 합니다 */
+  var out = {};
+  ['atelier', 'noir', 'sage'].forEach(function (k) { out[k] = ADD[k]; });
+  Object.keys(S).forEach(function (k) {
+    if (k !== '__premiumSamples' && !out[k]) out[k] = S[k];
+  });
+  Object.keys(S).forEach(function (k) { try { delete S[k]; } catch (e) {} });
+  Object.keys(out).forEach(function (k) { S[k] = out[k]; });
+
+  /* 앞선 판이 남긴 내부 표시(__ 로 시작)는 목록에서 빼 둡니다 */
+  Object.keys(S).forEach(function (k) {
+    if (k.charAt(0) === '_') { try { delete S[k]; } catch (e) {} }
+  });
+
+  /* ── 3. 사진을 여러 장, 크기와 위치를 달리해 배치 ────────────────
+     · 히어로 아래 전폭 띠 사진
+     · 본문 중간 2단 사진(큰 세로 + 작은 정사각, 높이 어긋남)
+     · 마무리 직전 작은 인셋 사진 + 설명
+     새 테마 3종은 업종에 맞는 사진을 여러 장 쓰고,
+     나머지 시안은 원래 사진을 다른 비율로 한 번 더 씁니다. */
+  var GALLERY = {
+    atelier: {
+      band: 'https://images.pexels.com/photos/12277128/pexels-photo-12277128.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      bandCap: '원목 수납장과 의자',
+      duo: [
+        'https://images.pexels.com/photos/11011890/pexels-photo-11011890.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        'https://images.pexels.com/photos/29546532/pexels-photo-29546532.jpeg?auto=compress&cs=tinysrgb&w=1000'
+      ],
+      inset: 'https://images.pexels.com/photos/7563458/pexels-photo-7563458.jpeg?auto=compress&cs=tinysrgb&w=600',
+      insetT: '작업실 풍경',
+      insetD: '원목을 고르고 다듬는 자리입니다. 상담은 이 공방에서 합니다.'
+    },
+    noir: {
+      band: 'https://images.pexels.com/photos/6154067/pexels-photo-6154067.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      bandCap: '저녁 상차림',
+      duo: [
+        'https://images.pexels.com/photos/35420084/pexels-photo-35420084.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        'https://images.pexels.com/photos/2899737/pexels-photo-2899737.jpeg?auto=compress&cs=tinysrgb&w=1000'
+      ],
+      inset: 'https://images.pexels.com/photos/37307284/pexels-photo-37307284.jpeg?auto=compress&cs=tinysrgb&w=600',
+      insetT: '열두 석 다이닝',
+      insetD: '한 번에 열두 분만 앉습니다. 테이블 간격을 넓게 두었습니다.'
+    },
+    sage: {
+      band: 'https://images.pexels.com/photos/38470685/pexels-photo-38470685.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      bandCap: '수업 공간',
+      duo: [
+        'https://images.pexels.com/photos/7011939/pexels-photo-7011939.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        'https://images.pexels.com/photos/8437013/pexels-photo-8437013.jpeg?auto=compress&cs=tinysrgb&w=1000'
+      ],
+      inset: 'https://images.pexels.com/photos/7318664/pexels-photo-7318664.jpeg?auto=compress&cs=tinysrgb&w=600',
+      insetT: '매트와 소도구',
+      insetD: '매트·블록·담요는 모두 준비되어 있습니다. 준비물 없이 오세요.'
+    }
+  };
+
+  var GX_CSS = [
+    '.lp-gx--band{margin:0 -24px}',
+    '.lp-gx--band figure{margin:0;position:relative;aspect-ratio:21/9;overflow:hidden;background:var(--soft)}',
+    '.lp-gx--band img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.lp-gx--band figcaption{position:absolute;right:14px;bottom:12px;font-size:10.5px;letter-spacing:.06em;color:#fff;background:rgba(12,12,16,.46);padding:4px 11px;border-radius:999px;backdrop-filter:blur(4px)}',
+    '.lp-gx--duo{display:grid;grid-template-columns:1.22fr .82fr;gap:10px;align-items:start;margin:30px 0 8px}',
+    '.lp-gx--duo figure{margin:0;overflow:hidden;background:var(--soft)}',
+    '.lp-gx--duo figure:first-child{aspect-ratio:4/5}',
+    '.lp-gx--duo figure:last-child{aspect-ratio:1/1;margin-top:34px}',
+    '.lp-gx--duo img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.lp-gx--inset{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:26px 0 4px;padding:13px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}',
+    '.lp-gx--inset figure{margin:0;aspect-ratio:1/1;overflow:hidden;border-radius:calc(var(--radius) - 2px);background:var(--soft)}',
+    '.lp-gx--inset img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.lp-gx--inset p{margin:0;font-size:12.5px;line-height:1.62;color:var(--muted)}',
+    '.lp-gx--inset b{display:block;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:3px;letter-spacing:-.01em}',
+    '@media (max-width:520px){.lp-gx--band{margin:0 -20px}.lp-gx--duo{grid-template-columns:1fr 1fr;gap:8px}.lp-gx--duo figure:last-child{margin-top:20px}.lp-gx--inset{grid-template-columns:76px 1fr;gap:11px}}'
+  ].join('');
+
+  function gxAfterNth(html, needle, n, add) {
+    var i = -1, k = 0;
+    while (k < n) { i = html.indexOf(needle, i + 1); if (i < 0) return html; k++; }
+    var end = i + needle.length;
+    return html.slice(0, end) + add + html.slice(end);
+  }
+
+  function gxPhotoOf(raw, opts) {
+    try {
+      if (raw && raw.hero_image) return raw.hero_image;
+      var t = (R.themeOf) ? R.themeOf(raw.theme) : raw.theme;
+      return R.examplePhotoUrl(t, { baseUrl: (opts && opts.baseUrl) || location.href }) || '';
+    } catch (e) { return ''; }
+  }
+
+  function patchGallery(R) {
+    if (!R || typeof R.docHtml !== 'function' || R.__gxPatched) return !!R;
+    R.__gxPatched = 1;
+    var gxBaseDoc = R.docHtml;
+    R.docHtml = function (raw, opts) {
+      var html = gxBaseDoc.apply(R, arguments);
+      try {
+        opts = opts || {};
+        if (opts.mini) return html;                     /* 작은 미리보기에는 넣지 않습니다 */
+        var theme = (R.themeOf) ? R.themeOf(raw && raw.theme) : (raw && raw.theme);
+        var g = GALLERY[theme];
+        if (!g) return html;   /* 새 시안 3종에만 넣습니다 */
+        var band = '<div class="lp-gx lp-gx--band"><figure><img src="' + R.esc(g.band) +
+          '" alt="" loading="lazy" />' +
+          (g.bandCap ? '<figcaption>' + R.esc(g.bandCap) + '</figcaption>' : '') +
+          '</figure></div>';
+        html = html.replace('</header>', '</header>' + band);
+
+        if (g.duo && g.duo.length === 2) {
+          var duo = '<div class="lp-gx lp-gx--duo">' +
+            '<figure><img src="' + R.esc(g.duo[0]) + '" alt="" loading="lazy" /></figure>' +
+            '<figure><img src="' + R.esc(g.duo[1]) + '" alt="" loading="lazy" /></figure></div>';
+          html = gxAfterNth(html, '</section>', 2, duo);
+        }
+
+        if (g.inset) {
+          var inset = '<div class="lp-gx lp-gx--inset"><figure><img src="' + R.esc(g.inset) +
+            '" alt="" loading="lazy" /></figure><p><b>' + R.esc(g.insetT) + '</b>' + R.esc(g.insetD) + '</p></div>';
+          var at = html.indexOf('<section class="lp-close');
+          if (at > 0) html = html.slice(0, at) + inset + html.slice(at);
+        }
+
+        html = html.replace('</style>', GX_CSS + '</style>');
+      } catch (e) {}
+      return html;
+    };
+    return true;
+  }
+
+  /* landing-samples.js 는 landing-render.js 보다 먼저 실행됩니다.
+     렌더러가 준비되는 순간(또는 잠시 뒤)에 붙입니다. */
+  if (!patchGallery(window.LPRender)) {
+    try {
+      var _gd = Object.getOwnPropertyDescriptor(window, 'LPRender');
+      var _prevSet = _gd && _gd.set;
+      var _cur = window.LPRender;
+      Object.defineProperty(window, 'LPRender', {
+        configurable: true, enumerable: true,
+        get: function () { return _cur; },
+        set: function (v) {
+          if (_prevSet) { try { _prevSet.call(window, v); } catch (e) {} }
+          _cur = v;
+          try { patchGallery(v); } catch (e) {}
+        }
+      });
+    } catch (e) {
+      var _gn = 0;
+      var _gi = setInterval(function () {
+        if (patchGallery(window.LPRender) || ++_gn > 900) clearInterval(_gi);
+      }, 16);
+    }
+  }
+
+
+
+  /* ── 4. 시안 카드의 업종·특징 줄에 포인트 색 ──────────────────
+     카드마다 "분류 · 톤 · 업종" 세 조각이 한 줄로 나옵니다.
+     분류는 업종별 색 배지, 톤은 보라, 업종은 그 배지 색으로 칠합니다.
+     주의: 분류 이름 자체에 가운뎃점이 들어갑니다(일상·체험형).
+     그래서 ' · ' (앞뒤 공백 있는 점)로만 나눕니다. */
+  var CAT_COLOR = {
+    '신뢰·상담형': '#3B5BDB',
+    '프리미엄 의료형': '#0E8C82',
+    '전후·사례형': '#B4661B',
+    '사례·증거형': '#6D4BC7',
+    '다이닝·외식형': '#A8522B',
+    '뷰티·웰니스형': '#BE3F76',
+    '일상·체험형': '#2F7D4F'
+  };
+
+  var META_CSS = [
+    '.sflp-sample__meta .lp-cat__tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.8px;font-weight:800;letter-spacing:-.01em;color:#fff;background:var(--catc,#6C5CE7)}',
+    '.sflp-sample__meta .lp-meta-tone{color:#6C5CE7;font-weight:700}',
+    '.sflp-sample__meta .lp-meta-ind{color:var(--catc,#6C5CE7);font-weight:700;opacity:.92}',
+    '.sflp-sample__meta .lp-meta-dot{color:#C9C3D8;margin:0 5px}',
+    '.detail__sub .lp-cat__tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.8px;font-weight:800;color:#fff;background:var(--catc,#6C5CE7)}',
+    '.detail__sub .lp-meta-tone{color:#6C5CE7;font-weight:700}',
+    '.detail__sub .lp-meta-ind{color:var(--catc,#6C5CE7);font-weight:700}'
+  ].join('');
+
+  /* 필터 목록에 '다이닝·외식형'을 넣습니다 (없을 때만) */
+  (function () {
+    try {
+      var cats = window.LPRender && window.LPRender.LP_CATS;
+      if (!cats || !cats.length) return;
+      for (var i = 0; i < cats.length; i++) if (cats[i].k === 'dining') return;
+      var at = -1;
+      for (var j = 0; j < cats.length; j++) if (cats[j].k === 'life') { at = j; break; }
+      var item = { k: 'dining', label: '다이닝·외식형', note: '레스토랑·다이닝·바' };
+      if (at < 0) cats.push(item); else cats.splice(at, 0, item);
+    } catch (e) {}
+  })();
+
+  function escMeta(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function paintCardMeta(el) {
+    if (el.getAttribute('data-gxmeta') === '1') return;
+    var b = el.querySelector('.lp-cat__tag');
+    if (!b) return;
+    var cat = b.textContent.trim();
+    if (!cat) return;
+    var clone = el.cloneNode(true);
+    var cb = clone.querySelector('.lp-cat__tag');
+    if (cb) cb.parentNode.removeChild(cb);
+    var rest = clone.textContent.split(/\s+·\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var c = CAT_COLOR[cat] || '#6C5CE7';
+    var h = '<b class="lp-cat__tag">' + escMeta(cat) + '</b>';
+    if (rest[0]) h += '<span class="lp-meta-dot">·</span><span class="lp-meta-tone">' + escMeta(rest[0]) + '</span>';
+    if (rest[1]) h += '<span class="lp-meta-dot">·</span><span class="lp-meta-ind">' + escMeta(rest[1]) + '</span>';
+    el.innerHTML = h;
+    el.style.setProperty('--catc', c);
+    el.setAttribute('data-gxmeta', '1');
+  }
+
+  /* 상세 머리줄: [예시 시안][분류][톤][업종][저장되지 않음] 다섯 조각 */
+  function paintDetailMeta(el) {
+    if (el.getAttribute('data-gxmeta') === '1') return;
+    var spans = el.querySelectorAll('span');
+    if (spans.length < 4) return;
+    var catEl = null, i;
+    for (i = 0; i < spans.length; i++) {
+      if (CAT_COLOR[spans[i].textContent.trim()]) { catEl = spans[i]; break; }
+    }
+    if (!catEl) return;
+    var idx = Array.prototype.indexOf.call(spans, catEl);
+    var c = CAT_COLOR[catEl.textContent.trim()];
+    catEl.className = 'lp-cat__tag';
+    if (spans[idx + 1]) spans[idx + 1].className = 'lp-meta-tone';
+    if (spans[idx + 2]) spans[idx + 2].className = 'lp-meta-ind';
+    el.style.setProperty('--catc', c);
+    el.setAttribute('data-gxmeta', '1');
+  }
+
+  function paintAllMeta() {
+    try {
+      var cards = document.querySelectorAll('.sflp-sample__meta');
+      for (var i = 0; i < cards.length; i++) { try { paintCardMeta(cards[i]); } catch (e) {} }
+      var dets = document.querySelectorAll('.detail__sub');
+      for (var j = 0; j < dets.length; j++) { try { paintDetailMeta(dets[j]); } catch (e) {} }
+    } catch (e) {}
+  }
+
+  function bootMeta() {
+    try {
+      if (!document.head) return;
+      if (!document.querySelector('style[data-gxmeta]')) {
+        var st = document.createElement('style');
+        st.setAttribute('data-gxmeta', '1');
+        st.textContent = META_CSS;
+        document.head.appendChild(st);
+      }
+      paintAllMeta();
+      if (window.MutationObserver && document.body && !window.__gxMetaMo) {
+        window.__gxMetaMo = new MutationObserver(function () { paintAllMeta(); });
+        window.__gxMetaMo.observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+  }
+
+  if (typeof document !== 'undefined') {
+    bootMeta();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootMeta);
+    }
+    var _mt = 0;
+    var _mi = setInterval(function () {
+      bootMeta();
+      if (++_mt > 40) clearInterval(_mi);
+    }, 250);
+  }
+
+})();
