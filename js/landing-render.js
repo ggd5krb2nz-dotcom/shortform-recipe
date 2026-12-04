@@ -1005,7 +1005,7 @@ window.LPRender = (function () {
 '.lp .lp-tab{appearance:none;background:transparent;border:0;border-right:1px solid var(--line);padding:14px 10px 13px;text-align:left;cursor:pointer;font-family:inherit;color:var(--muted);transition:background .16s,color .16s}',
 '.lp .lp-tab:last-child{border-right:0}',
 '.lp .lp-tab__n{display:block;font-size:14px;font-weight:700;letter-spacing:-.02em}',
-'.lp .lp-tab__s{display:block;margin-top:3px;font-size:11.2px;line-height:1.5;opacity:.8}',
+'.lp .lp-tab__s{display:block;margin-top:3px;font-size:11.2px;line-height:1.5;opacity:.8;word-break:keep-all}',
 '.lp .lp-tab.is-on{background:var(--accent);color:var(--accent-ink)}',
 '.lp .lp-pane{display:none;grid-template-columns:1fr;gap:0}',
 '.lp .lp-pane.is-on{display:grid}',
@@ -1111,11 +1111,11 @@ window.LPRender = (function () {
     else {
       if (p.place.hours) bits.push('<b>OPEN</b>' + esc(p.place.hours));
       var note = p.announce.note || p.place.note;
-      if (note) bits.push('<span class="lp-open__note">' + esc(note) + '</span>');
+      if (note) bits.push('<span class="lp-open__note"><span aria-hidden="true"> · </span>' + esc(note) + '</span>');
       else if (p.place.online_only) bits.push('<b>ONLINE</b>' + esc(ctaLabel(p)) + '은 온라인으로 받습니다');
     }
     if (!bits.length) return '';
-    return '<div class="lp-open"><div class="lp-open__in">' + bits.join(' <span aria-hidden="true">·</span> ') + '</div>' +
+    return '<div class="lp-open"><div class="lp-open__in">' + bits.join('') + '</div>' +
       '<button class="lp-open__x" type="button" aria-label="안내 닫기" onclick="var o=this.parentNode;o.parentNode.removeChild(o);">&times;</button></div>';
   }
 
@@ -1243,10 +1243,6 @@ window.LPRender = (function () {
         var first = S(p.story.body).split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
         var cut = first.search(/[가-힣][.]/);
         if (cut > 10 && cut < 130) first = first.slice(0, cut + 2);
-        if (first.length > 34) {
-          var sp = first.slice(0, 34).lastIndexOf(' ');
-          first = (sp > 12 ? first.slice(0, sp) : first.slice(0, 32)).replace(/[,·"']+$/, '') + '…';
-        }
         if (first) side.push('<p class="lp-hero__lead">' + esc(first) + '</p>');
       }
     }
@@ -1370,7 +1366,7 @@ window.LPRender = (function () {
         'var ps=r.querySelectorAll(&quot;.lp-pane&quot;);for(var k=0;k<ps.length;k++){ps[k].className=ps[k].className.replace(&quot; is-on&quot;,&quot;&quot;);' +
         'if(ps[k].getAttribute(&quot;data-i&quot;)===b.getAttribute(&quot;data-i&quot;))ps[k].className+=&quot; is-on&quot;}">' +
         '<span class="lp-tab__n">' + esc(t.name) + '</span>' +
-        (t.sub ? '<span class="lp-tab__s">' + esc(t.sub) + '</span>' : '') +
+        (t.sub ? '<span class="lp-tab__s">' + esc(t.sub).replace(/(\d[\d,.]*[가-힣a-zA-Z%]+)/g, '<span style="white-space:nowrap">$1</span>') + '</span>' : '') +
       '</button>';
     }).join('');
     var panes = items.map(function (t, i) {
