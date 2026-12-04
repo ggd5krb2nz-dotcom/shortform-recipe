@@ -1117,11 +1117,11 @@ window.LPRender = (function () {
 
 /* — 히어로 틀 — */
 '.lp .lp-hero--art{position:relative;display:flex;flex-direction:column;justify-content:flex-end;',
-'  margin:0 calc(50% - 50vw);padding:0;min-height:clamp(500px,84vh,740px);overflow:hidden;',
+'  margin:0;width:100%;padding:0;min-height:clamp(500px,84vh,740px);overflow:hidden;',
 '  background:var(--bg);isolation:isolate}',
 '.lp .lp-hero--art .lp-hero__in{position:relative;z-index:3;display:block;width:100%;',
 '  max-width:var(--maxw);margin:0 auto;padding:clamp(40px,6vw,72px) var(--pad-x) clamp(26px,3.6vw,44px)}',
-'.lp .lp-hero--art .lp-heroimg{position:absolute;inset:0;z-index:0;margin:0;width:100%;height:100%;background:var(--soft)}',
+'.lp .lp-hero--art .lp-heroimg{position:absolute;inset:0;z-index:0;margin:0;width:100%;height:100%;background:var(--soft);border-radius:0;overflow:hidden}',
 '.lp .lp-hero--art .lp-heroimg img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}',
 '.lp .lp-hero--art .lp-hero__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;',
 '  background:linear-gradient(180deg,rgba(var(--scrim),0) 0%,rgba(var(--scrim),.04) 16%,',
@@ -1133,10 +1133,11 @@ window.LPRender = (function () {
 
 /* — 모던: 카피 아래로 사진을 붙입니다 — */
 '.lp .lp-hero--split.lp-hero--art{justify-content:flex-start;min-height:0;overflow:visible;background:var(--bg)}',
+'.lp.lp--agency .lp-hero--split.lp-hero--art{background:linear-gradient(140deg,#5B4BE0 0%,#7A66F0 52%,#A98CFF 100%)}',
 '.lp .lp-hero--split.lp-hero--art .lp-hero__in{order:1;max-width:var(--maxw);',
 '  padding:clamp(26px,4.2vw,52px) var(--pad-x) clamp(20px,2.6vw,30px)}',
 '.lp .lp-hero--split.lp-hero--art .lp-heroimg{position:relative;inset:auto;order:2;height:clamp(300px,44vw,540px);',
-'  margin:0;width:100%;background:var(--soft)}',
+'  margin:0;width:100%;background:var(--soft);border-radius:0}',
 '.lp .lp-hero--split.lp-hero--art .lp-heroimg img{object-position:50% 52%}',
 '.lp .lp-hero--split.lp-hero--art .lp-hero__scrim{display:none}',
 '.lp .lp-hero__badge{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(14px,2.6vw,28px);z-index:4;',
@@ -1317,7 +1318,7 @@ window.LPRender = (function () {
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
     var modern = isModern(layout);
     /* 히어로 = 사진 + 글 한 덩어리. 사진을 깔고 그 위에 스크림·글을 올립니다. */
-    var h = ['<header class="lp-hd">', navHtml(p, link), '</header>',
+    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div></header>',
       '<div class="lp-hero lp-hero--art' + (band ? ' lp-hero--band' : '') + (modern ? ' lp-hero--split' : '') + '">',
       '<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
         (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>',
@@ -1736,7 +1737,7 @@ window.LPRender = (function () {
     var photo = photoOf(p, opts);
     var layout = layoutOf(p.theme);
     var secs = [];
-    secs.push(heroHtml(p, photo, link, tel));
+    var hero = heroHtml(p, photo, link, tel);
     if (p.stats.length) secs.push('<div class="lp-statsec">' + statsHtml(p) + '</div>');
     secs.push(storyHtml(p));
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
@@ -1754,7 +1755,7 @@ window.LPRender = (function () {
     secs.push(closeHtml(p, link, tel));
     secs.push(footHtml(p));
     return '<div class="lp lp--' + layout + '" data-theme="' + p.theme + '" id="top">' +
-      openBar(p) + '<div class="lp-wrap">' + secs.join('') + '</div>' +
+      openBar(p) + hero + '<div class="lp-wrap">' + secs.join('') + '</div>' +
       fabHtml(p, link, tel) + barHtml(p, link, tel) + '</div>';
   }
 
