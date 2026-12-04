@@ -1157,6 +1157,16 @@ window.LPRender = (function () {
 
 /* — 2단 쇼케이스·후기: 사진과 글의 높이·간격을 맞춤 — */
 '@media (min-width:820px){',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__in{display:grid;grid-template-columns:1.12fr .88fr;',
+'    column-gap:clamp(24px,4vw,64px);align-items:end}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__main{grid-column:1;grid-row:1}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side{grid-column:2;grid-row:1;align-self:end;padding-bottom:4px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__lead{margin-top:0}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__meta{margin-top:12px;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__meta i{display:none}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__foot{grid-column:1/-1;grid-row:2;margin-top:clamp(16px,2vw,24px);',
+'    display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__foot .lp-hero-cta,.lp .lp-hero--split.lp-hero--art .lp-hero__foot .lp-poster__chips{margin-top:0}',
 '  .lp .lp-svc__item{grid-template-columns:1.04fr .96fr;gap:clamp(22px,3.2vw,48px);align-items:stretch}',
 '  .lp .lp-svc__media{height:100%;min-height:clamp(260px,26vw,380px);aspect-ratio:auto}',
 '  .lp .lp-svc__body{display:flex;flex-direction:column;justify-content:center;padding:clamp(6px,1.2vw,20px) 0}',
