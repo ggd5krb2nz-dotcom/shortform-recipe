@@ -31,6 +31,8 @@
   var client = null;
   var busy = false;
   var currentId = null;
+  var currentSession = null;
+  var booted = false;
   var listeners = [];
   var rateUntil = 0;
 
@@ -132,6 +134,8 @@
     var id = session && session.user ? session.user.id : null;
     var changed = id !== currentId;
     currentId = id;
+    currentSession = session || null;
+    booted = true;
 
     if (id) {
       hideGate();
@@ -265,7 +269,14 @@
         return (res && res.data && res.data.session) || null;
       }).catch(function () { return null; });
     },
-    onChange: function (cb) { if (typeof cb === 'function') listeners.push(cb); },
+    onChange: function (cb) {
+      if (typeof cb !== 'function') return;
+      listeners.push(cb);
+      if (booted) {
+        var s = currentSession;
+        setTimeout(function () { try { cb(s); } catch (e) { console.warn('[auth]', e); } }, 0);
+      }
+    },
     signOut: signOut
   };
 
