@@ -1241,7 +1241,7 @@ window.LPRender = (function () {
       if (head2.lead) side.push('<p class="lp-hero__lead">' + nl2br(head2.lead) + '</p>');
       else if (modern && p.story.body) {
         var first = S(p.story.body).split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
-        var cut = first.search(/[가-힣][.]\s/);
+        var cut = first.search(/[가-힣][.]/);
         if (cut > 10 && cut < 80) first = first.slice(0, cut + 1);
         if (first.length > 78) first = first.slice(0, 76).replace(/[,·]$/, '') + '…';
         if (first) side.push('<p class="lp-hero__lead">' + esc(first) + '</p>');
