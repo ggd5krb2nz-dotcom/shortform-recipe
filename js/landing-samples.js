@@ -4477,3 +4477,147 @@ window.LP_SAMPLES = {
     merge(s.page, EX[k]);
   });
 })();
+
+/* ══════════════════════════════════════════════════════════════
+   VER 21 · 탭 선택 카드 + 일정 담당 (2026-12-04)
+   ─ 반듯 이사 톤: 탭을 누르면 사진·조건표가 바뀌는 선택 카드
+   ─ 일정표에 담당(누가 하는지)과 사진을 붙입니다.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var VER = 21;
+  if ((window.__lpxTabs || 0) >= VER) return;
+  window.__lpxTabs = VER;
+  var S = window.LP_SAMPLES;
+  if (!S) return;
+
+  function set(k, obj) {
+    var s = S[k];
+    if (!s || !s.page) return;
+    Object.keys(obj).forEach(function (f) { s.page[f] = obj[f]; });
+  }
+
+  /* ── 인테리어: 평형 탭 ───────────────────────────────── */
+  set('interior', {
+    tabs_title: '우리 집은 어느 쪽인가요',
+    tabs_note: '평수와 짐의 양에 따라 걸리는 날이 다릅니다. 같은 평수라도 골조 방식에 따라 하루쯤 더 걸릴 수 있어요.',
+    tabs_cta: '이 조건으로 견적 문의',
+    tabs: [
+      {
+        name: '원룸 · 10평 이하',
+        sub: '1일 · 기본 시공',
+        image: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        rows: [
+          { k: '대상', v: '원룸 · 오피스텔' },
+          { k: '소요', v: '1일 (도배+장판)' },
+          { k: '인원', v: '2명' },
+          { k: '추가 비용', v: '바탕 보수 시 별도' },
+          { k: '가격', v: '350만원부터' }
+        ]
+      },
+      {
+        name: '20–24평',
+        sub: '2–3일 · 가장 많이 하는', 
+        image: 'https://images.pexels.com/photos/1643383/pexels-photo-1643383.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        rows: [
+          { k: '대상', v: '아파트 20–24평' },
+          { k: '소요', v: '2–3일' },
+          { k: '인원', v: '3명 · 직영팀' },
+          { k: '추가 비용', v: '몰딩·문턱 정리 포함' },
+          { k: '가격', v: '750만원부터' }
+        ],
+        note: '짐을 다 빼지 않아도 됩니다. 큰 가구만 한쪽으로 모아 두시면 덮개를 씌워 작업합니다.'
+      },
+      {
+        name: '30평대',
+        sub: '3–4일 · 강마루 포함',
+        image: 'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        rows: [
+          { k: '대상', v: '아파트 30–34평' },
+          { k: '소요', v: '3–4일' },
+          { k: '인원', v: '4명 · 직영팀' },
+          { k: '추가 비용', v: '주방 교체 별도 견적' },
+          { k: '가격', v: '1,150만원부터' }
+        ]
+      },
+      {
+        name: '40평 이상',
+        sub: '4일 이상 · 상담',
+        image: 'https://images.pexels.com/photos/2062431/pexels-photo-2062431.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        rows: [
+          { k: '대상', v: '40평 이상 · 복층' },
+          { k: '소요', v: '4일 이상' },
+          { k: '인원', v: '팀 구성 협의' },
+          { k: '추가 비용', v: '엘리베이터 사용 협의' },
+          { k: '가격', v: '상담 후 안내' }
+        ]
+      }
+    ]
+  });
+
+  /* ── 세탁: 탭 ─────────────────────────────────────────── */
+  set('laundry', {
+    tabs_title: '무엇을 맡기실 건가요',
+    tabs_note: '품목에 따라 걸리는 날과 방식이 다릅니다. 같은 날 픽업이라도 처리 시간은 따로예요.',
+    tabs_cta: '이 품목으로 픽업 신청',
+    tabs: [
+      {
+        name: '이불 · 침구',
+        sub: '2일 · 픽업 포함',
+        rows: [
+          { k: '대상', v: '퀸·킹 이불, 패드' },
+          { k: '소요', v: '2일' },
+          { k: '방식', v: '드라이 · 완전 건조' },
+          { k: '추가 비용', v: '얼룩 제거 별도 상담' },
+          { k: '가격', v: '12,000원부터' }
+        ],
+        note: '오리털은 전용 세제로 따로 돌리고, 완전히 건조한 뒤에 보내 드립니다.'
+      },
+      {
+        name: '운동화 · 신발',
+        sub: '3일 · 1켤레 9,000원',
+        rows: [
+          { k: '대상', v: '운동화 · 스니커즈' },
+          { k: '소요', v: '3일' },
+          { k: '방식', v: '안창 분리 세척' },
+          { k: '추가 비용', v: '3켤레 이상 8,000원' },
+          { k: '가격', v: '9,000원' }
+        ]
+      },
+      {
+        name: '커튼 · 러그',
+        sub: '2일 · 다림질 포함',
+        rows: [
+          { k: '대상', v: '커튼 · 러그' },
+          { k: '소요', v: '2일' },
+          { k: '방식', v: '주름 유지 다림질' },
+          { k: '추가 비용', v: '암막 커튼 별도' },
+          { k: '가격', v: '15,000원부터' }
+        ]
+      }
+    ]
+  });
+
+  /* ── 일정표 담당·사진 ─────────────────────────────────── */
+  var own = {
+    interior: [['1일 차', '실장'], ['2일 차', '철거팀'], ['3–4일 차', '시공팀'], ['5일 차', '실장']],
+    laundry: [['1일 차', '배송팀'], ['1–2일 차', '세탁팀'], ['2일 차', '배송팀']],
+    exportcar: [['1일', '상담팀'], ['2–3일', '서류팀'], ['1주', '선적팀'], ['선적 후', '서류팀']],
+    pilates: [['1일', '원장'], ['1주', '원장'], ['1개월', '원장']]
+  };
+  Object.keys(own).forEach(function (k) {
+    var s = S[k];
+    if (!s || !s.page || !Array.isArray(s.page.timeline)) return;
+    var map = {};
+    own[k].forEach(function (r) { map[r[0]] = r[1]; });
+    s.page.timeline.forEach(function (t) { if (!t.w && map[t.d]) t.w = map[t.d]; });
+  });
+
+  if (S.interior && S.interior.page) {
+    S.interior.page.timeline_caption = '실제 시공 현장';
+    S.interior.page.timeline_image = 'https://images.pexels.com/photos/1249611/pexels-photo-1249611.jpeg?auto=compress&cs=tinysrgb&w=1200';
+  }
+  if (S.laundry && S.laundry.page) {
+    S.laundry.page.timeline_caption = '실제 픽업 현장';
+  }
+})();

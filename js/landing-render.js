@@ -371,16 +371,49 @@ window.LPRender = (function () {
           desc: S(o.desc || o.text).trim(),
           price: S(o.price).trim(),
           pick: !!o.pick,
-          list: listOf(o.list || o.items)
+          list: listOf(o.list || o.items),
+          image: S(o.image).trim(),
+          note: S(o.note).trim(),
+          href: S(o.href || o.cta).trim(),
+          rows: A(o.rows || o.spec).map(function (r) {
+            r = O(r);
+            return { k: S(r.k || r.label || r.name).trim(), v: S(r.v || r.value || r.text).trim() };
+          }).filter(function (r) { return r.k || r.v; }).slice(0, 8)
         };
-      }).filter(function (o) { return o.name || o.list.length; }).slice(0, 3),
+      }).filter(function (o) { return o.name || o.list.length; }).slice(0, 4),
 
       timeline_title: S(d.timeline_title).trim() || '이렇게 진행돼요',
       timeline_note: S(d.timeline_note).trim(),
       timeline: A(d.timeline).map(function (t) {
         t = O(t);
-        return { d: S(t.d || t.when || t.time).trim(), t: S(t.t || t.title).trim(), d2: S(t.desc || t.text || t.note).trim() };
-      }).filter(function (t) { return t.d || t.t; }).slice(0, 7),
+        return {
+          d: S(t.d || t.when || t.time).trim(),
+          t: S(t.t || t.title).trim(),
+          d2: S(t.desc || t.text || t.note).trim(),
+          w: S(t.who || t.owner || t.w || t.staff).trim()
+        };
+      }).filter(function (t) { return t.d || t.t; }).slice(0, 8),
+      timeline_image: S(d.timeline_image).trim(),
+      timeline_caption: S(d.timeline_caption).trim(),
+
+      tabs_title: S(d.tabs_title).trim(),
+      tabs_note: S(d.tabs_note).trim(),
+      tabs_cta: S(d.tabs_cta).trim(),
+      tabs: A(d.tabs).map(function (t) {
+        t = O(t);
+        return {
+          name: S(t.name || t.title || t.label).trim(),
+          sub: S(t.sub || t.desc).trim(),
+          image: S(t.image).trim(),
+          note: S(t.note).trim(),
+          pick: !!t.pick,
+          href: S(t.href || t.cta).trim(),
+          rows: A(t.rows || t.spec).map(function (r) {
+            r = O(r);
+            return { k: S(r.k || r.label || r.name).trim(), v: S(r.v || r.value || r.text).trim() };
+          }).filter(function (r) { return r.k || r.v; }).slice(0, 8)
+        };
+      }).filter(function (t) { return t.name; }).slice(0, 5),
 
       faq_title: S(d.faq_title).trim() || '자주 묻는 질문',
       faq: A(d.faq).map(function (q) {
@@ -938,6 +971,106 @@ window.LPRender = (function () {
 '.lp .lp-est__note{padding:8px 0 0}',
 '.lp .lp-est__row input{border-radius:2px}',
 
+/* ── 히어로 3그룹(모던) / split ─────────────────────────── */
+'.lp .lp-hero__in{display:grid;grid-template-columns:1fr;gap:0}',
+'.lp .lp-hero__side{display:block}',
+'.lp .lp-hero__foot{display:block}',
+'.lp .lp-hero--split .lp-hero__in{gap:0}',
+'@media \u0028min-width:900px\u0029{',
+'  .lp .lp-hero--split .lp-hero__in{grid-template-columns:1.18fr .82fr;column-gap:clamp(28px,5vw,72px);align-items:end}',
+'  .lp .lp-hero--split .lp-hero__main{grid-column:1;grid-row:1}',
+'  .lp .lp-hero--split .lp-hero__side{grid-column:2;grid-row:1;align-self:end;padding-bottom:6px}',
+'  .lp .lp-hero--split .lp-hero__side .lp-hero__lead{margin-top:0;font-size:13.6px;line-height:1.85;color:var(--muted)}',
+'  .lp .lp-hero--split .lp-hero__side .lp-hero__meta{margin-top:14px;flex-direction:column;align-items:flex-start;gap:5px;font-size:12px}',
+'  .lp .lp-hero--split .lp-hero__side .lp-hero__meta i{display:none}',
+'  .lp .lp-hero--split .lp-hero__foot{grid-column:1/-1;grid-row:2;margin-top:clamp(22px,3vw,34px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}',
+'  .lp .lp-hero--split .lp-hero__foot .lp-hero-cta{margin-top:0}',
+'  .lp .lp-hero--split .lp-hero__foot .lp-poster__chips{margin-top:0}',
+'}',
+
+/* ── 옵션 카드 — 포함 / 고객 준비 ───────────────────────── */
+'.lp .lp-opt__price{margin-top:8px;margin-bottom:4px}',
+'.lp .lp-opt__grp{margin-top:14px}',
+'.lp .lp-opt__gt{font-size:10.2px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}',
+'.lp .lp-opt__list{gap:6px}',
+'.lp .lp-opt__list li{font-size:12.7px;color:var(--ink);display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start;line-height:1.6}',
+'.lp .lp-opt__list li::before{content:"\\2713";font-size:11px;color:var(--accent);font-weight:800;line-height:1.6}',
+'.lp .lp-opt__list--no li{color:var(--muted)}',
+'.lp .lp-opt__list--no li::before{content:"\\25A1";color:var(--muted);font-size:12px}',
+
+/* ── 탭 선택 카드 ───────────────────────────────────────── */
+'.lp .lp-tabs{margin-top:26px;border-top:1px solid var(--ink)}',
+'.lp .lp-tabs__head{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-bottom:1px solid var(--line)}',
+'.lp .lp-tab{appearance:none;background:transparent;border:0;border-right:1px solid var(--line);padding:14px 10px 13px;text-align:left;cursor:pointer;font-family:inherit;color:var(--muted);transition:background .16s,color .16s}',
+'.lp .lp-tab:last-child{border-right:0}',
+'.lp .lp-tab__n{display:block;font-size:14px;font-weight:700;letter-spacing:-.02em}',
+'.lp .lp-tab__s{display:block;margin-top:3px;font-size:11.2px;line-height:1.5;opacity:.8}',
+'.lp .lp-tab.is-on{background:var(--accent);color:var(--accent-ink)}',
+'.lp .lp-pane{display:none;grid-template-columns:1fr;gap:0}',
+'.lp .lp-pane.is-on{display:grid}',
+'.lp .lp-pane__media{position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/3;margin-top:0}',
+'.lp .lp-pane__media img{width:100%;height:100%;object-fit:cover}',
+'.lp .lp-pane__media figcaption{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:2px;background:rgba(18,16,22,.55);color:#fff;font-size:9.6px;font-weight:700}',
+'.lp .lp-pane__body{padding:18px 0 0}',
+'.lp .lp-pane__name{font-family:var(--f-title);font-size:18px;font-weight:700;letter-spacing:-.02em}',
+'.lp .lp-pane__rows{margin-top:12px;border-top:1px solid var(--line)}',
+'.lp .lp-pane__row{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}',
+'.lp .lp-pane__k{font-size:11.6px;font-weight:700;color:var(--muted);letter-spacing:.02em}',
+'.lp .lp-pane__v{font-size:13.6px;font-weight:600;color:var(--ink);line-height:1.6;white-space:pre-line}',
+'.lp .lp-pane__note{margin-top:12px;font-size:12.4px;color:var(--muted);line-height:1.75;white-space:pre-line}',
+'.lp .lp-pane__btn{margin-top:16px;width:100%}',
+'@media \u0028min-width:820px\u0029{',
+'  .lp .lp-pane{grid-template-columns:1fr 1fr;gap:clamp(24px,3.4vw,44px);align-items:start}',
+'  .lp .lp-pane__media{aspect-ratio:5/4}',
+'  .lp .lp-pane__body{padding-top:4px}',
+'  .lp .lp-pane__btn{width:auto;float:right;margin-top:14px}',
+'}',
+
+/* ── 일정표 2단(표 + 사진) ──────────────────────────────── */
+'.lp .lp-tl2{display:grid;grid-template-columns:1fr;gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}',
+'.lp .lp-tl2 .lp-tl{margin-top:0}',
+'.lp .lp-tl__row{grid-template-columns:70px 1fr}',
+'.lp .lp-tl__w{grid-column:2;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.04em;margin-top:4px}',
+'.lp .lp-tl__media{position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/3;position:sticky;top:20px}',
+'.lp .lp-tl__media img{width:100%;height:100%;object-fit:cover}',
+'.lp .lp-tl__media figcaption{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:2px;background:rgba(18,16,22,.55);color:#fff;font-size:9.6px;font-weight:700}',
+'@media \u0028min-width:820px\u0029{',
+'  .lp .lp-tl2{grid-template-columns:1.15fr .85fr}',
+'  .lp .lp-tl__row{grid-template-columns:78px 1fr 58px;align-items:start}',
+'  .lp .lp-tl__w{grid-column:3;text-align:right;margin-top:3px;font-size:11.4px}',
+'}',
+
+/* ── 후기 2단(사진 + 인용) ──────────────────────────────── */
+'.lp .lp-review__grid{display:grid;grid-template-columns:1fr;gap:clamp(18px,2.6vw,34px);margin-top:22px;align-items:center}',
+'.lp .lp-review__media{position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/3}',
+'.lp .lp-review__media img{width:100%;height:100%;object-fit:cover}',
+'.lp .lp-review__media figcaption{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:2px;background:rgba(18,16,22,.55);color:#fff;font-size:9.6px;font-weight:700}',
+'.lp .lp-review__grid .lp-quote{margin-top:0}',
+'.lp .lp-review__grid .lp-quote-text{font-size:clamp(18px,2.2vw,24px);line-height:1.7}',
+'@media \u0028min-width:820px\u0029{',
+'  .lp .lp-review__grid{grid-template-columns:.82fr 1.18fr;gap:clamp(26px,4vw,56px)}',
+'}',
+
+/* ── 문의 밴드 (풀블리드 포인트 컬러) ───────────────────── */
+'.lp .lp-close{margin:clamp(38px,5vw,70px) calc(50% - 50vw) 0;padding:0;border:0;border-radius:0;background:var(--accent);color:var(--accent-ink)}',
+'.lp .lp-close__in{max-width:var(--maxw);margin:0 auto;padding:clamp(34px,4.6vw,60px) var(--pad-x);display:grid;grid-template-columns:1fr;gap:clamp(24px,3vw,44px)}',
+'.lp .lp-close__kick{font-size:10.4px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;opacity:.65}',
+'.lp .lp-close-t{margin-top:14px;font-family:var(--f-title);font-size:clamp(22px,3.1vw,34px);font-weight:500;letter-spacing:-.03em;line-height:1.4;color:inherit}',
+'.lp .lp-close__tel{margin-top:16px;font-family:var(--f-accent);font-size:clamp(19px,2.6vw,26px);font-weight:600;letter-spacing:-.01em;opacity:.95}',
+'.lp .lp-close__tel a{color:inherit}',
+'.lp .lp-close .lp-cta2{margin-top:22px}',
+'.lp .lp-close .lp-btn{background:var(--accent-ink);color:var(--accent);border-color:transparent}',
+'.lp .lp-close .lp-btn--ghost{background:transparent;color:var(--accent-ink);border-color:rgba(255,255,255,.45)}',
+'.lp .lp-close__right{border-top:1px solid rgba(255,255,255,.24)}',
+'.lp .lp-close__row{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.16);align-items:baseline}',
+'.lp .lp-close__row span{font-size:11px;font-weight:700;letter-spacing:.04em;opacity:.62}',
+'.lp .lp-close__row b{font-size:13.2px;font-weight:600;line-height:1.65;opacity:.95}',
+'@media \u0028min-width:820px\u0029{',
+'  .lp .lp-close__in{grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,72px);align-items:center}',
+'  .lp .lp-close__right{border-top:1px solid rgba(255,255,255,.24)}',
+'}',
+'.lp .lp-close__row span,.lp .lp-close__row b{color:inherit}',
+
 /* ── 좁은 화면 ─────────────────────────────────────────── */
 '@media (max-width:560px){',
 '  .lp{--pad-x:20px;--hero-size:clamp(30px,8.6vw,38px);--h2-size:24px}',
@@ -1075,24 +1208,40 @@ window.LPRender = (function () {
     return parts.map(function (t) { return '<p class="' + cls + '">' + nl2br(prose(t)) + '</p>'; }).join('');
   }
 
+  /* 모던·비즈니스 톤 — 선명한 고딕 큰 카피 + 우측 서브텍스트 + 듀얼 CTA */
+  function isModern(layout) { return layout === 'clean' || layout === 'architect' || layout === 'tech' || layout === 'agency'; }
+
   function heroHtml(p, photo, link, tel) {
     var layout = layoutOf(p.theme);
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
-    var h = ['<header class="lp-hd">', navHtml(p, link), '<div class="lp-hero' + (band ? ' lp-hero--band' : '') + '"><div class="lp-hero__in">'];
+    var modern = isModern(layout);
+    var h = ['<header class="lp-hd">', navHtml(p, link),
+      '<div class="lp-hero' + (band ? ' lp-hero--band' : '') + (modern ? ' lp-hero--split' : '') + '"><div class="lp-hero__in">'];
+
+    h.push('<div class="lp-hero__main">');
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
     if (layout === 'review' && p.quote.text) {
       h.push('<h1 class="lp-h1">' + nl2br(p.name) + '</h1>');
       h.push('<p class="lp-hero__quote">' + nl2br(prose(p.quote.text)) + '</p>');
       if (p.quote.from) h.push('<p class="lp-hero__from">' + esc(p.quote.from) + '</p>');
-      if (p.tagline) h.push('<p class="lp-hero__lead">' + nl2br(p.tagline) + '</p>');
     } else {
       var head = heroHeading(p);
       h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
-      if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
     }
-    h.push(chipsHtml(p));
-    h.push(ctaButtons(p, link, tel, 'lp-hero-cta'));
-    h.push(metaLine(p));
+    h.push('</div>');
+
+    var side = [];
+    if (layout === 'review' && p.quote.text) {
+      if (p.tagline) side.push('<p class="lp-hero__lead">' + nl2br(p.tagline) + '</p>');
+    } else {
+      var head2 = heroHeading(p);
+      if (head2.lead) side.push('<p class="lp-hero__lead">' + nl2br(head2.lead) + '</p>');
+    }
+    side.push(metaLine(p));
+    h.push('<div class="lp-hero__side">' + side.join('') + '</div>');
+
+    h.push('<div class="lp-hero__foot">' + chipsHtml(p) + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
+
     h.push('</div></div>');
     h.push('<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
       (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>');
@@ -1172,37 +1321,93 @@ window.LPRender = (function () {
     '</section>';
   }
 
-  /* 옵션 3단 비교 */
+  /* 옵션 3단 비교 — 포함(✓) / 고객 준비(□) 를 나눠 보여 줍니다 */
   function optionsHtml(p) {
     if (!p.options.length) return '';
     return '<section class="lp-sec lp-opts-sec"><p class="lp-kicker">Option</p>' +
       '<h2 class="lp-h2">' + esc(p.options_title) + '</h2>' +
-      (p.options_note ? '<p class="lp-body">' + nl2br(p.options_note) + '</p>' : '') +
+      (p.options_note ? '<p class="lp-body">' + nl2br(prose(p.options_note)) + '</p>' : '') +
       '<div class="lp-opts">' + p.options.map(function (o) {
+        var yes = o.list.filter(function (it) { return it.on; });
+        var no = o.list.filter(function (it) { return !it.on; });
         return '<div class="lp-opt' + (o.pick ? ' lp-opt--pick' : '') + '">' +
           (o.pick ? '<span class="lp-opt__pick">추천</span>' : '') +
           (o.name ? '<p class="lp-opt__name">' + nl2br(o.name) + '</p>' : '') +
           (o.desc ? '<p class="lp-opt__desc">' + nl2br(o.desc) + '</p>' : '') +
-          (o.list.length ? '<ul class="lp-opt__list">' + o.list.map(function (it) {
-            return '<li' + (it.on ? '' : ' class="is-off"') + '>' + nl2br(it.t) + '</li>';
-          }).join('') + '</ul>' : '') +
           (o.price ? '<p class="lp-opt__price">' + esc(o.price) + '</p>' : '') +
+          (yes.length ? '<div class="lp-opt__grp"><p class="lp-opt__gt">포함</p><ul class="lp-opt__list">' + yes.map(function (it) {
+            return '<li>' + nl2br(it.t) + '</li>';
+          }).join('') + '</ul></div>' : '') +
+          (no.length ? '<div class="lp-opt__grp"><p class="lp-opt__gt">고객 준비</p><ul class="lp-opt__list lp-opt__list--no">' + no.map(function (it) {
+            return '<li>' + nl2br(it.t) + '</li>';
+          }).join('') + '</ul></div>' : '') +
         '</div>';
       }).join('') + '</div></section>';
   }
 
-  /* 일정표 */
-  function timelineHtml(p) {
+  /* 탭 선택 카드 — 탭을 누르면 사진과 조건표가 바뀝니다(inline JS) */
+  function tabsHtml(p) {
+    if (p.tabs.length < 2) return '';
+    var items = p.tabs;
+    var head = items.map(function (t, i) {
+      return '<button type="button" class="lp-tab' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '"' +
+        ' onclick="var b=this,r=b.parentNode.parentNode;' +
+        'var ts=r.querySelectorAll(&quot;.lp-tab&quot;);for(var j=0;j<ts.length;j++){ts[j].className=ts[j].className.replace(&quot; is-on&quot;,&quot;&quot;)}' +
+        'b.className+=&quot; is-on&quot;;' +
+        'var ps=r.querySelectorAll(&quot;.lp-pane&quot;);for(var k=0;k<ps.length;k++){ps[k].className=ps[k].className.replace(&quot; is-on&quot;,&quot;&quot;);' +
+        'if(ps[k].getAttribute(&quot;data-i&quot;)===b.getAttribute(&quot;data-i&quot;))ps[k].className+=&quot; is-on&quot;}">' +
+        '<span class="lp-tab__n">' + esc(t.name) + '</span>' +
+        (t.sub ? '<span class="lp-tab__s">' + esc(t.sub) + '</span>' : '') +
+      '</button>';
+    }).join('');
+    var panes = items.map(function (t, i) {
+      var media = (t.image || p.hero_image || assetUrl(p.theme, null, p.example_photo));
+      var rows = t.rows.map(function (r) {
+        return '<div class="lp-pane__row"><span class="lp-pane__k">' + esc(r.k) + '</span>' +
+          '<span class="lp-pane__v">' + nl2br(r.v) + '</span></div>';
+      }).join('');
+      return '<div class="lp-pane' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '">' +
+        '<figure class="lp-pane__media"><img src="' + esc(media) + '" alt="' + esc(p.name + ' ' + t.name + ' 사진') + '" loading="lazy" /></figure>' +
+        '<div class="lp-pane__body">' +
+          '<p class="lp-pane__name">' + esc(t.name) + '</p>' +
+          (rows ? '<div class="lp-pane__rows">' + rows + '</div>' : '') +
+          (t.note ? '<p class="lp-pane__note">' + nl2br(prose(t.note)) + '</p>' : '') +
+          (p.tabs_cta ? '<a class="lp-btn lp-pane__btn" href="' + esc(t.href ? href(t.href) : (ctaHref(p) || '#contact')) + '">' + esc(p.tabs_cta) + icon('arrow') + '</a>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    return '<section class="lp-sec lp-tabssec"><p class="lp-kicker">Check</p>' +
+      '<h2 class="lp-h2">' + esc(p.tabs_title || '어느 쪽이신가요') + '</h2>' +
+      (p.tabs_note ? '<p class="lp-body">' + nl2br(prose(p.tabs_note)) + '</p>' : '') +
+      '<div class="lp-tabs"><div class="lp-tabs__head">' + head + '</div>' + panes + '</div>' +
+    '</section>';
+  }
+
+  /* 일정표 — 왼쪽 시간표(시간·하는 일·담당) + 오른쪽 실사 사진 */
+  function timelineHtml(p, opts) {
     if (!p.timeline.length) return '';
-    return '<section class="lp-sec lp-tlsec"><p class="lp-kicker">Schedule</p>' +
-      '<h2 class="lp-h2">' + esc(p.timeline_title) + '</h2>' +
-      (p.timeline_note ? '<p class="lp-body">' + nl2br(p.timeline_note) + '</p>' : '') +
-      '<div class="lp-tl">' + p.timeline.map(function (t) {
-        return '<div class="lp-tl__row"><div class="lp-tl__d">' + nl2br(t.d) + '</div><div>' +
+    var hasOwner = p.timeline.some(function (t) { return t.w; });
+    var photo = p.timeline_image || p.trust_image || '';
+    var src = photo || assetUrl(p.theme, opts, p.example_photo);
+    var rows = p.timeline.map(function (t) {
+      return '<div class="lp-tl__row">' +
+        '<div class="lp-tl__d">' + nl2br(t.d) + '</div>' +
+        '<div class="lp-tl__c">' +
           (t.t ? '<p class="lp-tl__t">' + nl2br(t.t) + '</p>' : '') +
           (t.d2 ? '<p class="lp-tl__dsc">' + nl2br(prose(t.d2)) + '</p>' : '') +
-        '</div></div>';
-      }).join('') + '</div></section>';
+        '</div>' +
+        (hasOwner ? '<div class="lp-tl__w">' + esc(t.w || '·') + '</div>' : '') +
+      '</div>';
+    }).join('');
+    return '<section class="lp-sec lp-tlsec"><p class="lp-kicker">Schedule</p>' +
+      '<h2 class="lp-h2">' + esc(p.timeline_title) + '</h2>' +
+      (p.timeline_note ? '<p class="lp-body">' + nl2br(prose(p.timeline_note)) + '</p>' : '') +
+      '<div class="lp-tl2">' +
+        '<div class="lp-tl">' + rows + '</div>' +
+        '<figure class="lp-tl__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' 진행 사진') + '" loading="lazy" />' +
+          '<figcaption>' + esc(p.timeline_caption || (photo ? '실제 진행 사진' : '예시 사진')) + '</figcaption></figure>' +
+      '</div>' +
+    '</section>';
   }
 
   /* 가격 섹션 제목 — 쇼케이스 제목과 겹치지 않게 업종에 맞춰 */
@@ -1250,14 +1455,20 @@ window.LPRender = (function () {
   }
 
   /* 후기 */
-  function reviewHtml(p) {
+  function reviewHtml(p, opts) {
     if (!p.quote.text) return '';
     if (layoutOf(p.theme) === 'review') return '';   /* 리뷰형은 히어로에 이미 크게 */
+    var img = p.quote_image || p.trust_image || '';
+    var src = img || assetUrl(p.theme, opts, p.example_photo);
     return '<section class="lp-sec lp-review"><p class="lp-kicker">Review</p>' +
-      '<div class="lp-quote">' +
-        '<span class="lp-quote-mark">“</span>' +
-        '<p class="lp-quote-text">' + nl2br(prose(p.quote.text)) + '</p>' +
-        (p.quote.from ? '<p class="lp-quote-from">— ' + esc(p.quote.from) + '</p>' : '') +
+      '<div class="lp-review__grid">' +
+        '<figure class="lp-review__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' 이용 사진') + '" loading="lazy" />' +
+          '<figcaption>' + esc(img ? '실제 이용 사진' : '예시 사진') + '</figcaption></figure>' +
+        '<div class="lp-quote">' +
+          '<span class="lp-quote-mark">“</span>' +
+          '<p class="lp-quote-text">' + nl2br(prose(p.quote.text)) + '</p>' +
+          (p.quote.from ? '<p class="lp-quote-from">— ' + esc(p.quote.from) + '</p>' : '') +
+        '</div>' +
       '</div></section>';
   }
 
@@ -1349,20 +1560,29 @@ window.LPRender = (function () {
     var secondary = tel
       ? '<a class="lp-btn lp-btn--ghost" href="' + esc(tel) + '">' + icon('phone') + '전화하기</a>'
       : (p.place.address ? '<a class="lp-btn lp-btn--ghost" href="#info">오시는 길</a>' : '');
-    var media = p.trust_image
-      ? '<figure class="lp-close__media"><img src="' + esc(p.trust_image) + '" alt="' + esc(p.name) + ' 작업·상담 사진" loading="lazy" />' +
-          '<figcaption>' + esc(p.trust_caption || '실제 작업·상담 사진') + '</figcaption></figure>'
-      : '';
+    var rows = [];
+    if (p.place.online_only) rows.push({ k: '진행 방식', v: '온라인' });
+    else if (p.place.address) rows.push({ k: '주소', v: p.place.address });
+    if (p.place.hours) rows.push({ k: '운영 시간', v: p.place.hours });
+    if (p.contact.detail) rows.push({ k: '문의', v: p.contact.detail });
+    else if (p.contact.phone) rows.push({ k: '전화', v: p.contact.phone });
+    if (p.trust_caption) rows.push({ k: '안내', v: p.trust_caption });
+    else if (p.place.note) rows.push({ k: '기타', v: p.place.note });
+    var table = rows.map(function (r) {
+      return '<div class="lp-close__row"><span>' + esc(r.k) + '</span><b>' + nl2br(r.v) + '</b></div>';
+    }).join('');
     return '<section class="lp-close" id="contact">' +
-      '<div class="lp-close__grid">' +
-        '<div class="lp-close__text">' +
-          '<p class="lp-close-t">' + esc(p.name) + particleGa(p.name) + '<br>기다리고 있을게요</p>' +
-          '<p class="lp-close-d">' + esc(p.place.hours || (p.place.online_only ? '온라인으로 문의받고 있어요.' : '예약·문의 환영합니다.')) + '</p>' +
+      '<div class="lp-close__in">' +
+        '<div class="lp-close__left">' +
+          '<p class="lp-close__kick">Contact</p>' +
+          '<p class="lp-close-t">' + esc(p.name) + particleGa(p.name) + '<br>' + esc(ctaLabel(p).replace(/하기$/, '')) + ' 도와드릴게요</p>' +
+          (p.contact.phone ? '<p class="lp-close__tel"><a href="' + esc(tel) + '">' + esc(p.contact.phone) + '</a></p>' : '') +
           '<div class="lp-cta2">' +
             '<a class="lp-btn" href="' + esc(link || (tel || '#info')) + '">' + esc(ctaLabel(p)) + icon('arrow') + '</a>' +
             secondary +
           '</div>' +
-        '</div>' + media +
+        '</div>' +
+        (table ? '<div class="lp-close__right">' + table + '</div>' : '') +
       '</div></section>';
   }
 
@@ -1408,10 +1628,11 @@ window.LPRender = (function () {
     secs.push(showcaseHtml(p, opts));
     secs.push(promiseHtml(p));
     secs.push(optionsHtml(p));
-    secs.push(timelineHtml(p));
+    secs.push(tabsHtml(p));
+    secs.push(timelineHtml(p, opts));
     secs.push(processHtml(p));
     secs.push(priceHtml(p));
-    secs.push(reviewHtml(p));
+    secs.push(reviewHtml(p, opts));
     secs.push(carCasesHtml(p, opts));
     secs.push(faqHtml(p));
     secs.push(infoHtml(p, tel));
