@@ -1328,7 +1328,7 @@ window.LPRender = (function () {
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
     var modern = isModern(layout);
     /* 히어로 = 사진 + 글 한 덩어리. 사진을 깔고 그 위에 스크림·글을 올립니다. */
-    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div></header>',
+    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div>',
       '<div class="lp-hero lp-hero--art' + (band ? ' lp-hero--band' : '') + (modern ? ' lp-hero--split' : '') + '">',
       '<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
         (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>',
@@ -1371,7 +1371,7 @@ window.LPRender = (function () {
 
     h.push('<div class="lp-hero__foot">' + chipsHtml(p) + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
 
-    h.push('</div></div>');
+    h.push('</div></div></header>');
     return h.join('');
   }
 
