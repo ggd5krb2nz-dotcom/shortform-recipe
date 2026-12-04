@@ -3527,3 +3527,494 @@ window.LP_SAMPLES = {
   }
 
 })();
+/* ════════════════════════════════════════════════════════════════
+   숏폼레시피 랜딩페이지 패치 · VER 16
+   ─ ① 「나머지는 알아서」 — 선택 질문을 자동으로 건너뜁니다
+   ─ ② 옵션형 견적 계산기 — 업종에 맞는 고르는 묶음(원룸/투룸/30평 등)
+   ─ ③ 견적 문의 폼 — 날짜·규모를 골라 문자·카톡으로 바로 보내기
+
+   붙이는 곳: js/landing-samples.js 맨 끝 (마지막 줄 다음)
+   되돌리기: 이 블록을 통째로 지우면 됩니다. 다른 파일은 안 건드립니다.
+   ════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var VER = 16;
+  if ((window.__lpxVer || 0) >= VER) return;
+  window.__lpxVer = VER;
+
+  var R = window.LPRender;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function S(v) { return v == null ? '' : String(v); }
+  /* "750만원" → 7500000, "15만원" → 150000, "280,000원" → 280000 */
+  function num(v) {
+    var s = String(v == null ? '' : v).replace(/\s/g, '');
+    if (!s) return 0;
+    var man = s.match(/^([0-9][0-9,]*(\.[0-9]+)?)만\s*원?$/);
+    if (man) return Math.round(parseFloat(man[1].replace(/,/g, '')) * 10000);
+    var only = s.match(/^([0-9][0-9,]*)\s*원?$/);
+    if (only) return parseInt(only[1].replace(/,/g, ''), 10) || 0;
+    var any = s.match(/([0-9][0-9,]*)/);
+    if (!any) return 0;
+    var n = parseInt(any[1].replace(/,/g, ''), 10) || 0;
+    return /만/.test(s) ? n * 10000 : n;
+  }
+  function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+
+  /* ── 업종별 기본 옵션 묶음 ──────────────────────────────────────
+     가게 성격에 맞는 묶음을 미리 깔아 둡니다. 위저드에서 고칠 수 있어요. */
+  var PRESET_GROUPS = {
+    '인테리어·시공': [
+      { title: '집 규모', note: '실측 후 정확한 금액을 안내합니다', items: [{ n: '원룸·10평 이하', p: '350만원' }, { n: '20평대', p: '750만원' }, { n: '30평대', p: '1,150만원' }, { n: '40평 이상', p: '상담' }] },
+      { title: '공사 범위', multi: true, items: [{ n: '도배·장판', p: '120만원' }, { n: '주방 교체', p: '280만원' }, { n: '욕실 교체', p: '240만원' }, { n: '수납장 제작', p: '60만원' }] }
+    ],
+    '청소·이사·생활': [
+      { title: '집 규모', items: [{ n: '원룸', p: '15만원' }, { n: '투룸', p: '25만원' }, { n: '30평대', p: '40만원' }] },
+      { title: '이사 종류', items: [{ n: '일반 이사', p: '0원' }, { n: '반포장 이사', p: '10만원' }, { n: '포장 이사', p: '20만원' }] }
+    ],
+    '자동차·정비': [
+      { title: '차종', items: [{ n: '경차·소형', p: '8만원' }, { n: '중형', p: '11만원' }, { n: '대형·SUV', p: '14만원' }] },
+      { title: '작업 항목', multi: true, items: [{ n: '엔진오일', p: '6만원' }, { n: '타이어 4본', p: '28만원' }, { n: '브레이크 패드', p: '12만원' }, { n: '휠얼라인먼트', p: '4만원' }] }
+    ],
+    '뷰티·네일': [
+      { title: '시술 종류', items: [{ n: '젤 네일', p: '4만원' }, { n: '패디큐어', p: '3만5천원' }, { n: '속눈썹', p: '5만원' }] },
+      { title: '추가 옵션', multi: true, items: [{ n: '연장', p: '1만원' }, { n: '아트 2개', p: '6천원' }, { n: '케어', p: '5천원' }] }
+    ],
+    '식당·카페': [
+      { title: '인원', items: [{ n: '2명', p: '0원' }, { n: '4명', p: '0원' }, { n: '단체 8명 이상', p: '상담' }] },
+      { title: '추가 메뉴', multi: true, items: [{ n: '음료', p: '3,000원' }, { n: '디저트', p: '5,000원' }, { n: '케이크', p: '25,000원' }] }
+    ],
+    '교육·클래스': [
+      { title: '수강 기간', items: [{ n: '1회 체험', p: '3만원' }, { n: '4주', p: '12만원' }, { n: '8주', p: '22만원' }] },
+      { title: '준비물', multi: true, items: [{ n: '재료비', p: '2만원' }, { n: '교재', p: '1만5천원' }] }
+    ]
+  };
+  var FALLBACK_GROUPS = [
+    { title: '기본 옵션', items: [{ n: '기본', p: '0원' }] },
+    { title: '추가 옵션', multi: true, items: [{ n: '옵션 1', p: '0원' }, { n: '옵션 2', p: '0원' }] }
+  ];
+
+  function groupsFor(cat) {
+    return PRESET_GROUPS[cat] || FALLBACK_GROUPS;
+  }
+
+  /* ── 옵션 묶음 → 계산기 마크업 ─────────────────────────────── */
+  var EST_CSS = [
+    '.lp-est{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}',
+    '.lp-est__head{padding:15px 17px 13px;border-bottom:1px solid var(--line)}',
+    '.lp-est__head b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em}',
+    '.lp-est__head span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);line-height:1.6}',
+    '.lp-est__grp{padding:13px 17px 4px;border-top:1px solid var(--line)}',
+    '.lp-est__grp:first-of-type{border-top:0}',
+    '.lp-est__gt{font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin-bottom:2px}',
+    '.lp-est__gn{font-size:11.5px;color:var(--muted);margin-bottom:7px}',
+    '.lp-est__row{display:grid;grid-template-columns:18px 1fr auto;gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}',
+    '.lp-est__row:last-child{border-bottom:0}',
+    '.lp-est__row input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1.6px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;position:relative;flex:0 0 auto}',
+    '.lp-est__row input:checked{background:var(--accent);border-color:var(--accent)}',
+    '.lp-est__row input:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border-right:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:rotate(42deg)}',
+    '.lp-est__n{font-size:14.5px;font-weight:650;letter-spacing:-.01em;line-height:1.45}',
+    '.lp-est__p{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.lp-est__row:has(input:checked) .lp-est__p{color:var(--accent)}',
+    '.lp-est__sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 17px;border-top:1px solid var(--line);background:var(--soft)}',
+    '.lp-est__sum span{font-size:13px;color:var(--muted);font-weight:650}',
+    '.lp-est__sum b{font-size:21px;font-weight:850;letter-spacing:-.035em;font-variant-numeric:tabular-nums}',
+    '.lp-est__note{padding:0 17px 14px;font-size:12px;line-height:1.6;color:var(--muted)}',
+    '.lp-est__note:empty{display:none}',
+    '.lp-ask{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);padding:16px 17px}',
+    '.lp-ask__t{font-size:14.5px;font-weight:800;letter-spacing:-.02em}',
+    '.lp-ask__d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.6}',
+    '.lp-ask__row{display:grid;gap:8px;margin-top:12px}',
+    '.lp-ask__lab{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}',
+    '.lp-ask input,.lp-ask select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-family:inherit}',
+    '.lp-ask__btn{display:flex;gap:8px;margin-top:12px}',
+    '.lp-ask__btn a{flex:1;text-align:center;padding:12px 10px;border-radius:10px;font-size:13.5px;font-weight:800;text-decoration:none;background:var(--accent);color:var(--accent-ink)}',
+    '.lp-ask__btn a.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}',
+    '@media (max-width:520px){.lp-est__head,.lp-est__grp,.lp-est__sum,.lp-est__note,.lp-ask{padding-left:15px;padding-right:15px}.lp-est__sum b{font-size:19px}}'
+  ].join('');
+
+  var EST_JS = '<script>(function(){' +
+    'if(window.__lpEst){return}window.__lpEst=1;' +
+    'function won(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")+"\\uC6D0"}' +
+    'function recalc(box,changed){' +
+      'var sum=0,open=0,any=0;' +
+      'var grps=box.querySelectorAll("[data-est-grp]");' +
+      'var chGrp=null;' +
+      'if(changed&&changed.closest){chGrp=changed.closest("[data-est-grp]")}' +
+      'for(var g=0;g<grps.length;g++){' +
+        'var multi=grps[g].getAttribute("data-multi")==="1";' +
+        'var bs=grps[g].querySelectorAll("input[type=checkbox]");' +
+        'if(!multi&&changed&&changed.checked&&chGrp===grps[g]){' +
+          'for(var j=0;j<bs.length;j++){if(bs[j]!==changed){bs[j].checked=false}}' +
+        '}' +
+        'var first=true;' +
+        'for(var i=0;i<bs.length;i++){' +
+          'if(!bs[i].checked){continue}' +
+          'if(!multi&&!first){bs[i].checked=false;continue}' +
+          'first=false;any++;' +
+          'sum+=parseInt(bs[i].getAttribute("data-won"),10)||0;' +
+          'if(bs[i].getAttribute("data-open")==="1"){open++}' +
+        '}' +
+      '}' +
+      'var te=box.querySelector("[data-est-total]");' +
+      'if(te){te.textContent=any?((open?"\\uC57D ":"")+won(sum)+(open?"\\uBD80\\uD130":"")):"0\\uC6D0"}' +
+      'var ne=box.querySelector("[data-est-note]");' +
+      'if(ne){ne.textContent=any?"\\uC2E4\\uC81C \\uAE08\\uC561\\uC740 \\uC0C1\\uB2F4\\uC5D0\\uC11C \\uD655\\uC815\\uB429\\uB2C8\\uB2E4. \\uC704 \\uAE08\\uC561\\uC740 \\uACE0\\uB974\\uC2E0 \\uD56D\\uBAA9\\uC758 \\uD45C\\uC2DC \\uAC00\\uACA9 \\uD569\\uACC4\\uC608\\uC694.":""}' +
+      'var out=box.querySelector("[data-est-pick]");' +
+      'if(out){var picked=[];var cbs=box.querySelectorAll("input[type=checkbox]:checked");for(var k=0;k<cbs.length;k++){picked.push(cbs[k].getAttribute("data-nm"))}out.value=picked.join(", ")}' +
+    '}' +
+    'document.addEventListener("change",function(e){' +
+      'var t=e.target;' +
+      'if(!t||!t.matches||!t.matches(".lp-est input[type=checkbox]")){return}' +
+      'var box=t.closest(".lp-est");if(!box){return}' +
+      'recalc(box,t);' +
+      'var q=document.querySelector("[data-ask-pick]");' +
+      'if(q){var cbs=box.querySelectorAll("input[type=checkbox]:checked");var picked=[];for(var k=0;k<cbs.length;k++){picked.push(cbs[k].getAttribute("data-nm"))}q.value=picked.join(", ")}' +
+    '},false);' +
+  '})();<\/script>';
+
+  function estimateHtml(raw) {
+    var page = raw || {};
+    var groups = page.estimate_groups;
+    if (!Array.isArray(groups) || !groups.length) return '';
+    var any = false;
+    for (var g0 = 0; g0 < groups.length; g0++) {
+      if (groups[g0] && Array.isArray(groups[g0].items) && groups[g0].items.length) { any = true; break; }
+    }
+    if (!any) return '';
+
+    var h = '<section class="lp-sec lp-est-sec"><p class="lp-kicker">ESTIMATE</p>' +
+      '<h2 class="lp-h2">' + esc(page.estimate_title || '예상 금액 계산') + '</h2>' +
+      '<div class="lp-est"><div class="lp-est__head">' +
+      '<b>' + esc(page.estimate_lead || '원하시는 조건을 골라 보세요') + '</b>' +
+      '<span>고르신 항목의 표시 금액을 바로 더해 드립니다.</span></div>';
+
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g] || {};
+      var items = Array.isArray(grp.items) ? grp.items : [];
+      if (!items.length) continue;
+      h += '<div class="lp-est__grp" data-est-grp="' + g + '" data-multi="' + (grp.multi ? '1' : '0') + '">' +
+        '<div class="lp-est__gt">' + esc(grp.title || ('옵션 ' + (g + 1))) + '</div>' +
+        (grp.note ? '<div class="lp-est__gn">' + esc(grp.note) + '</div>' : '');
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i] || {};
+        var pv = num(it.p);
+        var isOpen = /상담|문의|별도/.test(S(it.p));
+        h += '<label class="lp-est__row"><input type="checkbox" data-won="' + pv + '" data-open="' + (isOpen ? '1' : '0') +
+          '" data-nm="' + esc(S(it.n)) + '" />' +
+          '<span class="lp-est__n">' + esc(S(it.n)) + '</span>' +
+          '<span class="lp-est__p">' + esc(S(it.p) || '문의') + '</span></label>';
+      }
+      h += '</div>';
+    }
+
+    h += '<div class="lp-est__sum"><span>합계</span><b data-est-total>0원</b></div>' +
+      '<p class="lp-est__note" data-est-note></p></div>';
+
+    /* ── ③ 견적 문의 폼 ─────────────────────────────────────── */
+    var cta = page.cta || {};
+    var contact = page.contact || {};
+    var tel = S(contact.phone).replace(/[^0-9+]/g, '');
+    var kakao = S(cta.href);
+    var isKakao = /kakao|pf\.kakao/.test(kakao);
+
+    h += '<div class="lp-ask"><div class="lp-ask__t">' + esc(page.ask_title || '견적 문의하기') + '</div>' +
+      '<div class="lp-ask__d">' + esc(page.ask_lead || '날짜와 규모를 적어 보내 주시면 맞춰서 안내드립니다.') + '</div>' +
+      '<div class="lp-ask__row">' +
+      '<div><div class="lp-ask__lab">희망 날짜</div><input type="date" data-ask-date /></div>' +
+      '<div><div class="lp-ask__lab">고른 항목</div><input type="text" data-ask-pick placeholder="위에서 골라 주세요" readonly /></div>' +
+      '<div><div class="lp-ask__lab">연락처</div><input type="tel" data-ask-tel placeholder="010-0000-0000" /></div>' +
+      '</div><div class="lp-ask__btn">' +
+      (tel ? '<a class="ghost" data-ask-sms href="sms:' + esc(tel) + '">문자로 보내기</a>' : '') +
+      (isKakao ? '<a data-ask-kakao href="' + esc(kakao) + '" target="_blank" rel="noopener">카톡으로 문의</a>' : '') +
+      (!tel && !isKakao ? '<a data-ask-copy href="#">문의 내용 복사</a>' : '') +
+      '</div></div>';
+
+    h += '<script>(function(){' +
+      'function q(s){return document.querySelector(s)}' +
+      'function won(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")+"\\uC6D0"}' +
+      'function body(){' +
+        'var d=q("[data-ask-date]"),p=q("[data-ask-pick]"),t=q("[data-ask-tel]");' +
+        'var box=q(".lp-est");var tot=box?box.querySelector("[data-est-total]"):null;' +
+        'var lines=["\\uACAC\\uC801 \\uBB38\\uC758\\uC785\\uB2C8\\uB2E4."];' +
+        'if(d&&d.value)lines.push("\\uD76C\\uB9DD \\uB0A0\\uC9DC: "+d.value);' +
+        'if(p&&p.value)lines.push("\\uACE0\\uB978 \\uD56D\\uBAA9: "+p.value);' +
+        'if(tot&&tot.textContent&&tot.textContent!=="0\\uC6D0")lines.push("\\uD45C\\uC2DC \\uD569\\uACC4: "+tot.textContent);' +
+        'if(t&&t.value)lines.push("\\uC5F0\\uB77D\\uCC98: "+t.value);' +
+        'return lines.join("\\n")' +
+      '}' +
+      'document.addEventListener("click",function(e){' +
+        'var a=e.target.closest("[data-ask-sms]");' +
+        'if(a){var d=q("[data-ask-date]"),p=q("[data-ask-pick]"),t=q("[data-ask-tel]");' +
+          'var sep=/iphone|ipad|ipod/i.test(navigator.userAgent)?"&":"?";' +
+          'a.href="sms:"+a.getAttribute("href").slice(4)+sep+"body="+encodeURIComponent(body());return}' +
+        'var c=e.target.closest("[data-ask-copy]");' +
+        'if(c){e.preventDefault();var ta=document.createElement("textarea");ta.value=body();ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(err){}document.body.removeChild(ta);' +
+          'c.textContent="\\uBCF5\\uC0AC\\uD588\\uC5B4\\uC694";setTimeout(function(){c.textContent="\\uBB38\\uC758 \\uB0B4\\uC6A9 \\uBCF5\\uC0AC"},1800)}' +
+      '},false);' +
+    '})();<\/script>';
+
+    h += EST_JS;
+    return h;
+  }
+
+  function inject(html, raw, opts) {
+    try {
+      opts = opts || {};
+      if (opts.mini) return html;
+      if (!html || html.indexOf('lp-est-sec') >= 0) return html;
+      var block = estimateHtml(raw);
+      if (!block) return html;
+      var at = html.indexOf('<section class="lp-sec lp-faq-sec"');
+      if (at < 0) at = html.indexOf('<section class="lp-close');
+      if (at > 0) html = html.slice(0, at) + block + html.slice(at);
+      else {
+        var ft = html.indexOf('<footer class="lp-foot');
+        if (ft > 0) html = html.slice(0, ft) + block + html.slice(ft);
+        else html += block;
+      }
+      if (html.indexOf('.lp-est{margin-top') < 0) {
+        if (html.indexOf('</style>') > 0) html = html.replace('</style>', EST_CSS + '</style>');
+        else html = '<style>' + EST_CSS + '</style>' + html;
+      }
+    } catch (e) {}
+    return html;
+  }
+
+  function patchRenderer() {
+    var RR = window.LPRender;
+    if (!RR || RR.__estV16) return false;
+    RR.__estV16 = 1;
+
+    if (typeof RR.docHtml === 'function') {
+      var b1 = RR.docHtml;
+      RR.docHtml = function (raw, opts) { return inject(b1.apply(RR, arguments), raw, opts); };
+    }
+    if (typeof RR.bodyHtml === 'function') {
+      var b2 = RR.bodyHtml;
+      RR.bodyHtml = function (raw, opts) { return inject(b2.apply(RR, arguments), raw, opts); };
+    }
+    /* 위저드에서 넣은 옵션 묶음을 page_data 에 실어 보냅니다. */
+    if (typeof RR.pageDataFromBrief === 'function') {
+      var b3 = RR.pageDataFromBrief;
+      RR.pageDataFromBrief = function (brief) {
+        var page = b3.apply(RR, arguments);
+        try {
+          var g = window.__lpEstGroups;
+          if (page && Array.isArray(g) && g.length) page.estimate_groups = g;
+        } catch (e) {}
+        return page;
+      };
+    }
+    return true;
+  }
+
+  /* ── ① 「나머지는 알아서」 + 옵션 묶음 편집기 ───────────────── */
+  function wizardPatch() {
+    var main = document.getElementById('main');
+    if (!main) return;
+    /* 업종을 바꾸면 그 업종의 기본 묶음으로 다시 깔아 줍니다. */
+    if (window.__lpxCat && window.__lpxCat !== window.__lpxCatDrawn) {
+      window.__lpxCatDrawn = window.__lpxCat;
+      window.__lpEstGroups = groupsFor(window.__lpxCat);
+      var old = main.querySelector('[data-lpx="est"]');
+      if (old) old.remove();
+    }
+    if (main.querySelector('[data-lpx="auto"]')) { syncEditor(main); return; }
+
+    var foot = main.querySelector('.wizard__foot');
+    if (!foot) return;
+    if (!foot.querySelector('[data-lpx="auto"]')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skip';
+      btn.setAttribute('data-lpx', 'auto');
+      btn.textContent = '나머지는 알아서';
+      btn.style.fontWeight = '800';
+      btn.addEventListener('click', autoRun);
+      foot.insertBefore(btn, foot.querySelector('.spacer'));
+    }
+    syncEditor(main);
+  }
+
+  function stepNo(main) {
+    var c = main.querySelector('.wizard__counter');
+    var m = c ? S(c.textContent).match(/질문\s*(\d+)/) : null;
+    return m ? parseInt(m[1], 10) : -1;
+  }
+
+  function autoRun() {
+    var main = document.getElementById('main');
+    if (!main) return;
+    var guard = 0;
+    (function walk() {
+      if (guard++ > 24) return;
+      var m = document.getElementById('main');
+      if (!m) return;
+      var before = stepNo(m);
+      var submit = m.querySelector('[data-lp="submit"]');
+      if (submit) {
+        toastLite('필수 항목(가게 이름·메뉴·버튼 링크)만 확인하고 아래 버튼을 눌러 주세요');
+        return;
+      }
+      var skip = m.querySelector('[data-lp="w-skip"]');
+      var next = m.querySelector('[data-lp="w-next"]');
+      if (skip) { skip.click(); }
+      else if (next) { next.click(); }
+      setTimeout(function () {
+        var m2 = document.getElementById('main');
+        if (!m2) return;
+        var err = m2.querySelector('#wiz-err.is-on');
+        if (err) { toastLite(err.textContent); return; }
+        if (stepNo(m2) === before) return;
+        walk();
+      }, 140);
+    })();
+  }
+
+  function toastLite(msg) {
+    try {
+      if (window.StudioUI && StudioUI.toast) { StudioUI.toast(msg, { ms: 3600 }); return; }
+    } catch (e) {}
+    console.log('[lpx]', msg);
+  }
+
+  /* 업종은 위저드 상태 안에 있어서 화면에서만 읽으면 놓칩니다.
+     업종 버튼을 누를 때 기억해 둡니다. */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-lp="cat"]') : null;
+    if (t) window.__lpxCat = S(t.getAttribute('data-v')).trim();
+  }, true);
+
+  function currentCat(main) {
+    if (window.__lpxCat) return window.__lpxCat;
+    try {
+      var on = main.querySelector('[data-lp="cat"].is-on');
+      if (on) return S(on.getAttribute('data-v') || on.textContent).trim();
+    } catch (e) {}
+    return '';
+  }
+
+  function syncEditor(main) {
+    var step = main.querySelector('[data-lp-menu-name="0"]');
+    var panel = main.querySelector('[data-lpx="est"]');
+    if (!step) { if (panel) panel.remove(); return; }
+    if (panel) return;
+
+    var body = step.closest('.sflp-menu-row');
+    var host = (body && body.parentNode) || main.querySelector('.qcard__body');
+    if (!host) return;
+
+    var cat = currentCat(main);
+
+    var groups = window.__lpEstGroups;
+    if (!Array.isArray(groups) || !groups.length) {
+      groups = groupsFor(cat);
+      window.__lpEstGroups = groups;
+    }
+
+    var box = document.createElement('div');
+    box.setAttribute('data-lpx', 'est');
+    box.style.cssText = 'margin-top:16px;border:1px solid #E4E1EF;border-radius:14px;padding:13px 14px;background:#FBFAFE';
+    box.innerHTML =
+      '<div style="font-size:13px;font-weight:800;letter-spacing:-.01em">옵션 견적 묶음 <span style="font-weight:600;color:#6B6880">· 선택</span></div>' +
+      '<div style="font-size:11.8px;color:#6B6880;line-height:1.6;margin-top:4px">손님이 골라서 합계를 볼 수 있는 묶음입니다. 한 줄에 <b>묶음이름 | 항목=금액, 항목=금액</b> 형식으로 적어 주세요. 금액에 「상담」이라고 쓰면 합계에서 빠집니다.</div>' +
+      '<textarea data-lpx="est-text" style="width:100%;margin-top:9px;min-height:86px;padding:10px 11px;border:1px solid #E4E1EF;border-radius:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;background:#fff"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+      '<button type="button" data-lpx="est-reset" style="flex:1;padding:9px;border:1px solid #E4E1EF;background:#fff;border-radius:9px;font-size:12.5px;font-weight:700;color:#6B6880">업종 기본값으로</button>' +
+      '</div>';
+
+    host.appendChild(box);
+
+    var ta = box.querySelector('[data-lpx="est-text"]');
+    ta.value = groupsToText(groups);
+    ta.addEventListener('input', function () {
+      window.__lpEstGroups = textToGroups(ta.value);
+    });
+    box.querySelector('[data-lpx="est-reset"]').addEventListener('click', function () {
+      var g2 = groupsFor(currentCat(main));
+      window.__lpEstGroups = g2;
+      ta.value = groupsToText(g2);
+    });
+  }
+
+  function groupsToText(groups) {
+    return (groups || []).map(function (g) {
+      return S(g.title) + ' | ' + (g.items || []).map(function (it) {
+        return S(it.n) + '=' + S(it.p);
+      }).join(', ');
+    }).join('\n');
+  }
+
+  function textToGroups(txt) {
+    var out = [];
+    S(txt).split('\n').forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var parts = line.split('|');
+      if (parts.length < 2) return;
+      var title = parts[0].trim();
+      var rest = parts.slice(1).join('|');
+      var items = rest.split(',').map(function (piece) {
+        var kv = piece.split('=');
+        var n = (kv[0] || '').trim();
+        var p = (kv[1] || '').trim();
+        if (!n) return null;
+        return { n: n, p: p };
+      }).filter(Boolean);
+      if (!title || !items.length) return;
+      out.push({ title: title, items: items });
+    });
+    return out;
+  }
+
+  /* ── 렌더러·위저드 감시 ───────────────────────────────────── */
+  function boot() {
+    patchRenderer();
+    wizardPatch();
+    try {
+      var obs = new MutationObserver(function () {
+        patchRenderer();
+        try { wizardPatch(); } catch (e) {}
+      });
+      var main = document.getElementById('main');
+      if (main) obs.observe(main, { childList: true, subtree: true });
+      else document.addEventListener('DOMContentLoaded', function () {
+        var m = document.getElementById('main');
+        if (m) obs.observe(m, { childList: true, subtree: true });
+      });
+    } catch (e) {}
+  }
+
+  /* landing-samples.js 는 landing-render.js 보다 먼저 실행됩니다.
+     렌더러가 준비되는 순간에 붙입니다. */
+  if (!patchRenderer()) {
+    try {
+      var d = Object.getOwnPropertyDescriptor(window, 'LPRender');
+      var prevSet = d && d.set;
+      var cur = window.LPRender;
+      Object.defineProperty(window, 'LPRender', {
+        configurable: true, enumerable: true,
+        get: function () { return cur; },
+        set: function (v) {
+          if (prevSet) { try { prevSet.call(window, v); } catch (e) {} }
+          cur = v;
+          try { patchRenderer(); } catch (e) {}
+        }
+      });
+    } catch (e) {
+      var n = 0;
+      var iv = setInterval(function () {
+        if (patchRenderer() || ++n > 900) clearInterval(iv);
+      }, 16);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
