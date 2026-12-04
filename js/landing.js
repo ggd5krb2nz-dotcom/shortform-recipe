@@ -699,7 +699,7 @@
         '<p class="sflp-preview__cap">휴대폰 390px · 하단에 고정 버튼이 붙습니다</p>';
     }
     return '<div class="sflp-screen"><iframe class="sflp-screen__frame" title="PC 미리보기" srcdoc="' + src + '"></iframe></div>' +
-      '<p class="sflp-preview__cap">PC 화면 · 가운데 720px 폭으로 읽히게 만들었습니다</p>';
+      '<p class="sflp-preview__cap">PC 화면 · 가운데 1080px 폭으로 읽히게 만들었습니다</p>';
   }
 
   /* ── 위자드 ─────────────────────────────────────────────── */
