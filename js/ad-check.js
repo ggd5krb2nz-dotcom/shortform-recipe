@@ -283,7 +283,7 @@ window.AdCheck = (function () {
   /* 한 줄 요약 배지 */
   function badge(res) {
     if (!res || !res.total) {
-      return '<span class="adbadge adbadge--ok"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M4.5 12.5l4.6 4.6L19.5 6.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>규정 이상 없음</span>';
+      return '<span class="adbadge adbadge--ok"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M4.5 12.5l4.6 4.6L19.5 6.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>자동 검사 이상 없음</span>';
     }
     return '<span class="adbadge adbadge--warn"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M12 4l8.5 15H3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v4.2M12 16.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '주의 ' + res.total + '건</span>';
@@ -335,9 +335,9 @@ window.AdCheck = (function () {
     if (!res.total) {
       body = '<div class="adcheck__pass">' +
         '<span class="adcheck__passicon" aria-hidden="true">✓</span>' +
-        '<div><p class="adcheck__passt">광고 규정·과장 표현 이상 없음</p>' +
+        '<div><p class="adcheck__passt">자동 검사에서는 이상 없음</p>' +
         '<p class="adcheck__passd">대본 ' + A(O((item || {}).plan).script).length + '장면 · 캡션 · 요약 ' + res.sources.length +
-        '곳에서 의료법·전문직 광고·과장 표현에 걸리는 문구를 찾지 못했어요. 그래도 실제 근거(수치·후기·자격)는 한 번 더 확인해 주세요.</p></div>' +
+        '곳에서 의료법·전문직 광고·과장 표현에 걸리는 문구를 찾지 못했어요. 이 결과는 자동 검사만 뜻해요 · 실제 근거(수치·후기·자격)와 실전 검수 체크리스트는 따로 확인해 주세요.</p></div>' +
       '</div>';
     } else {
       body = '<p class="adcheck__sum">문구 ' + res.sources.length + '곳 중 <b>' + res.total + '건</b>이 걸렸어요. ' +
