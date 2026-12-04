@@ -1689,15 +1689,27 @@ window.LPRender = (function () {
   /* 작은 미리보기(썸네일)용 축소 스타일 */
   function miniCss() {
     return '<style>' +
-      '.lp-bar{display:none!important}body.lp{padding-bottom:24px}' +
-      '.lp-heroimg img{height:170px}' +
-      '.lp-hero{padding:18px 0 12px}.lp-h1{font-size:22px;line-height:1.2}' +
-      '.lp-hero__lead{font-size:12px;margin-top:8px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}' +
-      '.lp-hero__meta,.lp-hero__brand,.lp-poster__chips{display:none}' +
-      '.lp-hero-cta{margin-top:12px}.lp-hero-cta .lp-btn{padding:8px 12px;font-size:11px}' +
-      '.lp-hero-cta .lp-btn--ghost{display:none}.lp-open{display:none}' +
-      '.lp-nav{padding:10px 0}.lp-fab{display:none}' +
-      '.lp-sec{padding:20px 0}.lp-live-clip{max-height:420px;overflow:hidden}' +
+      'body.lp{padding-bottom:0!important}' +
+      '.lp .lp-open,.lp .lp-fab,.lp .lp-bar,.lp .lp-nav__menu,.lp .lp-hero__side,.lp .lp-poster__chips,.lp .lp-foot{display:none!important}' +
+      '.lp .lp-wrap{padding:0 14px!important}' +
+      '.lp .lp-nav{padding:9px 0 8px!important;grid-template-columns:1fr auto!important}' +
+      '.lp .lp-nav__brand{font-size:8.6px!important;letter-spacing:.16em!important}' +
+      '.lp .lp-nav__cta{font-size:8px!important;border-bottom:0!important}' +
+      '.lp .lp-hero{padding:14px 0 10px!important}' +
+      '.lp .lp-eyebrow{font-size:7.4px!important;letter-spacing:.1em!important}' +
+      '.lp .lp-h1{font-size:17px!important;line-height:1.24!important;letter-spacing:-.03em!important}' +
+      '.lp .lp-hero__lead{font-size:9px!important;line-height:1.6!important;margin-top:6px!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
+      '.lp .lp-hero__meta{display:none!important}' +
+      '.lp .lp-hero-cta{margin-top:9px!important;gap:5px!important}' +
+      '.lp .lp-btn{padding:6px 10px!important;font-size:8.6px!important;gap:4px!important}' +
+      '.lp .lp-btn svg{width:9px!important;height:9px!important}' +
+      '.lp .lp-hero-cta .lp-btn--ghost{display:none!important}' +
+      '.lp .lp-heroimg{margin:10px calc(50% - 50vw) 0!important}' +
+      '.lp .lp-heroimg img{height:120px!important}' +
+      '.lp .lp-photo-tag{font-size:6.6px!important;padding:2px 5px!important;left:6px!important;bottom:5px!important}' +
+      '.lp .lp-sec{padding:12px 0!important}' +
+      '.lp .lp-h2{font-size:11px!important}' +
+      '.lp .lp-kicker{font-size:6.4px!important}' +
       '</style>';
   }
 
