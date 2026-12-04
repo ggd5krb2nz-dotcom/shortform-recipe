@@ -734,14 +734,15 @@ window.LPRender = (function () {
 '.lp-btn--ghost:hover{background:var(--soft);filter:none}',
 
 /* ── 떠 있는 버튼 ───────────────────────────────────────── */
-'.lp .lp-fab{position:fixed;right:20px;bottom:104px;z-index:40;display:flex;flex-direction:column;gap:8px}',
-'.lp-fab a,.lp-fab button{display:grid;place-items:center;gap:4px;width:56px;height:56px;',
-'  border-radius:3px;border:1px solid var(--line);background:var(--card);color:var(--ink);',
-'  font-family:var(--f-body);font-size:9.6px;font-weight:700;letter-spacing:.04em;text-decoration:none;',
-'  cursor:pointer;line-height:1;box-shadow:0 8px 22px rgba(16,14,12,.14);transition:transform .14s,box-shadow .14s}',
+'.lp .lp-fab{position:fixed;right:20px;bottom:108px;z-index:40;display:flex;flex-direction:column;gap:7px}',
+'.lp .lp-fab a,.lp .lp-fab button{display:grid;place-items:center;gap:5px;width:54px;height:54px;',
+'  border-radius:2px;border:1px solid var(--line);background:var(--card);color:var(--ink);',
+'  font-family:var(--f-body);font-size:9.4px;font-weight:700;letter-spacing:.08em;text-decoration:none;',
+'  cursor:pointer;line-height:1;box-shadow:0 6px 18px rgba(16,14,12,.12);transition:transform .14s,box-shadow .14s,background .14s}',
+'.lp .lp-fab a:hover,.lp .lp-fab button:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(16,14,12,.18)}',
 '.lp-fab a:active,.lp-fab button:active{transform:scale(.95)}',
-'.lp .lp-fab .lp-fab__k{background:#191919;color:#fff;border-color:#191919}',
-'.lp .lp-fab a,.lp .lp-fab button{border-radius:3px;box-shadow:0 6px 18px rgba(16,14,12,.16)}',
+'.lp .lp-fab .lp-fab__k{background:#191919;color:#fff;border-color:#191919;box-shadow:0 8px 20px rgba(0,0,0,.22)}',
+'.lp .lp-fab #lpTop{background:var(--card);color:var(--ink);border-color:var(--line)}',
 '.lp-fab svg{width:18px;height:18px;display:block}',
 '@media (max-width:760px){.lp .lp-fab{right:12px;bottom:96px}.lp .lp-fab a,.lp .lp-fab button{width:48px;height:48px;font-size:9px}}',
 '@media print{.lp-fab,.lp-open{display:none!important}}',
@@ -1059,11 +1060,19 @@ window.LPRender = (function () {
     return '<div class="lp-hero__meta">' + bits.map(function (b) { return '<span>' + b + '</span>'; }).join('<i></i>') + '</div>';
   }
 
+  /* 본문 줄바꿈 — 한국어 문장이 마침표로 끝나면 다음 문장은 새 줄에서.
+     숫자·소수(1.5평)·시간(09:00)·영문 약어는 건드리지 않습니다. */
+  function prose(v) {
+    var t = S(v);
+    return t.replace(/([가-힣][”’"'」』】\)]?[.])[ \t]+/g, '$1\n')
+            .replace(/([가-힣][.][”’"'」』】\)])[ \t]+/g, '$1\n');
+  }
+
   /* 빈 줄로 나뉜 문단을 <p> 로 */
   function paraHtml(text, cls) {
     var parts = S(text).split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
     if (!parts.length) return '';
-    return parts.map(function (t) { return '<p class="' + cls + '">' + nl2br(t) + '</p>'; }).join('');
+    return parts.map(function (t) { return '<p class="' + cls + '">' + nl2br(prose(t)) + '</p>'; }).join('');
   }
 
   function heroHtml(p, photo, link, tel) {
@@ -1073,7 +1082,7 @@ window.LPRender = (function () {
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
     if (layout === 'review' && p.quote.text) {
       h.push('<h1 class="lp-h1">' + nl2br(p.name) + '</h1>');
-      h.push('<p class="lp-hero__quote">' + nl2br(p.quote.text) + '</p>');
+      h.push('<p class="lp-hero__quote">' + nl2br(prose(p.quote.text)) + '</p>');
       if (p.quote.from) h.push('<p class="lp-hero__from">' + esc(p.quote.from) + '</p>');
       if (p.tagline) h.push('<p class="lp-hero__lead">' + nl2br(p.tagline) + '</p>');
     } else {
@@ -1145,7 +1154,7 @@ window.LPRender = (function () {
             '<h3 class="lp-svc__name">' + nl2br(it.name || '') + '</h3>' +
             (it.price ? '<p class="lp-svc__price">' + esc(it.price) + '</p>' : '') +
             (it.meta ? '<p class="lp-svc__meta">' + nl2br(it.meta) + '</p>' : (it.note ? '<p class="lp-svc__meta">' + nl2br(it.note) + '</p>' : '')) +
-            (it.desc ? '<p class="lp-svc__desc">' + nl2br(it.desc) + '</p>' : '') +
+            (it.desc ? '<p class="lp-svc__desc">' + nl2br(prose(it.desc)) + '</p>' : '') +
             svcSpecList(it.specs) +
           '</div>' +
         '</article>';
@@ -1159,7 +1168,7 @@ window.LPRender = (function () {
     if (!p.promise.line && !p.promise.note) return '';
     return '<section class="lp-sec lp-promise">' +
       (p.promise.line ? '<p class="lp-promise__line">' + nl2br(p.promise.line) + '</p>' : '') +
-      (p.promise.note ? '<p class="lp-promise__note">' + nl2br(p.promise.note) + '</p>' : '') +
+      (p.promise.note ? '<p class="lp-promise__note">' + nl2br(prose(p.promise.note)) + '</p>' : '') +
     '</section>';
   }
 
@@ -1191,7 +1200,7 @@ window.LPRender = (function () {
       '<div class="lp-tl">' + p.timeline.map(function (t) {
         return '<div class="lp-tl__row"><div class="lp-tl__d">' + nl2br(t.d) + '</div><div>' +
           (t.t ? '<p class="lp-tl__t">' + nl2br(t.t) + '</p>' : '') +
-          (t.d2 ? '<p class="lp-tl__dsc">' + nl2br(t.d2) + '</p>' : '') +
+          (t.d2 ? '<p class="lp-tl__dsc">' + nl2br(prose(t.d2)) + '</p>' : '') +
         '</div></div>';
       }).join('') + '</div></section>';
   }
@@ -1236,7 +1245,7 @@ window.LPRender = (function () {
       '<h2 class="lp-h2">' + esc(p.faq_title) + '</h2><div class="lp-faq">' +
       p.faq.map(function (q) {
         return '<details><summary>' + nl2br(q.q) + '</summary>' +
-          (q.a ? '<p class="lp-faq__a">' + nl2br(q.a) + '</p>' : '') + '</details>';
+          (q.a ? '<p class="lp-faq__a">' + nl2br(prose(q.a)) + '</p>' : '') + '</details>';
       }).join('') + '</div></section>';
   }
 
@@ -1247,7 +1256,7 @@ window.LPRender = (function () {
     return '<section class="lp-sec lp-review"><p class="lp-kicker">Review</p>' +
       '<div class="lp-quote">' +
         '<span class="lp-quote-mark">“</span>' +
-        '<p class="lp-quote-text">' + nl2br(p.quote.text) + '</p>' +
+        '<p class="lp-quote-text">' + nl2br(prose(p.quote.text)) + '</p>' +
         (p.quote.from ? '<p class="lp-quote-from">— ' + esc(p.quote.from) + '</p>' : '') +
       '</div></section>';
   }
@@ -1544,6 +1553,7 @@ window.LPRender = (function () {
     metaTitle: metaTitle,
     pageDataFromBrief: pageDataFromBrief,
     esc: esc,
-    href: href
+    href: href,
+    prose: prose
   };
 })();
