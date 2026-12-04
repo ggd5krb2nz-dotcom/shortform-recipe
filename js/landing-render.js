@@ -763,8 +763,8 @@ window.LPRender = (function () {
 '.lp-btn:hover{filter:brightness(1.07)}',
 '.lp-btn:active{transform:translateY(1px)}',
 '.lp-btn svg{width:15px;height:15px}',
-'.lp-btn--ghost{background:transparent;color:var(--ink);border-color:var(--line)}',
-'.lp-btn--ghost:hover{background:var(--soft);filter:none}',
+'.lp .lp-btn--ghost{background:transparent;color:var(--ink);border-color:var(--line)}',
+'.lp .lp-btn--ghost:hover{background:var(--soft);filter:none}',
 
 /* ── 떠 있는 버튼 ───────────────────────────────────────── */
 '.lp .lp-fab{position:fixed;right:20px;bottom:108px;z-index:40;display:flex;flex-direction:column;gap:7px}',
@@ -1236,6 +1236,11 @@ window.LPRender = (function () {
     } else {
       var head2 = heroHeading(p);
       if (head2.lead) side.push('<p class="lp-hero__lead">' + nl2br(head2.lead) + '</p>');
+      else if (modern && p.story.body) {
+        var first = S(p.story.body).split(/\n\s*\n/)[0].trim();
+        if (first.length > 130) first = first.slice(0, 128) + '…';
+        if (first) side.push('<p class="lp-hero__lead">' + nl2br(prose(first)) + '</p>');
+      }
     }
     side.push(metaLine(p));
     h.push('<div class="lp-hero__side">' + side.join('') + '</div>');
@@ -1575,7 +1580,7 @@ window.LPRender = (function () {
       '<div class="lp-close__in">' +
         '<div class="lp-close__left">' +
           '<p class="lp-close__kick">Contact</p>' +
-          '<p class="lp-close-t">' + esc(p.name) + particleGa(p.name) + '<br>' + esc(ctaLabel(p).replace(/하기$/, '')) + ' 도와드릴게요</p>' +
+          '<p class="lp-close-t">' + esc(p.name) + '<br>지금 문의해 주세요</p>' +
           (p.contact.phone ? '<p class="lp-close__tel"><a href="' + esc(tel) + '">' + esc(p.contact.phone) + '</a></p>' : '') +
           '<div class="lp-cta2">' +
             '<a class="lp-btn" href="' + esc(link || (tel || '#info')) + '">' + esc(ctaLabel(p)) + icon('arrow') + '</a>' +
