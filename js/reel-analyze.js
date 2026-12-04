@@ -755,6 +755,7 @@ window.ReelAnalyze = (function () {
       '</div>' +
       '<p class="rare-hero__t">' + nl2br(r.hook) + '</p>' +
       '<p class="rare-hero__src">출처 · ' + esc(r.src || '피클 큐레이션') + (has(r.views) ? ' · 조회 ' + esc(r.views) : ' · 조회수 확인 불가/비공개') + '</p>' +
+      (has(r.link) ? '<a class="rare-hero__url" href="' + esc(r.link) + '" target="_blank" rel="noopener">원본 릴스 열기 ↗</a>' : '<p class="rare-hero__src">원문 링크 없음 · 구조 분석만 제공돼요</p>') +
     '</div>';
 
     return hero + METRIC_NOTE +
