@@ -589,7 +589,8 @@ window.LPRender = (function () {
 '.lp-story__line{font-family:var(--f-title);font-size:clamp(24px,3.4vw,40px);font-weight:var(--hero-weight);',
 '  line-height:1.44;letter-spacing:-.028em;color:var(--ink);max-width:20em;text-wrap:balance}',
 '.lp-story__body{font-size:15.2px;line-height:1.95;color:var(--muted);white-space:pre-line;max-width:36em}',
-'@media (min-width:900px){.lp-story{grid-template-columns:.92fr 1.08fr;gap:clamp(30px,5vw,72px)}.lp-story__body{margin-top:6px}}',
+'.lp-story__text .lp-story__body+.lp-story__body{margin-top:14px}',
+'@media (min-width:900px){.lp .lp-story{grid-template-columns:.92fr 1.08fr;gap:clamp(30px,5vw,72px)}.lp .lp-story__body{margin-top:6px}}',
 
 /* ── 2단 서비스 쇼케이스 ────────────────────────────────── */
 '.lp .lp-svc__list{margin-top:clamp(24px,3.4vw,38px);display:grid;gap:clamp(34px,5vw,64px)}',
@@ -600,7 +601,7 @@ window.LPRender = (function () {
 '.lp-svc__cap{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:999px;background:rgba(18,16,22,.5);',
 '  color:rgba(255,255,255,.94);font-size:9.6px;font-weight:700;letter-spacing:.04em}',
 '.lp-svc__name{font-family:var(--f-title);font-size:clamp(20px,2.3vw,26px);font-weight:600;letter-spacing:-.025em;line-height:1.36}',
-'.lp-svc__price{margin-top:10px;font-family:var(--f-accent);font-size:clamp(17px,1.9vw,21px);font-weight:600;color:var(--accent);letter-spacing:-.01em}',
+'.lp-svc__price{margin-top:10px;font-family:var(--f-accent);font-size:clamp(20px,2.3vw,26px);font-weight:600;color:var(--accent);letter-spacing:-.015em}',
 '.lp-svc__meta{margin-top:8px;font-size:12.6px;color:var(--muted);letter-spacing:.01em;line-height:1.7}',
 '.lp-svc__desc{margin-top:16px;font-size:14.6px;line-height:1.9;color:var(--muted);white-space:pre-line}',
 '.lp-svc__spec{margin-top:20px;border-top:1px solid var(--ink);border-color:var(--line)}',
@@ -738,9 +739,10 @@ window.LPRender = (function () {
 '  font-family:var(--f-body);font-size:9.6px;font-weight:700;letter-spacing:.04em;text-decoration:none;',
 '  cursor:pointer;line-height:1;box-shadow:0 8px 22px rgba(16,14,12,.14);transition:transform .14s,box-shadow .14s}',
 '.lp-fab a:active,.lp-fab button:active{transform:scale(.95)}',
-'.lp-fab .lp-fab__k{background:#191919;color:#fff;border-color:#191919}',
+'.lp .lp-fab .lp-fab__k{background:#191919;color:#fff;border-color:#191919}',
+'.lp .lp-fab a,.lp .lp-fab button{border-radius:3px;box-shadow:0 6px 18px rgba(16,14,12,.16)}',
 '.lp-fab svg{width:18px;height:18px;display:block}',
-'@media (max-width:760px){.lp-fab{right:12px;bottom:96px}.lp-fab a,.lp-fab button{width:48px;height:48px;font-size:9px}}',
+'@media (max-width:760px){.lp .lp-fab{right:12px;bottom:96px}.lp .lp-fab a,.lp .lp-fab button{width:48px;height:48px;font-size:9px}}',
 '@media print{.lp-fab,.lp-open{display:none!important}}',
 
 /* ── 하단 고정 CTA ──────────────────────────────────────── */
@@ -752,7 +754,7 @@ window.LPRender = (function () {
 '.lp-bar-tel{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;flex:0 0 auto;',
 '  border-radius:999px;border:1px solid var(--line);color:var(--ink)}',
 '@media (min-width:760px){',
-'  .lp-bar{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:min(600px,calc(100% - 40px));',
+'  .lp .lp-bar{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:min(600px,calc(100% - 40px));',
 '    border:1px solid var(--line);border-radius:999px;padding:8px 10px;box-shadow:0 12px 36px rgba(0,0,0,.12)}',
 '  .lp-bar-name{display:block;max-width:170px}',
 '  .lp-bar .lp-btn{flex:0 0 auto;padding:12px 22px}',
@@ -923,6 +925,17 @@ window.LPRender = (function () {
 '.lp--agency .lp-close{background:linear-gradient(140deg,#5B4BE0,#9B7BFF);color:#fff}',
 '.lp--agency .lp-close .lp-btn{background:#fff;color:#4B3BC4}',
 
+'/* ── 자동 주입되는 예상 금액 계산기(landing-samples) 톤 맞추기 ── */',
+'.lp .lp-est{border:0;border-top:1px solid var(--ink);border-radius:0;background:transparent}',
+'.lp .lp-est__head{padding:16px 0 14px;border-bottom:1px solid var(--line)}',
+'.lp .lp-est__head b{font-family:var(--f-title);font-size:16px;font-weight:600;letter-spacing:-.02em}',
+'.lp .lp-est__grp{padding:12px 0 2px}',
+'.lp .lp-est__row{padding:11px 0}',
+'.lp .lp-est__sum{background:transparent;border-top:1px solid var(--ink);padding:16px 0}',
+'.lp .lp-est__sum b{font-family:var(--f-accent);font-size:23px;font-weight:600}',
+'.lp .lp-est__note{padding:8px 0 0}',
+'.lp .lp-est__row input{border-radius:2px}',
+
 /* ── 좁은 화면 ─────────────────────────────────────────── */
 '@media (max-width:560px){',
 '  .lp{--pad-x:20px;--hero-size:clamp(30px,8.6vw,38px);--h2-size:24px}',
@@ -1022,6 +1035,13 @@ window.LPRender = (function () {
     return '<div class="lp-hero__meta">' + bits.map(function (b) { return '<span>' + b + '</span>'; }).join('<i></i>') + '</div>';
   }
 
+  /* 빈 줄로 나뉜 문단을 <p> 로 */
+  function paraHtml(text, cls) {
+    var parts = S(text).split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!parts.length) return '';
+    return parts.map(function (t) { return '<p class="' + cls + '">' + nl2br(t) + '</p>'; }).join('');
+  }
+
   function heroHtml(p, photo, link, tel) {
     var layout = layoutOf(p.theme);
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
@@ -1034,7 +1054,6 @@ window.LPRender = (function () {
       if (p.tagline) h.push('<p class="lp-hero__lead">' + nl2br(p.tagline) + '</p>');
     } else {
       var head = heroHeading(p);
-      if (head.brand) h.push('<p class="lp-hero__brand">' + esc(head.brand) + '</p>');
       h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
       if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
     }
@@ -1043,7 +1062,7 @@ window.LPRender = (function () {
     h.push(metaLine(p));
     h.push('</div></div>');
     h.push('<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
-      (photo.example ? '<figcaption class="lp-photo-tag">예시 사진 · ' + esc(p.eyebrow || p.name) + '</figcaption>' : '') + '</figure>');
+      (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>');
     h.push('</header>');
     return h.join('');
   }
@@ -1055,7 +1074,7 @@ window.LPRender = (function () {
     return '<section class="lp-sec lp-story" id="story">' +
       '<div><p class="lp-kicker">Story</p>' +
         '<h2 class="lp-h2 lp-story__line">' + nl2br(p.story.title) + '</h2></div>' +
-      (body ? '<p class="lp-body lp-story__body">' + nl2br(body) + '</p>' : '<div></div>') +
+      (body ? '<div class="lp-story__text">' + paraHtml(body, 'lp-body lp-story__body') + '</div>' : '<div></div>') +
     '</section>';
   }
 
@@ -1153,6 +1172,22 @@ window.LPRender = (function () {
       }).join('') + '</div></section>';
   }
 
+  /* 가격 섹션 제목 — 쇼케이스 제목과 겹치지 않게 업종에 맞춰 */
+  var PRICE_TITLES = {
+    '식당·카페': '가격', '뷰티·네일': '시술 가격', '병원·의원': '진료비',
+    '쇼핑몰·제품': '상품 가격', '교육·클래스': '수강료', '전문직·상담': '상담·수임 비용',
+    '운동·스튜디오': '수강료', '영상·숏폼 제작': '작업 비용', '펜션·숙소': '요금',
+    '꽃집·플라워': '가격', '인테리어·시공': '공사 금액', '자동차·정비': '정비 비용',
+    '자동차·중고차': '매물 가격', '자동차·수출': '수출 비용', '청소·이사·생활': '서비스 요금',
+    '반려동물': '이용 요금', '사진관·웨딩': '촬영 비용', '여행·체험': '체험 요금'
+  };
+  function priceTitleOf(p) {
+    var hit = '';
+    Object.keys(PRICE_TITLES).forEach(function (k) { if (!hit && p.eyebrow.indexOf(k) > -1) hit = PRICE_TITLES[k]; });
+    if (!hit && p.menu_title && p.menu_title !== '대표 메뉴와 가격') hit = '가격';
+    return hit || '가격 안내';
+  }
+
   /* 가격표 */
   function priceHtml(p) {
     if (!p.menu.length && !p.menu_note && !p.price_note) return '';
@@ -1162,7 +1197,7 @@ window.LPRender = (function () {
         (m.note ? '<p class="lp-price__note">' + nl2br(m.note) + '</p>' : '') + '</div>';
     }).join('');
     return '<section class="lp-sec lp-pricesec" id="price"><p class="lp-kicker">Price</p>' +
-      '<h2 class="lp-h2">' + esc(p.menu_title) + '</h2>' +
+      '<h2 class="lp-h2">' + esc(priceTitleOf(p)) + '</h2>' +
       (rows ? '<div class="lp-price">' + rows + '</div>' : '') +
       (p.price_note ? '<p class="lp-price-note">' + nl2br(p.price_note) + '</p>' : '') +
       (p.menu_note ? '<div class="lp-more">' + icon('clock') + '<span>' + esc(p.menu_note) + '</span></div>' : '') +
