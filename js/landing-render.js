@@ -1077,6 +1077,7 @@ window.LPRender = (function () {
 '  .lp{--pad-x:20px;--hero-size:clamp(30px,8.6vw,38px);--h2-size:24px}',
 '  body.lp{font-size:15.4px;padding-bottom:96px}',
 '  .lp .lp-open{font-size:10.8px;padding:7px 38px;line-height:1.5}',
+'  .lp .lp-open__note{display:none}',
 '  .lp .lp-open__in{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
 '  .lp .lp-hero{padding:26px 0 20px}',
 '  .lp-hero__lead{font-size:14.8px}',
@@ -1109,8 +1110,8 @@ window.LPRender = (function () {
     if (p.announce.text) bits.push(esc(p.announce.text));
     else {
       if (p.place.hours) bits.push('<b>OPEN</b>' + esc(p.place.hours));
-      if (p.announce.note) bits.push(esc(p.announce.note));
-      else if (p.place.note) bits.push(esc(p.place.note));
+      var note = p.announce.note || p.place.note;
+      if (note) bits.push('<span class="lp-open__note">' + esc(note) + '</span>');
       else if (p.place.online_only) bits.push('<b>ONLINE</b>' + esc(ctaLabel(p)) + '은 온라인으로 받습니다');
     }
     if (!bits.length) return '';
