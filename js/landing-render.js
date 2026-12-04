@@ -502,6 +502,7 @@ window.LPRender = (function () {
 '.lp a.lp-btn{color:var(--accent-ink)}',
 '.lp a.lp-btn--ghost{color:var(--ink)}',
 '.lp a.lp-bar-tel,.lp a.lp-bar-call{color:var(--ink)}',
+'.lp .lp-bar .lp-bar-call{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}',
 
 /* ── 상단 안내 띠 ───────────────────────────────────────── */
 '.lp .lp-open{position:relative;z-index:6;background:var(--ink);color:var(--onDark,rgba(255,255,255,.9));',
@@ -982,13 +983,35 @@ window.LPRender = (function () {
   }
 
   /* 브랜드 네비 */
+  /* 업종 낱말 → 네비/가격 섹션 이름 */
+  var WORD_RULES = [
+    [/시공|도배|장판|강마루|인테리어|공사/, '시공 분야', '공사 금액'],
+    [/필라테스|요가|운동|짐|클래스 수업/, '수업', '수강료'],
+    [/네일|시술|뷰티|피부|에스테틱/, '시술', '시술 가격'],
+    [/카페|로스팅|베이커리|디저트|메뉴|코스 요리|다이닝/, '메뉴', '가격'],
+    [/촬영|사진관|스튜디오 프로필|인물 사진/, '촬영', '촬영 비용'],
+    [/꽃|플라워/, '꽃', '가격'],
+    [/숙소|스테이|펜션|독채|게스트하우스/, '객실', '요금'],
+    [/수출|선적|통관|중고차|정비|자동차/, '수출', '수출 비용'],
+    [/세무|회계|법률|법무|노무|변호|상담사무소/, '업무 분야', '상담·수임 비용'],
+    [/세탁|청소|이사|픽업|생활/, '서비스', '서비스 요금'],
+    [/가구|공방|원목|제작/, '제작', '제작 비용'],
+    [/클래스|과정|강의|교육|아카데미/, '과정', '수강료'],
+    [/한의원|병원|의원|진료|치료|추나/, '진료', '진료비']
+  ];
+  function ruleFor(p) {
+    var hay = [p.name, p.eyebrow, p.menu_title].join(' ');
+    for (var i = 0; i < WORD_RULES.length; i++) {
+      if (WORD_RULES[i][0].test(hay)) return { nav: WORD_RULES[i][1], price: WORD_RULES[i][2] };
+    }
+    return null;
+  }
   function navWord(p) {
-    var m = MENU_TITLES[S(p.menu_title)] || '';
     var key = '';
     Object.keys(NAV_WORDS).forEach(function (k) { if (!key && p.eyebrow.indexOf(k) > -1) key = k; });
     if (key) return NAV_WORDS[key];
-    if (p.menu_title && p.menu_title !== '대표 메뉴와 가격') return String(p.menu_title).slice(0, 8);
-    return '메뉴';
+    var r = ruleFor(p);
+    return r ? r.nav : '서비스';
   }
   function navHtml(p, link) {
     var ctaText = /kakao|카톡|카카오/i.test(p.cta.kind + ' ' + p.cta.label + ' ' + p.cta.href) ? '카카오톡 문의' : (telOf(p) ? '전화 문의' : '문의하기');
@@ -1184,8 +1207,10 @@ window.LPRender = (function () {
   function priceTitleOf(p) {
     var hit = '';
     Object.keys(PRICE_TITLES).forEach(function (k) { if (!hit && p.eyebrow.indexOf(k) > -1) hit = PRICE_TITLES[k]; });
-    if (!hit && p.menu_title && p.menu_title !== '대표 메뉴와 가격') hit = '가격';
-    return hit || '가격 안내';
+    if (!hit) { var r = ruleFor(p); if (r) hit = r.price; }
+    if (!hit) return '가격 안내';
+    if (hit === p.menu_title) return '가격 안내';
+    return hit;
   }
 
   /* 가격표 */
@@ -1200,7 +1225,6 @@ window.LPRender = (function () {
       '<h2 class="lp-h2">' + esc(priceTitleOf(p)) + '</h2>' +
       (rows ? '<div class="lp-price">' + rows + '</div>' : '') +
       (p.price_note ? '<p class="lp-price-note">' + nl2br(p.price_note) + '</p>' : '') +
-      (p.menu_note ? '<div class="lp-more">' + icon('clock') + '<span>' + esc(p.menu_note) + '</span></div>' : '') +
     '</section>';
   }
 
