@@ -82,13 +82,24 @@
       navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
     } else fallback(text, done);
     function fallback(t, cb) {
+      var ok = false;
       try {
         var ta = document.createElement('textarea');
         ta.value = t; ta.setAttribute('readonly', '');
         ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
         document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
-        document.execCommand('copy'); ta.remove(); cb();
-      } catch (e) { toast('복사가 막혔어요 · 길게 눌러 선택해 주세요', { warn: true }); }
+        ok = document.execCommand('copy'); ta.remove();
+      } catch (e) { ok = false; }
+      if (ok) { cb(); return; }
+      openModal({
+        title: '직접 복사해 주세요',
+        sub: '브라우저가 자동 복사를 막았어요. 아래 내용을 선택해서 복사해 주세요.',
+        body: '<textarea class="textarea" id="lp-manual-copy" readonly style="min-height:180px">' + esc(t) + '</textarea>',
+        foot: '<button class="btn btn--primary" data-close="1">닫기</button>'
+      });
+      var mt = document.getElementById('lp-manual-copy');
+      if (mt) { mt.focus(); mt.select(); }
+      toast('자동 복사가 막혔어요 · 열린 창에서 직접 복사해 주세요', { warn: true, ms: 4200 });
     }
   }
   function closeModal() {
@@ -259,6 +270,28 @@
       .select('id,title,status,brief,page_data,created_at,updated_at').single();
     if (res.error) return { ok: false, error: describeDbError(res.error).text };
     return { ok: true, data: res.data };
+  }
+
+  async function deleteProject(id) {
+    var item = st.projects.filter(function (p) { return p.id === id; })[0] || st.current;
+    if (!id || !item) { toast('삭제할 페이지를 찾지 못했어요', { warn: true }); return; }
+    var title = item.title || pageOf(item).name || '이 랜딩페이지';
+    if (!window.confirm('“' + title + '” 랜딩페이지를 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+    if (isLocal(id)) {
+      writeLocal(readLocal().filter(function (r) { return r.id !== id; }));
+    } else {
+      var cl = db();
+      if (!cl) { toast('로그인이 필요해요', { warn: true }); return; }
+      var res = await cl.from(TABLE).delete().eq('id', id);
+      if (res.error) { toast(describeDbError(res.error).text, { warn: true, ms: 5200 }); return; }
+    }
+    st.projects = st.projects.filter(function (p) { return p.id !== id; });
+    st.current = null;
+    st.view = 'projects';
+    st.editDraft = null;
+    syncCounts();
+    render();
+    toast('랜딩페이지를 삭제했어요');
   }
 
   function statusMeta(s) {
@@ -725,7 +758,7 @@
       h += '<button class="btn btn--primary btn--lg" data-lp="submit"' + (st.busy ? ' disabled' : '') + '>' +
         (st.busy ? '만드는 중…' : sparkIcon() + '피클에게 랜딩페이지 요청하기') + '</button>';
     } else {
-      if (['tagline', 'diff', 'quote', 'design'].indexOf(step.type) >= 0) {
+      if (['diff', 'quote', 'place', 'design'].indexOf(step.type) >= 0) {
         h += '<button class="skip" data-lp="w-skip">건너뛰기</button>';
       }
       h += '<button class="btn btn--primary" data-lp="w-next">다음' + (idx === STEPS.length - 2 ? ' (마지막 확인)' : '') + ' →</button>';
@@ -740,7 +773,7 @@
     if (step.type === 'text') {
       return '<input class="input" data-lp-field="name" type="text" value="' + esc(v || '') + '" placeholder="' + esc(step.ph) + '" />' +
         '<div class="suggests">' + step.suggests.map(function (s) {
-          return '<button type="button" class="suggest" data-lp="suggest" data-k="name" data-v="' + esc(s) + '">' + esc(s) + '</button>';
+          return '<button type="button" class="suggest" data-lp="suggest" data-k="name" data-v="' + esc(s) + '"><span class="badge-example">예시</span> ' + esc(s) + '</button>';
         }).join('') + '</div>';
     }
 
@@ -799,7 +832,7 @@
         '</button>';
       }).join('') + '</div>' +
       '<div style="margin-top:14px"><input class="input" data-lp-field="cta_value" type="text" value="' + esc(a('cta_value') || '') + '" placeholder="' + esc(phs[type] || '') + '" />' +
-      '<p class="hint" style="margin-top:8px">링크·카톡·전화번호 중 편한 것으로 넣어 주세요. 비워 두면 페이지 아래 연락처로 연결됩니다.</p></div>';
+      '<p class="hint" style="margin-top:8px">링크·카톡·전화번호 중 하나는 꼭 넣어 주세요. 비워 두면 다음으로 넘어갈 수 없어요.</p></div>';
     }
 
     if (step.type === 'place') {
@@ -1015,6 +1048,7 @@
     var k = cur().key;
     if (k === 'differentiator') st.wizard.answers.no_differentiator = true;
     else if (k === 'quote') st.wizard.answers.no_quote = true;
+    else if (k === 'place') { st.wizard.answers.place_address = ''; st.wizard.answers.hours = ''; st.wizard.answers.hours_note = true; }
     else if (k === 'design') { /* 사진은 그대로 둡니다 */ }
     else st.wizard.answers[k] = '';
     next();
@@ -1105,7 +1139,10 @@
 
     var h = '<div class="wrap"><div class="detail__head"><div><h1 class="detail__title">' + esc(title) + '</h1>' +
       '<div class="detail__sub">' + sub.join('') + '</div></div>' +
-      '<button class="btn btn--line" data-lp="projects">← 목록</button></div>';
+      '<div class="detail-actions">' +
+        '<button class="btn btn--line" data-lp="projects">← 목록</button>' +
+        '<button class="btn btn--danger-soft" data-lp="delete-project">삭제</button>' +
+      '</div></div>';
 
     if (item.status === 'published' && !item.local) {
       h += '<div class="sflp-share"><div><p class="sflp-share__label">내부 링크 · 로그인한 계정만 열립니다</p>' +
@@ -1522,6 +1559,7 @@
         break;
       case 'device': st.device = t.getAttribute('data-d'); render(); break;
       case 'save-edit': saveEdit(); break;
+      case 'delete-project': deleteProject((st.current || {}).id); break;
       case 'publish': publish(); break;
       case 'unpublish': unpublish(); break;
       case 'download': download(); break;
