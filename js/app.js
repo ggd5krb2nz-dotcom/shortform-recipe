@@ -81,13 +81,17 @@
     if (isNaN(d.getTime())) return '';
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   }
-  function statusMeta(status) {
-    if (status === 'completed') return { cls: 'pill--ok', label: '완료됨', dot: true };
+  function statusMeta(status, item) {
+    if (status === 'completed') {
+      var s = item && item.plan ? reviewStats(item) : null;
+      if (s && s.done < s.total) return { cls: 'pill--wait', label: '생성 완료 · 검수 미완료', dot: true };
+      return { cls: 'pill--ok', label: '완료됨', dot: true };
+    }
     if (status === 'requested') return { cls: 'pill--wait', label: '요청됨', dot: true };
     return { cls: 'pill--line', label: '기획안', dot: false };
   }
-  function badge(status) {
-    var m = statusMeta(status);
+  function badge(status, item) {
+    var m = statusMeta(status, item);
     return '<span class="pill ' + m.cls + '">' + (m.dot ? '<i class="pill__dot"></i>' : '') + m.label + '</span>';
   }
 
@@ -117,6 +121,7 @@
       fallback(text, done);
     }
     function fallback(t, cb) {
+      var ok = false;
       try {
         var ta = document.createElement('textarea');
         ta.value = t;
@@ -125,12 +130,19 @@
         document.body.appendChild(ta);
         ta.select();
         ta.setSelectionRange(0, t.length);
-        document.execCommand('copy');
+        ok = document.execCommand('copy');
         ta.remove();
-        cb();
-      } catch (e) {
-        toast('복사가 막혔어요 · 길게 눌러 선택해 주세요', { warn: true });
-      }
+      } catch (e) { ok = false; }
+      if (ok) { cb(); return; }
+      openModal({
+        title: '직접 복사해 주세요',
+        sub: '브라우저가 자동 복사를 막았어요. 아래 내용을 선택해서 복사해 주세요.',
+        body: '<textarea class="textarea" id="manual-copy-text" readonly style="min-height:180px">' + esc(t) + '</textarea>',
+        foot: '<button class="btn btn--primary" data-close="1">닫기</button>'
+      });
+      var mt = document.getElementById('manual-copy-text');
+      if (mt) { mt.focus(); mt.select(); }
+      toast('자동 복사가 막혔어요 · 열린 창에서 직접 복사해 주세요', { warn: true, ms: 4200 });
     }
   }
 
@@ -286,6 +298,25 @@
     }
     state.detailError = '';
     return res.data;
+  }
+
+  async function deletePlan(id, btn) {
+    var item = state.plans.filter(function (p) { return p.id === id; })[0] || state.current;
+    if (!id || id === 'sample' || (item && item.sample)) { toast('샘플은 삭제할 수 없어요', { warn: true }); return; }
+    var title = (item && item.title) || '이 기획안';
+    if (!window.confirm('“' + title + '” 기획안을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+    var cl = db();
+    if (!cl) { toast('로그인이 필요해요', { warn: true }); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '삭제 중…'; }
+    var res = await cl.from(TABLE).delete().eq('id', id);
+    if (res.error) {
+      if (btn) { btn.disabled = false; btn.textContent = '삭제'; }
+      toast(describeDbError(res.error).text, { warn: true, ms: 5200 });
+      return;
+    }
+    state.plans = state.plans.filter(function (p) { return p.id !== id; });
+    toast('기획안을 삭제했어요');
+    goPlans();
   }
 
   var realtimeChannel = null;
@@ -717,17 +748,20 @@
 
   function syncReviewPill() {
     var el = document.getElementById('review-pill');
+    var statusEl = document.getElementById('status-badge');
+    if (statusEl && state.current) statusEl.innerHTML = badge(state.current.status, state.current);
     if (!el) return;
     var s = reviewStats(state.current || {});
     if (!s) { el.hidden = true; return; }
     el.hidden = false;
     el.classList.remove('pill--line', 'pill--ok', 'pill--wait');
     el.classList.add(s.done === s.total ? 'pill--ok' : 'pill--wait');
-    el.innerHTML = (s.done === s.total ? '<i class="pill__dot"></i>' : '') + '검수 ' + s.done + '/' + s.total + (s.done === s.total ? ' 완료' : '');
+    el.innerHTML = (s.done === s.total ? '<i class="pill__dot"></i>' : '') + '검수 ' + s.done + '/' + s.total + (s.done === s.total ? ' 완료' : ' 미완료');
   }
 
   /* 검수 체크박스는 이 브라우저에만 기억합니다(기획안 데이터는 건드리지 않음) */
   function restoreChecks() {
+    if (state.current && state.current.sample) return;
     mainEl.querySelectorAll('input[type="checkbox"][data-check]').forEach(function (cb) {
       try {
         var v = localStorage.getItem(checkKey(state.current, cb.getAttribute('data-check')));
@@ -843,19 +877,21 @@
       html += '<div class="empty"><div class="empty__icon">⏳</div>불러오는 중…</div>';
     } else {
       var items = list.slice();
-      if (state.filter === 'all' && SAMPLE) {
-        items.push({ id: 'sample', title: SAMPLE.title, status: 'completed', sample: true, created_at: SAMPLE.created_at });
-      }
       html += items.length
         ? '<div class="plan-list">' + items.map(planItemHtml).join('') + '</div>'
         : '<div class="empty"><div class="empty__icon">📦</div>이 상태의 기획안은 아직 없어요.</div>';
+      if (state.filter === 'all' && SAMPLE) {
+        html += '<p class="section-title" style="margin:16px 0 8px">샘플</p><div class="plan-list">' + planItemHtml({
+          id: 'sample', title: SAMPLE.title, status: 'completed', sample: true, created_at: SAMPLE.created_at
+        }) + '</div>';
+      }
     }
     html += '</div>';
     mainEl.innerHTML = html;
   }
 
   function planItemHtml(p) {
-    var m = statusMeta(p.status);
+    var m = statusMeta(p.status, p);
     var thumb = p.sample ? '샘' : (p.title || '?').replace(/[\[\]]/g, '').trim().slice(0, 1);
     var meta = [];
     meta.push('<span class="pill ' + m.cls + '">' + (m.dot ? '<i class="pill__dot"></i>' : '') + m.label + '</span>');
@@ -1016,7 +1052,14 @@
     var step = STEPS[state.wizard.step];
     readWizardInputs();
     if (step.type === 'choice') {
-      state.wizard.answers[step.key] = S(answerOf(step));
+      var raw = S(state.wizard.answers[step.key]).trim();
+      if (!raw) {
+        toast('선택지를 고르거나 직접 입력해 주세요', { warn: true });
+        var f = mainEl.querySelector('[data-field="' + step.key + '"]');
+        if (f) f.focus();
+        return;
+      }
+      state.wizard.answers[step.key] = raw;
     }
     if (state.wizard.step < STEPS.length - 1) {
       state.wizard.step += 1;
@@ -1057,8 +1100,6 @@
       });
     });
     brief.extra = S(state.wizard.answers.extra).trim();
-    brief.platform = brief.platform || '인스타그램 릴스';
-    brief.length = brief.length || '30초';
     return brief;
   }
 
@@ -1176,7 +1217,7 @@
     var hasPlan = !!(item.plan && typeof item.plan === 'object' && Object.keys(item.plan).length);
     if (!hasPlan && state.tab !== 'brief') state.tab = 'brief';
 
-    var sub = [badge(item.status)];
+    var sub = ['<span id="status-badge">' + badge(item.status, item) + '</span>'];
     if (item.sample) sub.push('<span class="pill pill--sample">샘플</span>');
     if (hasPlan && reviewStats(item)) sub.push('<span class="pill pill--line" id="review-pill" hidden></span>');
     if (item.created_at) sub.push('<span>' + fmtDate(item.created_at) + ' 요청</span>');
@@ -1196,7 +1237,10 @@
           '<h1 class="detail__title">' + esc(title) + '</h1>' +
           '<div class="detail__sub">' + sub.join('') + '</div>' +
         '</div>' +
-        '<button class="btn btn--line" data-act="back">← 목록</button>' +
+        '<div class="detail-actions">' +
+          '<button class="btn btn--line" data-act="back">← 목록</button>' +
+          (item.sample ? '' : '<button class="btn btn--danger-soft" data-act="delete-plan">삭제</button>') +
+        '</div>' +
       '</div>';
 
     if (state.detailError) {
@@ -1246,8 +1290,8 @@
       '<div class="waiting__card">' +
         '<div class="waiting__spinner" aria-hidden="true"></div>' +
         '<div>' +
-          '<p class="waiting__title">피클이 기획안을 쓰고 있어요</p>' +
-          '<p class="waiting__desc">요청은 잘 접수됐어요. 피클 채팅방에 아래 문장을 한 번 보내 주시면 바로 작업해서 이 화면에 채워 넣습니다.</p>' +
+          '<p class="waiting__title">기획안 요청이 접수됐어요</p>' +
+          '<p class="waiting__desc">자동으로 완성되지는 않아요. 피클 채팅방에 아래 문장을 한 번 보내 주시면 작업해서 이 화면에 채워 넣습니다.</p>' +
           '<div class="waiting__code"><code>방금 넣은 기획안 짜줘!</code>' +
             '<button class="btn btn--line btn--sm" data-copy="방금 넣은 기획안 짜줘!">복사</button>' +
             '<button class="btn btn--line btn--sm" data-act="refresh-plan">새로고침</button>' +
@@ -1374,11 +1418,12 @@
 
     var covers = coverTitlesOf(item);
     if (covers.length) {
+      var coverOver = covers.some(function (t) { return S(t).length > 12; });
       rows.push(['릴스 커버 제목', '<ul class="bullets">' + covers.map(function (t) {
         var n = S(t).length;
-        return '<li>' + esc(t) + ' <span class="charcount' + (n > 12 ? ' is-over' : '') + '">' + n + '자</span></li>';
+        return '<li>' + esc(t) + ' <span class="charcount' + (n > 12 ? ' is-over' : '') + '">' + n + '자' + (n > 12 ? ' · 초과' : '') + '</span></li>';
       }).join('') + '</ul>' +
-        '<div style="margin-top:4px;font-size:11.8px;color:#8D89A3">커버(썸네일)에 그대로 올리는 제목 · 2개 · 각 12자 이내</div>']);
+        '<div style="margin-top:4px;font-size:11.8px;color:' + (coverOver ? '#B42338' : '#8D89A3') + '">' + (coverOver ? '12자를 넘는 제목이 있어요 · 커버에 올리기 전에 줄여 주세요.' : '커버(썸네일)에 그대로 올리는 제목 · 2개 · 각 12자 이내') + '</div>']);
     }
 
     if (S(sm.aspect)) rows.push(['컷 비율', esc(sm.aspect)]);
@@ -1509,7 +1554,7 @@
     var pr = [];
     if (A(prep.items).length) {
       pr.push(['준비물 체크리스트', '<div class="checklist checklist--prep">' + A(prep.items).map(function (x, i) {
-        return '<label class="check"><input type="checkbox" data-check="prep-' + i + '"><span class="check__text">' + esc(S(O(x).text || x)) + '</span></label>';
+        return '<label class="check"><input type="checkbox" data-check="prep-' + i + '"' + (item.sample ? ' disabled' : '') + '><span class="check__text">' + esc(S(O(x).text || x)) + '</span></label>';
       }).join('') + '</div>']);
     }
     if (S(prep.outfit)) pr.push(['의상', nl2br(prep.outfit)]);
@@ -1568,7 +1613,8 @@
   }
 
   /* ── 탭 3 · 검수·레퍼런스 ───────────────────────────────── */
-  function fixedReviewHtml() {
+  function fixedReviewHtml(item) {
+    var locked = !!(item && item.sample);
     var items = FIXED_REVIEW.map(function (x, i) { return { i: i, x: x }; });
     var groups = REVIEW_GROUPS.map(function (g) {
       return { g: g, items: items.filter(function (it) { return it.x.g === g; }) };
@@ -1585,7 +1631,7 @@
       groups.map(function (gr) {
         return '<p class="check__group">' + esc(gr.g) + '</p><div class="checklist">' +
           gr.items.map(function (it) {
-            return '<label class="check"><input type="checkbox" data-check="fixed-' + it.i + '">' +
+            return '<label class="check"><input type="checkbox" data-check="fixed-' + it.i + '"' + (locked ? ' disabled' : '') + '>' +
               '<span class="check__text">' + esc(it.x.t) + '</span></label>';
           }).join('') + '</div>';
       }).join('') + '</section>';
@@ -1598,7 +1644,7 @@
 
     /* 광고 규정·과장 표현 검수 — 이 탭에서 가장 먼저 */
     if (window.AdCheck) h += window.AdCheck.panelHtml(item);
-    h += fixedReviewHtml();
+    h += fixedReviewHtml(item);
 
     var hooks = A(rv.hook_checks);
     if (hooks.length) {
@@ -1606,7 +1652,7 @@
         '<span class="hint">첫 3초 · 기 · 승 · 전 · 결</span></div>' +
         '<div class="checklist">' + hooks.map(function (x, i) {
           x = O(x);
-          return '<label class="check"><input type="checkbox" data-check="hook-' + i + '"' + (x.ok ? ' checked' : '') + '>' +
+          return '<label class="check"><input type="checkbox" data-check="hook-' + i + '"' + (x.ok ? ' checked' : '') + (item.sample ? ' disabled' : '') + '>' +
             '<span class="check__text"><b style="color:#6C5CE7;font-weight:750">' + esc(S(x.section) || '구간') + '</b> · ' + nl2br(S(x.check || x.text)) + '</span></label>';
         }).join('') + '</div></section>';
     }
@@ -1618,7 +1664,7 @@
           x = O(x);
           var title = S(x.step) || S(x.title);
           var check = S(x.check) || S(x.desc);
-          return '<label class="check"><input type="checkbox" data-check="step-' + i + '">' +
+          return '<label class="check"><input type="checkbox" data-check="step-' + i + '"' + (item.sample ? ' disabled' : '') + '>' +
             '<span class="check__text"><b>' + esc(title) + '</b>' + (check ? '<br><span style="color:#6E6A85">' + esc(check) + '</span>' : '') + '</span></label>';
         }).join('') + '</div></section>';
     }
@@ -1722,7 +1768,7 @@
     }
     if (S(sm.cta)) out.push('\n■ CTA\n' + S(sm.cta));
     var covers = coverTitlesOf(item);
-    if (covers.length) out.push('\n■ 릴스 커버 제목 (각 12자 이내)\n' + covers.map(function (t, i) { return (i + 1) + ') ' + t; }).join('\n'));
+    if (covers.length) out.push('\n■ 릴스 커버 제목 (각 12자 이내)\n' + covers.map(function (t, i) { return (i + 1) + ') ' + t + (S(t).length > 12 ? ' (' + S(t).length + '자 · 12자 초과)' : ''); }).join('\n'));
     if (S(p.caption)) out.push('\n■ 캡션\n' + S(p.caption));
     if (A(p.hashtags).length) out.push('\n' + A(p.hashtags).map(function (t) { var v = S(O(t).tag || t); return v.charAt(0) === '#' ? v : '#' + v; }).join(' '));
     return out.join('\n');
@@ -1801,6 +1847,7 @@
       case 'open-saved': goPlans(); break;
       case 'reload': loadPlans(); toast('새로고침했어요', { ms: 1600 }); break;
       case 'back': goPlans(); break;
+      case 'delete-plan': deletePlan((state.current || {}).id, t); break;
       case 'wizard-exit':
         readWizardInputs();
         goHome();
@@ -1850,16 +1897,23 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       case 'go-saved': goPlans(); break;
-      case 'copy-boss':
+      case 'copy-boss': {
         if ((state.current || {}).sample) { toast('샘플은 읽기 전용이에요 · 보내기는 내 기획안에서만 됩니다', { warn: true }); break; }
+        var bossItem = state.current || {};
+        var rs = reviewStats(bossItem);
+        var adN = window.AdCheck ? window.AdCheck.scanItem(bossItem).total : 0;
+        var caution = '';
+        if (rs && rs.done < rs.total) caution += '<p class="hint" style="margin-bottom:10px;color:#B42338">검수가 ' + rs.done + '/' + rs.total + '까지만 끝났어요 · 보내기 전에 검수·레퍼런스 탭을 확인해 주세요.</p>';
+        if (adN) caution += '<p class="hint" style="margin-bottom:10px;color:#B42338">광고 규정 자동 검사에서 주의 ' + adN + '건이 있어요 · 문구를 고친 뒤 보내는 게 안전해요.</p>';
         openModal({
           title: '사장님께 보내기',
-          sub: '카톡·문자로 그대로 붙여 넣을 수 있는 정리본이에요',
-          body: '<pre class="sheet" id="sheet-boss">' + esc(bossText(state.current || {})) + '</pre>',
+          sub: '아직 전송되지 않았어요 · 복사한 뒤 카톡·문자에 붙여넣어 보내세요',
+          body: caution + '<pre class="sheet" id="sheet-boss">' + esc(bossText(bossItem)) + '</pre>',
           foot: '<button class="btn btn--line" data-close="1">닫기</button>' +
             '<button class="btn btn--primary" data-modal-copy="sheet-boss" data-copy-msg="사장님께 보낼 정리본을 복사했어요">전체 복사</button>'
         });
         break;
+      }
       case 'copy-boss-now':
         copyText(bossText(state.current || {}), '사장님께 보낼 정리본을 복사했어요');
         break;
@@ -1938,6 +1992,7 @@
   mainEl.addEventListener('change', function (e) {
     var cb = e.target.closest('input[type="checkbox"][data-check]');
     if (!cb) return;
+    if (state.current && state.current.sample) { cb.checked = !cb.checked; toast('샘플은 읽기 전용이에요', { warn: true }); return; }
     try {
       localStorage.setItem(checkKey(state.current, cb.getAttribute('data-check')), cb.checked ? '1' : '0');
     } catch (err) {}
@@ -2139,6 +2194,19 @@
         if (realtimeChannel) { try { realtimeChannel.unsubscribe(); } catch (e) {} realtimeChannel = null; }
       }
     });
+    if (auth.getSession) {
+      auth.getSession().then(function (session) {
+        if (session && !state.session) {
+          state.session = session;
+          var app3 = document.getElementById('app');
+          app3.setAttribute('aria-hidden', 'false');
+          document.documentElement.classList.remove('is-locked', 'is-booting');
+          if (whoEl) whoEl.textContent = (session.user && session.user.email) || '로그인됨';
+          loadPlans().then(function () { applyHash(); });
+          watchPlans();
+        }
+      });
+    }
     whenReady();
   }
 
@@ -2346,14 +2414,21 @@
   var recapOpen = false;
 
   function answersNow() {
-    return window.StudioWizardAnswers || {};
+    var a = {};
+    var src = window.StudioWizardAnswers || {};
+    Object.keys(src).forEach(function (k) { a[k] = src[k]; });
+    $$('[data-field]').forEach(function (f) {
+      var k = f.getAttribute('data-field');
+      if (k && LABEL[k]) a[k] = f.value;
+    });
+    return a;
   }
 
   function buildRecap() {
     var a = answersNow();
     var filled = STEPS.filter(function (s) {
       var v = txt(a[s.key]).trim();
-      return v && v !== 'AI 추천';
+      return !!v;
     });
     var box = el('div', 'sx-recap' + (recapOpen ? ' is-open' : ''));
     var hd = el('div', 'sx-recap__hd');
@@ -2526,6 +2601,7 @@
   var enhanceWizard = guard(function () {
     var wizard = $('.wizard');
     if (!wizard) return;
+    if (wizard.querySelector('[data-lp-field],[data-lp-menu-name],[data-lp-menu-price]') || /^#landing/.test(location.hash || '')) return;
     if (wizard.getAttribute('data-sx') === '1') { refreshRecap(wizard); return; }
     wizard.setAttribute('data-sx', '1');
 
@@ -2633,10 +2709,18 @@
       back.type = 'button';
       back.setAttribute('data-sx', 'revert');
       back.addEventListener('click', function () {
-        if (window.StudioWizardAnswers) delete window.StudioWizardAnswers[key];
-        /* 화면 다시 그리기 — 아무 선택지나 눌렀다 취소하는 대신, 첫 선택지를 클릭 */
-        var first = $('.choice', body);
-        if (first) first.click();
+        var DEFAULTS = { platform: '인스타그램 릴스', format: '알려 주기', length: '30초', hook: 'AI 추천', appearance: '출연자 0 — 손·제품 인서트 100', tone: '가벼운 존댓말' };
+        var def = DEFAULTS[key] || '';
+        if (window.StudioWizardAnswers) {
+          if (def) window.StudioWizardAnswers[key] = def;
+          else delete window.StudioWizardAnswers[key];
+        }
+        var target = def ? $$('.choice', body).filter(function (c) { return c.getAttribute('data-choose') === def; })[0] : null;
+        if (target) target.click();
+        else {
+          var f = $('[data-field="' + key + '"]', body);
+          if (f && def) { f.value = def; f.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
         if (window.StudioUI && window.StudioUI.toast) window.StudioUI.toast('추천값으로 되돌렸어요');
       });
       foot.insertBefore(back, foot.firstChild);
@@ -2717,7 +2801,7 @@
     var wrap = el('section', 'section');
     wrap.id = 'sx-shot9';
     wrap.innerHTML =
-      '<div class="section__head"><h3>장면 9칸 한 화면에</h3>' +
+      '<div class="section__head"><h3>장면별 촬영·편집 표</h3>' +
       '<button class="sx-btn" data-sx-shot-toggle="1">' + (shotTableOpen ? '접기' : '펼치기') + '</button></div>' +
       '<div id="sx-shot9-body" style="display:' + (shotTableOpen ? 'block' : 'none') + '">' +
         '<div class="sx-tbl-wrap"><table class="sx-tbl"><thead><tr>' +
@@ -2939,11 +3023,16 @@
         if (window.Studio3 && window.Studio3.coverTitles) covers = window.Studio3.coverTitles(lastItem) || [];
       } catch (e) {}
       var main1 = txt((p.thumbnail_guide && p.thumbnail_guide.text) || '').replace(/\n/g, ' / ');
+      var core = txt((p.summary && p.summary.core_message) || p.one_liner || '');
+      var firstLine = txt((p.summary && p.summary.hook3s && p.summary.hook3s.line) || (p.hook3s && p.hook3s.line) || '');
+      var cta = txt((p.summary && p.summary.cta) || '');
+      var baseCaption = txt(p.caption || '').trim();
       var cands = [
-        (covers[0] || main1 || '첫 문장') + ' — 왜 그런지 한 줄만 덧붙이기',
-        (covers[1] || covers[0] || '핵심 기준') + ' — 숫자나 조건 하나 붙이기',
-        txt((p.summary && p.summary.core_message) || '핵심 메시지') + ' — 손님이 쓰는 말로 바꾸기'
-      ].filter(function (x) { return x.trim() && x !== ' — 왜 그런지 한 줄만 덧붙이기'; });
+        baseCaption,
+        [firstLine, core].filter(Boolean).join('\n'),
+        [covers[0] || main1 || core || firstLine, cta].filter(Boolean).join('\n'),
+        [covers[1] || covers[0] || core, firstLine].filter(Boolean).join('\n')
+      ].filter(function (x, i, arr) { return x.trim() && arr.indexOf(x) === i; }).slice(0, 3);
 
       var prompt = '아래 영상의 자막(캡션) 후보를 3개 만들어 줘. 규칙: 한 줄 10자 안팎, 구어체, 마침표 없이, 숫자나 조건이 있으면 살리기.\n\n' +
         '- 업종: ' + txt(br.brand || answersNow().brand || '') + '\n' +
@@ -2982,7 +3071,7 @@
   }
 
   function addLinkUi(host, ref, onSaved) {
-    var b = el('button', 'sx-btn sx-btn--ghost', '＋ 원문 링크');
+    var b = el('button', 'sx-btn sx-btn--ghost', '원문 링크 없음 · 주소 넣기');
     b.type = 'button';
     b.style.marginTop = '7px';
     b.addEventListener('click', function (e) {
@@ -2996,6 +3085,7 @@
       }
       saveLink(ref.id, u);
       if (onSaved) onSaved(u);
+      b.remove();
       if (window.StudioUI && window.StudioUI.toast) window.StudioUI.toast('원문 링크를 저장했어요 (이 브라우저에만)');
     });
     host.appendChild(b);
