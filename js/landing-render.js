@@ -832,7 +832,7 @@ window.LPRender = (function () {
 '.lp--review .lp-close .lp-btn{background:#F2A7B6;color:#3D1520}',
 
 /* ③ checklist — 클린 네이비 (세탁·청소·정비) */
-'.lp--checklist .lp-eyebrow{background:var(--soft);color:#1F5FA8;padding:4px 9px;border-radius:2px;letter-spacing:.1em}',
+'.lp--checklist .lp-eyebrow{display:inline-block;background:var(--soft);color:#1F5FA8;padding:4px 9px;border-radius:2px;letter-spacing:.1em}',
 '.lp--checklist .lp-h1{font-weight:600;letter-spacing:-.035em}',
 '.lp--checklist .lp-svc__spec li::before{content:"";background:#2F7A55;width:6px;height:6px}',
 '.lp--checklist .lp-sheet{margin-top:22px;border:1.5px solid var(--ink);border-radius:0;overflow:hidden}',
@@ -1211,7 +1211,7 @@ window.LPRender = (function () {
   }
 
   /* 모던·비즈니스 톤 — 선명한 고딕 큰 카피 + 우측 서브텍스트 + 듀얼 CTA */
-  function isModern(layout) { return layout === 'clean' || layout === 'architect' || layout === 'tech' || layout === 'agency'; }
+  function isModern(layout) { return layout === 'checklist' || layout === 'architect' || layout === 'tech' || layout === 'agency'; }
 
   function heroHtml(p, photo, link, tel) {
     var layout = layoutOf(p.theme);
