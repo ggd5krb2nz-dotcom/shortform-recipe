@@ -104,7 +104,7 @@ window.Studio3 = (function () {
     }
 
     if (step.type === 'choice') {
-      label = '선택지 카드 <span>고르면 아래 칸에 그대로 들어가요 · 고쳐도 됩니다</span>';
+      label = '선택지 카드 <span>· 고르면 아래 칸에 그대로 들어가요 · 고쳐도 됩니다</span>';
       var groups = [];
       step.options.forEach(function (o) {
         var g = S(o.g);
@@ -117,7 +117,7 @@ window.Studio3 = (function () {
           '<div class="choices' + (gr.items.length > 1 ? ' choices--grid' : '') + '">' + gr.items.map(cardOf).join('') + '</div>';
       }).join('');
     } else if (step.suggests && step.suggests.length) {
-      label = '선택지 카드 <span>하나를 고르면 아래 칸에 들어가요 · 여러 개는 이어서 누르면 됩니다</span>';
+      label = '선택지 카드 <span>· 하나를 고르면 아래 칸에 들어가요 · 여러 개는 이어서 누르면 됩니다</span>';
       cards = '<div class="choices choices--grid choices--pick">' +
         step.suggests.map(function (s) {
           return '<button type="button" class="choice choice--pick" data-suggest="' + esc(s) + '">' +
@@ -129,7 +129,7 @@ window.Studio3 = (function () {
     if (step.key === 'reference') {
       var refs = refCards();
       if (refs) {
-        label = label || '선택지 카드 <span>지금 조건에 맞는 레퍼런스예요 · 고르면 아래 칸에 들어가요</span>';
+        label = label || '선택지 카드 <span>· 지금 조건에 맞는 레퍼런스예요 · 고르면 아래 칸에 들어가요</span>';
         cards = refs;
       }
     }
@@ -363,7 +363,7 @@ window.Studio3 = (function () {
       (st.done ? '' :
         '<div class="gen__foot">' +
           '<p class="gen__note">' + (st.waiting || st.idx === GEN.length - 1
-            ? '피클이 마지막 확인 중이에요 · 완성되면 이 화면과 <b>내 기획안 저장소</b>에 바로 반영됩니다.'
+            ? '자동으로 완성되지는 않아요 · 피클 채팅방에 문장을 보내거나 챗GPT·JSON으로 채워야 완료됩니다.'
             : '피클이 순서대로 채우고 있어요 · 창을 닫아도 진행 단계는 저장됩니다.') + '</p>' +
           '<div class="gen__acts">' +
             '<button type="button" class="btn btn--line btn--sm" data-gen-sim="1">미리보기(시뮬레이션)</button>' +
@@ -664,7 +664,9 @@ window.Studio3 = (function () {
     return '<section class="section" data-script-table="1">' +
       '<div class="section__head"><h3>대본 한눈에 보기 <span class="hint" style="font-weight:500">· 대사를 누르면 바로 고칠 수 있어요</span></h3>' +
         (adTotal ? '<span class="adbadge adbadge--warn">규정 주의 ' + adTotal + '건</span>' : '') +
-        '<button type="button" class="btn btn--line btn--sm" data-script-save="1">대본 저장</button>' +
+        (isSample
+          ? '<button type="button" class="btn btn--line btn--sm" disabled aria-disabled="true" title="샘플은 읽기 전용입니다">샘플 잠금</button>'
+          : '<button type="button" class="btn btn--line btn--sm" data-script-save="1">지금 저장</button>') +
       '</div>' +
       scriptRoleHtml() +
       (isSample ? '<p class="hint" style="margin:-4px 2px 8px">샘플은 읽기 전용이에요 · 내 기획안에서 대사를 고치면 시간·자막이 자동으로 맞춰집니다.</p>' : '') +
@@ -675,7 +677,7 @@ window.Studio3 = (function () {
       '<div class="sc-foot">' +
         '<span class="sc-total" data-sctotal="1">현재 <b>' + calc.total.toFixed(1) + '초</b> / 목표 ' + target + '초</span>' +
         '<span class="sc-delta" data-scdelta="1">' + deltaText(calc.total, target) + '</span>' +
-        '<span class="sc-state" data-script-state="1">' + (isSample ? '샘플 · 저장 안 됨' : '고치면 자동으로 저장됩니다') + '</span>' +
+        '<span class="sc-state" data-script-state="1">' + (isSample ? '샘플 · 저장 안 됨' : '고친 뒤 칸 밖을 누르면 자동 저장됩니다') + '</span>' +
       '</div>' +
       '<div class="sc-volfoot" data-scvolume="1">' + volumeInner(rows, target) + '</div>' +
     '</section>';
@@ -757,7 +759,7 @@ window.Studio3 = (function () {
     item.plan.script = rows.rows.map(function (r) { return { no: r.no, time: r.time, section: r.section, line: r.line, role: roleOf(r, item) }; });
     setSaveState('저장 중…');
     Promise.resolve(API.savePlan(item)).then(function (ok) {
-      setSaveState(ok ? '저장됨 · ' + clock() : '저장 실패 · 다시 눌러 주세요');
+      setSaveState(ok ? '자동 저장됨 · ' + clock() : '저장 실패 · 다시 눌러 주세요');
       if (!ok && note !== 'quiet') API.toast('대본을 저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요', { warn: true });
     });
   }
@@ -953,7 +955,7 @@ window.Studio3 = (function () {
     var checks = first ? hook3Checks(first) : [];
 
     var buttons = HOOK_TYPES.map(function (h) {
-      return '<button type="button" class="hk-btn" data-hook="' + esc(h.t) + '">' +
+      return '<button type="button" class="hk-btn" data-hook="' + esc(h.t) + '"' + (item.sample ? ' disabled aria-disabled="true" title="샘플은 읽기 전용입니다"' : '') + '>' +
         '<span class="hk-btn__e">' + h.e + '</span><span class="hk-btn__t">' + esc(h.t) + '</span>' +
         '<span class="hk-btn__d">' + esc(h.d) + '</span>' +
       '</button>';
@@ -965,14 +967,14 @@ window.Studio3 = (function () {
         '<td><b>' + nl2br(x.line) + '</b></td>' +
         '<td>' + nl2br(x.screen || '—') + '</td>' +
         '<td>' + nl2br(x.caption || '—') + '</td>' +
-        '<td class="hk-act"><button type="button" class="btn btn--soft btn--sm" data-hook-apply="' + i + '">앞 장면에 적용</button></td>' +
+        '<td class="hk-act"><button type="button" class="btn btn--soft btn--sm" data-hook-apply="' + i + '"' + (item.sample ? ' disabled aria-disabled="true" title="샘플은 읽기 전용입니다"' : '') + '>앞 장면에 적용</button></td>' +
       '</tr>';
     }).join('');
 
     return '<section class="section" data-hook-panel="1">' +
       '<div class="section__head"><h3>훅 바꾸기</h3><span class="hint">6가지 유형으로 첫 2초를 다시 뽑아 비교합니다 · 첫 3초는 시각+자막+음성, 인사·로고·배경 컷 금지</span></div>' +
       '<div class="hk-bar">' + buttons +
-        '<button type="button" class="hk-btn hk-btn--all" data-hook="__all"><span class="hk-btn__e">⚡</span><span class="hk-btn__t">6가지 한 번에</span><span class="hk-btn__d">유형별로 하나씩 뽑기</span></button>' +
+        '<button type="button" class="hk-btn hk-btn--all" data-hook="__all"' + (item.sample ? ' disabled aria-disabled="true" title="샘플은 읽기 전용입니다"' : '') + '><span class="hk-btn__e">⚡</span><span class="hk-btn__t">6가지 한 번에</span><span class="hk-btn__d">유형별로 하나씩 뽑기</span></button>' +
       '</div>' +
       (first ?
         '<div class="first3">' +
@@ -1004,6 +1006,7 @@ window.Studio3 = (function () {
   function runHook(type) {
     var item = API.current();
     if (!item || !item.plan) { API.toast('기획안이 완성된 뒤에 훅을 바꿀 수 있어요', { warn: true }); return; }
+    if (item.sample) { API.toast('샘플은 읽기 전용이에요 · 내 기획안에서 바꿀 수 있어요', { warn: true }); return; }
     var c = hookContext(item);
     var list = hooksOf(item);
     var types = type === '__all' ? HOOK_TYPES.map(function (h) { return h.t; }) : [type];
@@ -1030,6 +1033,14 @@ window.Studio3 = (function () {
     if (!made) { API.toast('같은 후보가 이미 있어요 · 다른 유형을 눌러 보세요', { ms: 2600 }); return; }
     persistHooks(item);
     API.rerender();
+    setTimeout(function () {
+      var row = document.querySelector('[data-hook-panel] tbody tr');
+      if (row) {
+        row.classList.add('is-new');
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        setTimeout(function () { row.classList.remove('is-new'); }, 1800);
+      }
+    }, 60);
     API.toast(type === '__all' ? '6가지 유형 후보를 뽑았어요 · 비교표에서 골라 적용하세요' : '「' + type + '」 후보를 비교표에 쌓았어요', { ms: 3200 });
   }
 
@@ -1054,6 +1065,7 @@ window.Studio3 = (function () {
   function applyHook(idx) {
     var item = API.current();
     if (!item || !item.plan) return;
+    if (item.sample) { API.toast('샘플은 읽기 전용이에요 · 내 기획안에서 적용할 수 있어요', { warn: true }); return; }
     var cand = hooksOf(item)[parseInt(idx, 10)];
     if (!cand) return;
     var c = hookContext(item);
@@ -1161,8 +1173,8 @@ window.Studio3 = (function () {
     if (A(sp.caption_rules).length) rows.push(['자막 규칙', A(sp.caption_rules).map(function (x) { return S(O(x).text || x); }).join(' / ')]);
     else rows.push(['자막 규칙', '한 줄 10자 이내(최대 14자) · 한 화면 두 줄 이내 · 아래에서 22% · 위쪽 12%는 비움 · 말 시작 +0.1초 등장 · 마침표 없이 구어체']);
     rows.push(['커버 제목', (covers.length
-      ? covers.map(function (t, i) { return (i + 1) + ') ' + t + ' (' + t.length + '자)'; }).join(' / ')
-      : '2개 · 각 12자 이내') + ' · 커버(썸네일)에 그대로 올리는 제목이에요']);
+      ? covers.map(function (t, i) { return (i + 1) + ') ' + t + ' (' + t.length + '자' + (t.length > 12 ? ' · 초과' : '') + ')'; }).join(' / ')
+      : '2개 · 각 12자 이내') + ' · 커버(썸네일)에 그대로 올리는 제목이에요' + (covers.some(function (t) { return t.length > 12; }) ? ' · 12자 초과 제목은 줄여 주세요' : '')]);
     var th = O(p.thumbnail_guide);
     if (S(th.text) || S(th.note)) rows.push(['썸네일 규칙', [S(th.text).replace(/\n/g, ' / '), S(th.note)].filter(Boolean).join(' — ')]);
     rows.push(['무음 검수', '소리 끄고 처음부터 끝까지 봤을 때 자막만으로 이해되는지 확인']);
@@ -1278,7 +1290,8 @@ window.Studio3 = (function () {
     lines.push('· 답장이 늦으면 ④·⑤만 먼저 받아도 대본의 처음과 끝이 나옵니다');
     return lines.join('\n');
   }
-  function prepCoachHtml() {
+  function prepCoachHtml(item) {
+    var locked = !!(item && item.sample);
     return '<section class="section" style="margin-top:0">' +
       '<div class="section__head"><h3>촬영 전 준비 — 무료 진단 6문항</h3>' +
         '<button type="button" class="btn btn--line btn--sm" data-s3copy="diagnose">진단 질문지 복사</button></div>' +
@@ -1292,7 +1305,7 @@ window.Studio3 = (function () {
     '<section class="section">' +
       '<div class="section__head"><h3>촬영 전 킥오프 체크포인트</h3><span class="hint">여기까지 확인하고 촬영을 시작해요</span></div>' +
       '<div class="checklist">' + KICKOFF.map(function (t, i) {
-        return '<label class="check"><input type="checkbox" data-check="kick-' + i + '"><span class="check__text">' + esc(t) + '</span></label>';
+        return '<label class="check"><input type="checkbox" data-check="kick-' + i + '"' + (locked ? ' disabled' : '') + '><span class="check__text">' + esc(t) + '</span></label>';
       }).join('') + '</div>' +
     '</section>';
   }
@@ -1313,7 +1326,7 @@ window.Studio3 = (function () {
 
     return '<div class="spec-tab">' +
       adPanel +
-      prepCoachHtml() +
+      prepCoachHtml(item) +
       '<div class="sheet-card">' +
         '<div class="sheet-card__head"><div><p class="sheet-card__t">🎥 촬영 외주서</p><p class="sheet-card__d">촬영 기사에게 그대로 보내는 문서 · 준비물·장비 기준까지 포함</p></div>' +
           '<button type="button" class="btn btn--soft btn--sm" data-s3copy="shoot">촬영 외주서 복사</button></div>' +
@@ -1337,7 +1350,7 @@ window.Studio3 = (function () {
           '<p class="claim-box__k">대본·캡션에서 확인이 필요한 값</p>' +
           '<div class="claim-chips">' + claimChips + '</div>' +
           '<div class="checklist" style="margin-top:12px">' + CLAIM_CHECKS.map(function (t, i) {
-            return '<label class="check"><input type="checkbox" data-check="claim-' + i + '"><span class="check__text">' + esc(t) + '</span></label>';
+            return '<label class="check"><input type="checkbox" data-check="claim-' + i + '"' + (item.sample ? ' disabled' : '') + '><span class="check__text">' + esc(t) + '</span></label>';
           }).join('') + '</div>' +
         '</div>' +
       '</section>' +
