@@ -1831,11 +1831,11 @@ window.LPRender = (function () {
       '.lp .lp-sec{padding:12px 0!important}' +
       '.lp .lp-h2{font-size:11px!important}' +
       '.lp .lp-kicker{font-size:6.4px!important}' +
-      '.lp .lp-hero--art{min-height:0!important;display:block!important;overflow:visible!important}' +
-      '.lp .lp-hero--art .lp-heroimg{position:relative!important;inset:auto!important;height:110px!important}' +
+      '.lp .lp-hero--art{min-height:0!important;display:flex!important;flex-direction:column!important;overflow:visible!important}' +
+      '.lp .lp-hero--art .lp-hero__in{order:1!important;padding:0!important}' +
+      '.lp .lp-hero--art .lp-heroimg{position:relative!important;inset:auto!important;order:2!important;height:110px!important}' +
       '.lp .lp-hero--art .lp-heroimg img{height:110px!important}' +
       '.lp .lp-hero--art .lp-hero__scrim,.lp .lp-hero__badge{display:none!important}' +
-      '.lp .lp-hero--art .lp-hero__in{padding:0!important}' +
       '</style>';
   }
 
