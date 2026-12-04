@@ -1139,6 +1139,7 @@ window.LPRender = (function () {
 '.lp .lp-hero--art .lp-photo-tag{left:auto;right:clamp(14px,3vw,28px);top:clamp(14px,2.4vw,22px);bottom:auto}',
 '.lp .lp-hero--art .lp-h1{margin-top:12px}',
 '.lp .lp-hero--art .lp-hero__foot{margin-top:clamp(20px,2.6vw,30px)}',
+'.lp .lp-hero--art:not(.lp-hero--split) .lp-hero__side{margin-top:16px}',
 '.lp .lp-hero--art .lp-poster__chips{margin-top:0}',
 
 /* — 모던: 카피 아래로 사진을 붙입니다 — */
