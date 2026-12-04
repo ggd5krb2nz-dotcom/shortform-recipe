@@ -1242,7 +1242,7 @@ window.LPRender = (function () {
       else if (modern && p.story.body) {
         var first = S(p.story.body).split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
         var cut = first.search(/[가-힣][.]/);
-        if (cut > 10 && cut < 130) first = first.slice(0, cut + 1);
+        if (cut > 10 && cut < 130) first = first.slice(0, cut + 2);
         if (first.length > 100) first = first.slice(0, 98).replace(/[,·]$/, '') + '…';
         if (first) side.push('<p class="lp-hero__lead">' + esc(first) + '</p>');
       }
