@@ -1243,9 +1243,9 @@ window.LPRender = (function () {
         var first = S(p.story.body).split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
         var cut = first.search(/[가-힣][.]/);
         if (cut > 10 && cut < 130) first = first.slice(0, cut + 2);
-        if (first.length > 40) {
-          var sp = first.slice(0, 40).lastIndexOf(' ');
-          first = (sp > 14 ? first.slice(0, sp) : first.slice(0, 38)).replace(/[,·"']$/, '') + '…';
+        if (first.length > 34) {
+          var sp = first.slice(0, 34).lastIndexOf(' ');
+          first = (sp > 12 ? first.slice(0, sp) : first.slice(0, 32)).replace(/[,·"']+$/, '') + '…';
         }
         if (first) side.push('<p class="lp-hero__lead">' + esc(first) + '</p>');
       }
