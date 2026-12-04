@@ -1089,7 +1089,95 @@ window.LPRender = (function () {
 '  .lp-close{padding:26px 20px}',
 '  .lp-foot{font-size:11px}',
 '}',
-'@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}'
+'@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}',
+
+/* ═══ v4 · 글과 사진을 한 덩어리로 (2026-12-04) ══════════════════
+   ① 에디토리얼: 대표 사진 위에 배경색 그라데이션 스크림을 깔고
+      헤드라인·칩·CTA를 같은 화면 안에 올립니다.
+   ② 모던: 헤드카피 아래로 풀블리드 사진을 붙이고, 사진 위 얇은 배지와
+      다음 섹션(스토리) 카드가 사진 아래로 살짝 겹치게 합니다. */
+
+/* — 스크림 색: 밝은 테마는 배경색, 어두운·브랜드 밴드 테마는 그 색 */
+'.lp{--scrim:251,247,241}',
+'.lp[data-theme="cream"]{--scrim:251,247,241}',
+'.lp[data-theme="rose"]{--scrim:61,21,32}',
+'.lp[data-theme="clean"]{--scrim:255,255,255}',
+'.lp[data-theme="dark"]{--scrim:13,13,17}',
+'.lp[data-theme="cafe"]{--scrim:59,35,20}',
+'.lp[data-theme="interior"]{--scrim:243,242,239}',
+'.lp[data-theme="clinic"]{--scrim:245,249,245}',
+'.lp[data-theme="lawyer"]{--scrim:22,32,58}',
+'.lp[data-theme="exportcar"]{--scrim:7,12,21}',
+'.lp[data-theme="flower"]{--scrim:255,247,242}',
+'.lp[data-theme="stay"]{--scrim:247,242,231}',
+'.lp[data-theme="academy"]{--scrim:91,75,224}',
+'.lp[data-theme="atelier"]{--scrim:252,250,246}',
+'.lp[data-theme="noir"]{--scrim:11,11,14}',
+'.lp[data-theme="sage"]{--scrim:247,248,245}',
+
+/* — 히어로 틀 — */
+'.lp .lp-hero--art{position:relative;display:flex;flex-direction:column;justify-content:flex-end;',
+'  margin:0 calc(50% - 50vw);padding:0;min-height:clamp(500px,84vh,740px);overflow:hidden;',
+'  background:var(--bg);isolation:isolate}',
+'.lp .lp-hero--art .lp-hero__in{position:relative;z-index:3;display:block;width:100%;',
+'  max-width:var(--maxw);margin:0 auto;padding:clamp(40px,6vw,72px) var(--pad-x) clamp(26px,3.6vw,44px)}',
+'.lp .lp-hero--art .lp-heroimg{position:absolute;inset:0;z-index:0;margin:0;width:100%;height:100%;background:var(--soft)}',
+'.lp .lp-hero--art .lp-heroimg img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}',
+'.lp .lp-hero--art .lp-hero__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;',
+'  background:linear-gradient(180deg,rgba(var(--scrim),0) 0%,rgba(var(--scrim),.04) 16%,',
+'  rgba(var(--scrim),.52) 40%,rgba(var(--scrim),.84) 54%,rgba(var(--scrim),.97) 66%,rgba(var(--scrim),1) 78%,var(--bg) 100%)}',
+'.lp .lp-hero--art .lp-photo-tag{left:auto;right:clamp(14px,3vw,28px);top:clamp(14px,2.4vw,22px);bottom:auto}',
+'.lp .lp-hero--art .lp-h1{margin-top:12px}',
+'.lp .lp-hero--art .lp-hero__foot{margin-top:clamp(20px,2.6vw,30px)}',
+'.lp .lp-hero--art .lp-poster__chips{margin-top:0}',
+
+/* — 모던: 카피 아래로 사진을 붙입니다 — */
+'.lp .lp-hero--split.lp-hero--art{justify-content:flex-start;min-height:0;overflow:visible;background:var(--bg)}',
+'.lp .lp-hero--split.lp-hero--art .lp-hero__in{order:1;max-width:var(--maxw);',
+'  padding:clamp(26px,4.2vw,52px) var(--pad-x) clamp(20px,2.6vw,30px)}',
+'.lp .lp-hero--split.lp-hero--art .lp-heroimg{position:relative;inset:auto;order:2;height:clamp(300px,44vw,540px);',
+'  margin:0;width:100%;background:var(--soft)}',
+'.lp .lp-hero--split.lp-hero--art .lp-heroimg img{object-position:50% 52%}',
+'.lp .lp-hero--split.lp-hero--art .lp-hero__scrim{display:none}',
+'.lp .lp-hero__badge{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(14px,2.6vw,28px);z-index:4;',
+'  display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;',
+'  background:rgba(255,255,255,.94);color:#111318;font-family:var(--f-body);font-size:11.6px;font-weight:700;',
+'  letter-spacing:0;line-height:1.3;box-shadow:0 6px 20px rgba(12,14,24,.18);backdrop-filter:blur(6px)}',
+
+/* — 모던: 다음 섹션 카드가 사진 아래로 살짝 겹칩니다 — */
+'.lp.lp--checklist .lp-story,.lp.lp--architect .lp-story,.lp.lp--tech .lp-story,.lp.lp--agency .lp-story{',
+'  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);',
+'  margin-top:calc(-1 * clamp(30px,4.6vw,58px));padding:clamp(24px,3.4vw,40px) clamp(20px,3.2vw,36px);',
+'  position:relative;z-index:5;box-shadow:0 20px 54px rgba(16,18,28,.12)}',
+'.lp.lp--tech .lp-story{box-shadow:0 22px 60px rgba(0,0,0,.55);border-color:rgba(76,155,255,.24)}',
+
+/* — 히어로 아래 첫 섹션은 여백을 살짝 줄여 이어지게 — */
+'.lp .lp-hero--art+.lp-story{padding-top:clamp(30px,4.4vw,62px)}',
+'.lp .lp-hero--split.lp-hero--art+.lp-story{padding-top:clamp(46px,5.6vw,72px)}',
+
+/* — 2단 쇼케이스·후기: 사진과 글의 높이·간격을 맞춤 — */
+'@media (min-width:820px){',
+'  .lp .lp-svc__item{grid-template-columns:1.04fr .96fr;gap:clamp(22px,3.2vw,48px);align-items:stretch}',
+'  .lp .lp-svc__media{height:100%;min-height:clamp(260px,26vw,380px);aspect-ratio:auto}',
+'  .lp .lp-svc__body{display:flex;flex-direction:column;justify-content:center;padding:clamp(6px,1.2vw,20px) 0}',
+'  .lp .lp-review__grid{align-items:stretch}',
+'  .lp .lp-review__media{height:100%;min-height:clamp(230px,24vw,330px);aspect-ratio:auto}',
+'  .lp .lp-review__grid .lp-quote{display:flex;flex-direction:column;justify-content:center}',
+'}',
+'@media (max-width:819px){',
+'  .lp .lp-svc__list{gap:clamp(26px,7vw,34px)}',
+'  .lp .lp-svc__item{gap:13px}',
+'  .lp .lp-svc__body{padding:0 2px}',
+'  .lp .lp-svc__desc{margin-top:12px}',
+'  .lp .lp-review__grid{gap:14px;margin-top:18px}',
+'}',
+'@media (max-width:719px){',
+'  .lp .lp-hero--art{min-height:min(86vh,660px)}',
+'  .lp .lp-hero--art .lp-hero__in{padding:clamp(34px,9vw,52px) var(--pad-x) 26px}',
+'  .lp .lp-hero--art .lp-hero__foot{margin-top:18px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-heroimg{height:clamp(240px,58vw,320px)}',
+'  .lp.lp--checklist .lp-story,.lp.lp--architect .lp-story,.lp.lp--tech .lp-story,.lp.lp--agency .lp-story{margin-top:-24px;padding:20px 16px}',
+'}',
     ].join('\n');
   }
 
@@ -1218,9 +1306,20 @@ window.LPRender = (function () {
     var layout = layoutOf(p.theme);
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
     var modern = isModern(layout);
-    var h = ['<header class="lp-hd">', navHtml(p, link),
-      '<div class="lp-hero' + (band ? ' lp-hero--band' : '') + (modern ? ' lp-hero--split' : '') + '"><div class="lp-hero__in">'];
+    /* 히어로 = 사진 + 글 한 덩어리. 사진을 깔고 그 위에 스크림·글을 올립니다. */
+    var h = ['<header class="lp-hd">', navHtml(p, link), '</header>',
+      '<div class="lp-hero lp-hero--art' + (band ? ' lp-hero--band' : '') + (modern ? ' lp-hero--split' : '') + '">',
+      '<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
+        (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>',
+      '<span class="lp-hero__scrim" aria-hidden="true"></span>'];
 
+    /* 모던 톤 — 사진 위에 얇은 안내 배지 */
+    if (modern) {
+      var badge = p.hero_badge || (p.features[0] && p.features[0].t) || (p.place && p.place.hours) || '';
+      if (badge) h.push('<span class="lp-hero__badge">' + esc(badge) + '</span>');
+    }
+
+    h.push('<div class="lp-hero__in">');
     h.push('<div class="lp-hero__main">');
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
     if (layout === 'review' && p.quote.text) {
@@ -1252,9 +1351,6 @@ window.LPRender = (function () {
     h.push('<div class="lp-hero__foot">' + chipsHtml(p) + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
 
     h.push('</div></div>');
-    h.push('<figure class="lp-heroimg"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) + (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
-      (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>');
-    h.push('</header>');
     return h.join('');
   }
 
@@ -1714,6 +1810,11 @@ window.LPRender = (function () {
       '.lp .lp-sec{padding:12px 0!important}' +
       '.lp .lp-h2{font-size:11px!important}' +
       '.lp .lp-kicker{font-size:6.4px!important}' +
+      '.lp .lp-hero--art{min-height:0!important;display:block!important;overflow:visible!important}' +
+      '.lp .lp-hero--art .lp-heroimg{position:relative!important;inset:auto!important;height:110px!important}' +
+      '.lp .lp-hero--art .lp-heroimg img{height:110px!important}' +
+      '.lp .lp-hero--art .lp-hero__scrim,.lp .lp-hero__badge{display:none!important}' +
+      '.lp .lp-hero--art .lp-hero__in{padding:0!important}' +
       '</style>';
   }
 
