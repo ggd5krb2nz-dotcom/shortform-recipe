@@ -2436,6 +2436,7 @@ window.LP_SAMPLES = {
         if (opts.mini) return html;                     /* 작은 미리보기에는 넣지 않습니다 */
         var theme = (R.themeOf) ? R.themeOf(raw && raw.theme) : (raw && raw.theme);
         var g = GALLERY[theme];
+        if (raw && raw.gallery === false) g = null;   /* 시안이 직접 끌 수 있습니다 */
         if (!g) return html;   /* 새 시안 3종에만 넣습니다 */
         var band = '<div class="lp-gx lp-gx--band"><figure><img src="' + R.esc(g.band) +
           '" alt="" loading="lazy" />' +
@@ -4742,6 +4743,7 @@ window.LP_SAMPLES = {
       eyebrow: '서울 성수 · 영상·숏폼 제작 대행',
       tagline: '잘 만드는 것부터,\n제대로 넘겨드리는 것까지',
       theme: 'atelier',
+      gallery: false,
       menu_title: '작업 범위',
       hero_image: '',
       example_photo: 'frame09',
