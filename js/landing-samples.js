@@ -2940,6 +2940,7 @@ window.LP_SAMPLES = {
     try {
       opts = opts || {};
       if (opts.mini) return html;                    /* 카드 썸네일에는 넣지 않습니다 */
+      if (raw && raw.gallery === false) return html;  /* 시안이 직접 끌 수 있습니다 */
       var theme = (R0 && R0.themeOf) ? R0.themeOf(raw && raw.theme) : (raw && raw.theme);
       var g = GALLERY[theme];
       if (!g) return html;                           /* 새 시안 3종에만 */
