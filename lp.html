@@ -49,8 +49,8 @@
 
 <script src="js/vendor/supabase-2.58.0.min.js?v=48"></script>
 <script src="js/config.js?v=48"></script>
-<script src="js/landing-samples.js?v=1206f"></script>
-<script src="js/landing-render.js?v=1206f"></script>
+<script src="js/landing-samples.js?v=1206g"></script>
+<script src="js/landing-render.js?v=1206g"></script>
 <script>
 (function () {
   'use strict';
@@ -110,11 +110,12 @@
     var style = document.createElement('style');
     style.textContent = R.css();
     document.head.appendChild(style);
-    /* 시안마다 다른 글꼴(구글 폰트) — 그 테마가 쓰는 폰트만 불러옵니다 */
+    /* 시안마다 다른 글꼴(구글 폰트) — 그 테마가 쓰는 폰트만 불러옵니다
+       (영업형 시안은 명조까지 함께) */
     if (R.fontHref) {
       var fl = document.createElement('link');
       fl.rel = 'stylesheet';
-      fl.href = R.fontHref(page.theme);
+      fl.href = R.fontHref(page);
       document.head.appendChild(fl);
     }
 
@@ -124,8 +125,7 @@
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', desc);
     var mt = document.querySelector('meta[name="theme-color"]');
-    var th = (R.THEMES && (R.THEMES[page.theme || 'cream'] || R.THEMES.cream)) || null;
-    var tc = (th && th.bg) || '#FBF7F1';
+    var tc = R.pageBg ? R.pageBg(page) : ((R.THEMES && (R.THEMES[page.theme || 'cream'] || R.THEMES.cream) || {}).bg || '#FBF7F1');
     if (mt) mt.setAttribute('content', tc);
 
     host.innerHTML = R.bodyHtml(page, { baseUrl: location.href });

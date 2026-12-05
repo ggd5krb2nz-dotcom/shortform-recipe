@@ -86,18 +86,40 @@ window.LPRender = (function () {
 
   function themeOf(name) { return THEMES[name] ? name : 'cream'; }
   function layoutOf(name) { var t = THEMES[themeOf(name)]; return (t && t.layout) || 'editorial'; }
+  /* 영업형(sales) 시안은 색·글꼴과 함께 구성도 에디토리얼로 통일합니다.
+     (원래 테마의 architect/firm/tech 구성이 남으면 어두운 히어로가 덮여
+      웜 아이보리 톤이 깨집니다.) */
+  function layoutOfP(p) { return (p && p.sales) ? 'editorial' : layoutOf(p && p.theme); }
   function fontOf(name) { return FONTS[themeOf(name)] || FONTS.cream; }
 
-  /* lp.html · 다운로드 파일이 쓰는 한 장짜리 링크 (구글 폰트) */
+  /* lp.html · 다운로드 파일이 쓰는 한 장짜리 링크 (구글 폰트)
+     객체(page)를 넘기면 영업형(sales) 시안의 명조까지 함께 불러옵니다. */
+  var SALES_GF = 'Noto+Serif+KR:wght@300;400;500;600';
+  function pageOfArg(name) {
+    if (name && typeof name === 'object') return name;
+    return { theme: name, sales: false };
+  }
   function fontHref(name) {
-    return 'https://fonts.googleapis.com/css2?family=' + fontOf(name).gf + '&display=swap';
+    var p = pageOfArg(name);
+    var f = fontOf(p.theme);
+    var gf = f.gf;
+    if ((p.sales || p.salesTheme) && gf.indexOf('Noto+Serif+KR') < 0) gf = SALES_GF + '&family=' + gf;
+    return 'https://fonts.googleapis.com/css2?family=' + gf + '&display=swap';
   }
   /* 문서에 실제로 넣는 폰트 링크 목록 (구글 + 네이버 CDN) */
   function fontLinks(name) {
-    var f = fontOf(name);
-    var out = ['https://fonts.googleapis.com/css2?family=' + f.gf + '&display=swap'];
+    var p = pageOfArg(name);
+    var f = fontOf(p.theme);
+    var out = [fontHref(p)];
     if (f.cdn) out = out.concat(f.cdn);
     return out;
+  }
+
+  /* 페이지 배경색 — 영업형 시안은 웜 아이보리 고정 */
+  function pageBg(page) {
+    var p = page || {};
+    if (p.sales || p.salesTheme) return '#F8F6F2';
+    return (THEMES[themeOf(p.theme)] && THEMES[themeOf(p.theme)].bg) || '#FBF7F1';
   }
 
   /* 테마별 버튼 모서리 — 각도만 봐도 사이트가 달라 보이게 */
@@ -333,6 +355,8 @@ window.LPRender = (function () {
       eyebrow: S(d.eyebrow || d.category).trim(),
       tagline: S(d.tagline).trim(),
       theme: themeOf(d.theme),
+      /* 영업형 시안 플래그 — sales.html 톤(웜 아이보리 명조 + 딥 블랙 카드) */
+      sales: !!(d.sales || d.salesTheme),
       hero_image: S(d.hero_image).trim(),
       example_photo: S(d.example_photo).trim(),
       trust_image: S(d.trust_image).trim(),
@@ -462,6 +486,21 @@ window.LPRender = (function () {
           reply: S(c.reply || c.answer).trim(),
           before: side(c.before),
           after: side(c.after)
+        };
+      })(),
+
+      /* 딥 블랙 납품·보증 요약 카드 */
+      deliver: (function () {
+        var v = O(d.deliver);
+        return {
+          kicker: S(v.kicker || v.label).trim() || 'Delivery',
+          badge: S(v.badge || v.tag).trim(),
+          title: S(v.title || v.head).trim(),
+          note: S(v.note).trim(),
+          items: A(v.items || v.list).map(function (it) {
+            it = O(it);
+            return { b: S(it.b || it.k || it.label || it.name).trim(), d: S(it.d || it.v || it.text).trim() };
+          }).filter(function (it) { return it.b || it.d; }).slice(0, 5)
         };
       })(),
 
@@ -1328,6 +1367,75 @@ window.LPRender = (function () {
 '  .lp .lp-hero--split.lp-hero--art .lp-heroimg{height:clamp(240px,58vw,320px)}',
 '  .lp.lp--checklist .lp-story,.lp.lp--architect .lp-story,.lp.lp--tech .lp-story,.lp.lp--agency .lp-story{margin-top:-24px;padding:20px 16px}',
 '}',
+/* ═══ 영업형(sales) — 웜 아이보리 명조 + 딥 블랙 납품·보증 카드 ═══
+   sales.html 의 톤을 샘플 페이지에 옮긴 모드입니다. page_data 에 sales:true
+   를 넣은 시안에만 붙고, 나머지 시안의 테마 규칙은 그대로 둡니다. */
+'.lp.lp--sales[data-theme]{--bg:#F8F6F2;--card:#FFFFFF;--soft:#F2ECE3;--ink:#171513;--ink-2:#2E2A26;--muted:#6F675C;',
+'  --line:rgba(23,21,19,.13);--accent:#B6825E;--accent-ink:#171513;--gold:#B6825E;--gold-2:#9E6B47;',
+'  --radius:14px;--btn-r:999px;--f-title:' + NSERIF + ';--f-body:' + P + ';--f-accent:' + CORM + ';',
+'  --hero-size:clamp(33px,5.9vw,60px);--hero-weight:400;--hero-track:-.045em;--hero-lh:1.22;',
+'  --h2-size:clamp(25px,4vw,40px);--h2-weight:400;--h2-track:-.035em;background-image:none}',
+'.lp.lp--sales .lp-nav__brand{font-family:var(--f-title);font-size:15.5px;font-weight:500;letter-spacing:.02em;text-transform:none}',
+'@media (max-width:719px){.lp.lp--sales .lp-nav__brand{font-size:13.6px;letter-spacing:.01em}}',
+'.lp.lp--sales .lp-nav__cta{border-bottom-color:rgba(23,21,19,.45);font-weight:750}',
+'.lp.lp--sales .lp-eyebrow{color:var(--gold-2);font-size:10.6px;font-weight:800;letter-spacing:.22em}',
+'.lp.lp--sales .lp-kicker{color:var(--gold-2);font-size:10.4px;font-weight:800;letter-spacing:.24em}',
+'.lp.lp--sales .lp-kicker::after{background:var(--line)}',
+'.lp.lp--sales .lp-h1,.lp.lp--sales .lp-h2,.lp.lp--sales .lp-story__line,',
+'.lp.lp--sales .lp-prb__q,.lp.lp--sales .lp-prb__fix,.lp.lp--sales .lp-close-t{font-weight:400}',
+'.lp.lp--sales .lp-h1 .lp-hl,.lp.lp--sales .lp-h1 em{font-style:normal}',
+'.lp.lp--sales .lp-hero__lead{font-size:clamp(14.5px,1.6vw,16.5px);line-height:1.9;color:var(--muted)}',
+'.lp.lp--sales .lp-poster__chip{background:#fff;border-color:var(--line);color:var(--muted);font-weight:600}',
+'.lp.lp--sales .lp-heroimg img{object-position:50% 52%}',
+'.lp.lp--sales .lp-photo-tag{background:rgba(23,21,19,.55)}',
+'.lp.lp--sales .lp-svc__name,.lp.lp--sales .lp-svc__price{font-weight:500}',
+'.lp.lp--sales .lp-svc__price{font-family:var(--f-accent);font-weight:600}',
+'.lp.lp--sales .lp-svc__spec li::before{background:var(--gold)}',
+'.lp.lp--sales .lp-btn{border-radius:999px;font-weight:750}',
+'.lp.lp--sales .lp-hero .lp-btn{background:var(--gold);color:#171513;box-shadow:0 10px 26px rgba(182,130,94,.24)}',
+'.lp.lp--sales .lp-btn--ghost,.lp.lp--sales .lp-hero .lp-btn--ghost{background:transparent;color:var(--ink);',
+'  border-color:rgba(23,21,19,.24);box-shadow:none}',
+'.lp.lp--sales .lp-btn--ghost:hover,.lp.lp--sales .lp-hero .lp-btn--ghost:hover{background:rgba(255,255,255,.6);border-color:var(--ink);filter:none}',
+'.lp.lp--sales .lp-prb__tab{font-size:13.2px;font-weight:750}',
+'.lp.lp--sales .lp-prb__tab.is-on{border-bottom-color:var(--gold)}',
+'.lp.lp--sales .lp-prb__q{font-weight:400}',
+'.lp.lp--sales .lp-prb__fix{color:var(--gold-2)}',
+'.lp.lp--sales .lp-prb__ask{border-radius:var(--radius);box-shadow:0 12px 30px rgba(23,21,19,.05)}',
+'.lp.lp--sales .lp-prb__ask-t{color:var(--gold-2)}',
+'.lp.lp--sales .lp-cmp__bub--reply{background:#fff;border-color:var(--line)}',
+'.lp.lp--sales .lp-cmp__card{border-radius:var(--radius)}',
+'.lp.lp--sales .lp-cmp__card--after{border-color:rgba(182,130,94,.55);box-shadow:0 18px 50px rgba(23,21,19,.08)}',
+'.lp.lp--sales .lp-cmp__card--after .lp-cmp__badge{color:var(--gold-2)}',
+'.lp.lp--sales .lp-cmp__lines li::before{color:var(--gold)}',
+'.lp.lp--sales .lp-opt--pick{border-color:rgba(182,130,94,.6);box-shadow:0 18px 50px rgba(23,21,19,.08)}',
+'.lp.lp--sales .lp-opt__pick{background:var(--gold);color:#171513}',
+'.lp.lp--sales .lp-price__p{font-weight:500}',
+'.lp.lp--sales .lp-close .lp-btn{background:var(--gold);color:#171513;border-color:transparent}',
+'.lp.lp--sales .lp-close .lp-btn--ghost{background:transparent;color:#F8F6F2;border-color:rgba(248,246,242,.32)}',
+'.lp.lp--sales .lp-bar .lp-btn{background:var(--gold);color:#171513}',
+'.lp.lp--sales .lp-bar .lp-bar-call{background:transparent;color:var(--ink);border-color:var(--line)}',
+'.lp.lp--sales .lp-fab .lp-fab__k{background:#171513;border-color:#171513}',
+
+/* 딥 블랙 납품·보증 카드 */
+'.lp .lp-deliver-sec{padding:clamp(4px,1.6vw,12px) 0 clamp(22px,3.6vw,40px)}',
+'.lp .lp-deliver{background:#171513;color:#F8F6F2;border-radius:var(--radius);padding:clamp(22px,3.4vw,42px)}',
+'.lp-deliver__head{display:flex;align-items:center;gap:12px;font-size:10.4px;font-weight:800;letter-spacing:.2em;',
+'  text-transform:uppercase;color:rgba(248,246,242,.62)}',
+'.lp-deliver__badge{margin-left:auto;padding:4px 10px;border:1px solid rgba(182,130,94,.42);border-radius:999px;',
+'  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:none;color:var(--gold)}',
+'.lp-deliver__grid{display:grid;gap:clamp(16px,2.6vw,32px);margin-top:clamp(16px,2.4vw,28px)}',
+'@media (min-width:900px){.lp-deliver__grid{grid-template-columns:.86fr 1.14fr;align-items:start}}',
+'.lp-deliver__t{font-family:var(--f-title);font-weight:400;font-size:clamp(20px,3vw,31px);line-height:1.45;',
+'  letter-spacing:-.035em;color:#F8F6F2;word-break:keep-all}',
+'.lp-deliver__t em{font-style:normal;color:var(--gold)}',
+'.lp-deliver__list{display:grid;gap:0}',
+'.lp-deliver__list li{display:grid;grid-template-columns:minmax(88px,.4fr) 1fr;gap:14px;padding:13px 0;',
+'  border-bottom:1px solid rgba(248,246,242,.13);align-items:baseline}',
+'.lp-deliver__list li:last-child{border-bottom:0;padding-bottom:0}',
+'.lp-deliver__list b{font-family:var(--f-body);font-size:12.8px;font-weight:750;color:var(--gold);letter-spacing:-.01em}',
+'.lp-deliver__list span{font-size:13px;line-height:1.7;color:rgba(248,246,242,.76);word-break:keep-all}',
+'.lp-deliver__note{margin-top:14px;font-size:11.8px;line-height:1.8;color:rgba(248,246,242,.55)}',
+'@media (max-width:560px){.lp-deliver__list li{grid-template-columns:1fr;gap:3px;padding:12px 0}}',
     ].join('\n');
   }
 
@@ -1465,7 +1573,7 @@ window.LPRender = (function () {
   function isModern(layout) { return layout === 'checklist' || layout === 'architect' || layout === 'tech' || layout === 'agency'; }
 
   function heroHtml(p, photo, link, tel) {
-    var layout = layoutOf(p.theme);
+    var layout = layoutOfP(p);
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
     var modern = isModern(layout);
     /* 히어로 = 사진 + 글 한 덩어리. 사진을 깔고 그 위에 스크림·글을 올립니다. */
@@ -1682,6 +1790,30 @@ window.LPRender = (function () {
       '</div>' : '') +
       '<div class="lp-cmp__pair">' + card(c.before, 'before', '반영 전') + card(c.after, 'after', '반영 후') + '</div>' +
     '</section>';
+  }
+
+  /* 딥 블랙 납품·보증 카드 — sales.html 의 '납품 구성' 카드 */
+  function deliverHtml(p) {
+    var v = p.deliver;
+    if (!v.title && !v.items.length) return '';
+    var rows = v.items.map(function (it) {
+      return '<li>' +
+        (it.b ? '<b>' + esc(it.b) + '</b>' : '<b></b>') +
+        (it.d ? '<span>' + nl2br(it.d) + '</span>' : '<span></span>') +
+      '</li>';
+    }).join('');
+    return '<div class="lp-deliver-sec"><div class="lp-deliver">' +
+      '<div class="lp-deliver__head"><span>' + esc(v.kicker) + '</span>' +
+        (v.badge ? '<span class="lp-deliver__badge">' + esc(v.badge) + '</span>' : '') +
+      '</div>' +
+      '<div class="lp-deliver__grid">' +
+        (v.title ? '<p class="lp-deliver__t">' + nl2br(v.title) + '</p>' : '<span></span>') +
+        '<div>' +
+          (rows ? '<ul class="lp-deliver__list">' + rows + '</ul>' : '') +
+          (v.note ? '<p class="lp-deliver__note">' + nl2br(prose(v.note)) + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
   }
 
   /* 탭 선택 카드 — 탭을 누르면 사진과 조건표가 바뀝니다(inline JS) */
@@ -1958,9 +2090,10 @@ window.LPRender = (function () {
     var link = ctaHref(p);
     var tel = telOf(p);
     var photo = photoOf(p, opts);
-    var layout = layoutOf(p.theme);
+    var layout = layoutOfP(p);
     var secs = [];
     var hero = heroHtml(p, photo, link, tel);
+    if (p.deliver.title || p.deliver.items.length) secs.push(deliverHtml(p));
     if (p.stats.length) secs.push('<div class="lp-statsec">' + statsHtml(p) + '</div>');
     secs.push(storyHtml(p));
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
@@ -1979,7 +2112,7 @@ window.LPRender = (function () {
     secs.push(infoHtml(p, tel));
     secs.push(closeHtml(p, link, tel));
     secs.push(footHtml(p));
-    return '<div class="lp lp--' + layout + '" data-theme="' + p.theme + '" id="top">' +
+    return '<div class="lp lp--' + layout + (p.sales ? ' lp--sales' : '') + '" data-theme="' + p.theme + '" id="top">' +
       openBar(p) + hero + '<div class="lp-wrap">' + secs.join('') + '</div>' +
       fabHtml(p, link, tel) + barHtml(p, link, tel) + '</div>';
   }
@@ -2006,8 +2139,8 @@ window.LPRender = (function () {
     var p = normalize(raw);
     var title = metaTitle(p);
     var desc = (p.tagline || p.story.body || p.name).replace(/\n+/g, ' ').slice(0, 150);
-    var themeColor = (THEMES[p.theme] && THEMES[p.theme].bg) || '#FBF7F1';
-    var links = fontLinks(p.theme).map(function (u) {
+    var themeColor = pageBg(p);
+    var links = fontLinks(p).map(function (u) {
       return '<link rel="stylesheet" href="' + u + '" />';
     }).join('\n');
     return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8" />\n' +
@@ -2145,8 +2278,10 @@ window.LPRender = (function () {
     normalize: normalize,
     themeOf: themeOf,
     layoutOf: layoutOf,
+    layoutOfP: layoutOfP,
     fontHref: fontHref,
     fontLinks: fontLinks,
+    pageBg: pageBg,
     css: css,
     bodyHtml: bodyHtml,
     docHtml: docHtml,
