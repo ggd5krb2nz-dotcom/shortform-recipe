@@ -684,3 +684,10 @@
 .rare-fetchmsg.is-ok{ color:#6EE7B7; }
 .rare-fetchmsg.is-warn{ color:#F08A8A; }
 .rare-thumb{ border-color:rgba(255,255,255,.10); }
+
+/* 추천 카드 제목은 <button> — 브라우저 기본 회색 바탕을 없앤다 */
+.reco-card__title{
+  background:transparent; border:0; padding:0;
+  color:#F5F2ED; text-align:left;
+}
+.reco-card__title:hover{ color:#F3C6A5; }
