@@ -1673,3 +1673,8 @@ html .rref-card__views{ color:#8A5A36; }
   border-radius:50%; pointer-events:none;
   border:1px solid rgba(216,183,154,.08);
 }
+
+/* 목록 카드가 좁은 화면에서 가로로 삐져나오지 않게 */
+.plan-list{ grid-template-columns:minmax(0,1fr); }
+.plan-item{ min-width:0; }
+.plan-item__body{ min-width:0; }
