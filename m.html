@@ -12,9 +12,25 @@
 </style>
 </head>
 <body>
-  <figure><figcaption>home</figcaption><iframe id="f-home" src="./index.html?v=1205g#home"></iframe></figure>
-  <figure><figcaption>plan</figcaption><iframe id="f-plan" src="./index.html?v=1205g#plan/3b0c7f5c-e14c-425e-b060-ae73961171a6"></iframe></figure>
-  <figure><figcaption>reels</figcaption><iframe id="f-reels" src="./index.html?v=1205g#reels"></iframe></figure>
-  <figure><figcaption>landing-refs</figcaption><iframe id="f-landing" src="./index.html?v=1205g#landing-refs"></iframe></figure>
+  <figure><figcaption>home</figcaption><iframe id="f-home" src="./index.html?v=1205g"></iframe></figure>
+  <figure><figcaption>plan</figcaption><iframe id="f-plan" src="./index.html?v=1205g"></iframe></figure>
+  <figure><figcaption>reels</figcaption><iframe id="f-reels" src="./index.html?v=1205g"></iframe></figure>
+  <figure><figcaption>landing-refs</figcaption><iframe id="f-landing" src="./index.html?v=1205g"></iframe></figure>
+<script>
+  var routes = {
+    'f-home': '#home',
+    'f-plan': '#plan/3b0c7f5c-e14c-425e-b060-ae73961171a6',
+    'f-reels': '#reels',
+    'f-landing': '#landing-refs'
+  };
+  Object.keys(routes).forEach(function (id) {
+    var f = document.getElementById(id);
+    f.addEventListener('load', function () {
+      setTimeout(function () {
+        try { f.contentWindow.location.hash = routes[id]; } catch (e) {}
+      }, 900);
+    });
+  });
+</script>
 </body>
 </html>
