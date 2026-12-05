@@ -466,13 +466,14 @@
     syncHash(false);
   }
 
-  /* 실제 페이지를 그대로 축소해 보여 주는 미니 프리뷰 (색 박스 대신) */
+  /* 실제 페이지를 그대로 축소해 보여 주는 미니 프리뷰 (색 박스 대신)
+     '예시' 표시는 썸네일 위에 올리지 않고 카드 글줄에 붙입니다 —
+     미리보기 안의 가게 이름과 겹치지 않게. */
   function liveThumb(page, size) {
     var doc = R.docHtml(page, { noindex: true, mini: true, baseUrl: location.href });
     var src = doc.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     return '<span class="sflp-live' + (size === 'lg' ? ' sflp-live--lg' : '') + '">' +
       '<iframe class="sflp-live__frame" title="' + esc(page.name) + ' 실제 페이지 미리보기" aria-hidden="true" tabindex="-1" loading="lazy" scrolling="no" srcdoc="' + src + '"></iframe>' +
-      '<span class="sflp-live__tag">예시</span>' +
     '</span>';
   }
 
@@ -538,7 +539,7 @@
         var s = SAMPLES[k];
         return '<div class="sflp-mini__item" role="button" tabindex="0" data-lp="open-sample" data-key="' + esc(k) + '">' +
           liveThumb(s.page) +
-          '<span class="sflp-mini__label">' + esc(s.label) + '</span>' +
+          '<span class="sflp-mini__label">' + esc(s.label) + '<span class="badge-example">예시</span></span>' +
           '<span class="sflp-mini__tone">' + esc(s.toneLabel) + ' · ' + esc(s.industry) + '</span>' +
         '</div>';
       }).join('') + '</div>';

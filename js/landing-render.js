@@ -585,7 +585,7 @@ window.LPRender = (function () {
 '.lp-stat:first-child{border-left:0;padding-left:0}',
 '.lp .lp-stat b{display:block;font-family:var(--f-title);font-size:clamp(19px,2.2vw,25px);font-weight:600;letter-spacing:-.03em;line-height:1.25}',
 '.lp .lp-stat span{display:block;margin-top:3px;font-size:11.4px;color:var(--muted);line-height:1.5}',
-'.lp-statsec{padding-top:clamp(20px,2.6vw,30px)}',
+'.lp-statsec{padding-top:clamp(20px,2.6vw,30px);padding-bottom:clamp(30px,4.6vw,58px)}',
 '.lp-eyebrow{font-family:var(--f-body);font-size:11.4px;font-weight:700;letter-spacing:.16em;',
 '  text-transform:uppercase;color:var(--accent);display:block}',
 '.lp[data-theme="dark"] .lp-eyebrow,.lp[data-theme="noir"] .lp-eyebrow{color:var(--gold)}',
@@ -1123,6 +1123,10 @@ window.LPRender = (function () {
 /* 브랜드 밴드 테마는 사진 위에서도 밝은 글자로 */
 '.lp--review .lp-hero--art,.lp--banner .lp-hero--art,.lp--firm .lp-hero--art{',
 '  --hero-fg:#FFF6F7;--hero-fg-soft:rgba(255,246,247,.82);--hero-chip-bd:rgba(255,246,247,.34);--hero-chip-bg:rgba(255,255,255,.10)}',
+/* 밴드 테마의 바탕색은 사진이 늦게 떠도 밝은 글자가 읽히도록 진하게 유지 */
+'.lp--review .lp-hero--art{background:#3D1520}',
+'.lp--banner .lp-hero--art{background:#3B2314}',
+'.lp--firm .lp-hero--art{background:#16203A}',
 '.lp .lp-hero--art .lp-h1{color:var(--hero-fg)}',
 '.lp .lp-hero--art .lp-eyebrow{color:var(--hero-fg-soft)}',
 '.lp .lp-hero--art .lp-hero__lead,.lp .lp-hero--art .lp-hero__meta,.lp .lp-hero--art .lp-hero__from{color:var(--hero-fg-soft)}',
@@ -1186,6 +1190,26 @@ window.LPRender = (function () {
 '  .lp .lp-review__media{height:100%;min-height:clamp(230px,24vw,330px);aspect-ratio:auto}',
 '  .lp .lp-review__grid .lp-quote{display:flex;flex-direction:column;justify-content:center}',
 '}',
+/* — 모던: 넓은 화면에서는 사진이 글 옆에 붙어 한 화면에 함께 보입니다 — */
+'@media (min-width:960px){',
+'  .lp .lp-hero--split.lp-hero--art{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);align-items:stretch}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__in{grid-column:1;grid-row:1;display:grid;',
+'    grid-template-columns:minmax(0,1.26fr) minmax(0,.74fr);column-gap:clamp(18px,2.4vw,40px);align-items:end;',
+'    align-self:center;max-width:none;margin:0;padding:clamp(34px,3.8vw,64px) clamp(30px,3.6vw,56px) clamp(30px,3.4vw,50px) var(--pad-x)}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__main{grid-column:1;grid-row:1}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side{grid-column:2;grid-row:1;align-self:end;padding-bottom:2px;max-width:32em}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__lead{margin-top:0;font-size:14.6px;line-height:1.78;word-break:keep-all}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__meta{margin-top:12px;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__side .lp-hero__meta i{display:none}',
+'  .lp .lp-hero--split.lp-hero--art .lp-h1{font-size:clamp(27px,2.8vw,42px);line-height:1.2}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__foot{grid-column:1/-1;grid-row:2;margin-top:clamp(18px,2.2vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__foot .lp-hero-cta,.lp .lp-hero--split.lp-hero--art .lp-hero__foot .lp-poster__chips{margin-top:0}',
+'  .lp .lp-hero--split.lp-hero--art .lp-heroimg{grid-column:2;grid-row:1;position:relative;inset:auto;order:0;width:100%;height:auto;',
+'    min-height:clamp(460px,44vw,600px);margin:0;background:var(--soft)}',
+'  .lp .lp-hero--split.lp-hero--art .lp-heroimg img{height:100%;width:100%;object-position:50% 50%}',
+'  .lp .lp-hero--split.lp-hero--art .lp-hero__badge{display:none}',
+'  .lp .lp-hero--split.lp-hero--art+.lp-story{margin-top:clamp(18px,2.6vw,36px)}',
+'}',
 '@media (max-width:819px){',
 '  .lp .lp-svc__list{gap:clamp(26px,7vw,34px)}',
 '  .lp .lp-svc__item{gap:13px}',
@@ -1208,9 +1232,21 @@ window.LPRender = (function () {
   function ctaHref(p) { return href(p.cta.href, p.cta.kind); }
   function telOf(p) { return p.contact.phone ? href(p.contact.phone, 'phone') : ''; }
 
+  /* 이미지 주소 — 'assets/…' 같은 상대 경로도 문서 기준 절대 주소로 풀어 넣습니다.
+     (iframe 미리보기·lp.html·내려받은 HTML 어디서든 같은 사진이 뜨도록) */
+  function mediaUrl(v, opts) {
+    var s = S(v).trim();
+    if (!s) return '';
+    if (/^(https?:|data:|blob:)/i.test(s)) return s;
+    if (opts && opts.baseUrl) {
+      try { return new URL(s, opts.baseUrl).href; } catch (e) {}
+    }
+    return s;
+  }
+
   function photoOf(p, opts) {
     return p.hero_image
-      ? { src: p.hero_image, example: false }
+      ? { src: mediaUrl(p.hero_image, opts), example: false }
       : { src: assetUrl(p.theme, opts, p.example_photo), example: true };
   }
 
@@ -1421,7 +1457,7 @@ window.LPRender = (function () {
       '<p class="lp-kicker">' + (p.menu.length ? 'Service' : 'What we do') + '</p>' +
       '<h2 class="lp-h2">' + esc(p.menu.length ? p.menu_title : (p.name + particleGa(p.name) + ' 하는 일')) + '</h2>' +
       '<div class="lp-svc__list">' + items.map(function (it, i) {
-        var src = it.image || media.src;
+        var src = it.image ? mediaUrl(it.image, opts) : media.src;
         var example = !it.image && media.example;
         return '<article class="lp-svc__item">' +
           '<figure class="lp-svc__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '서비스') + ' 사진') + '" loading="lazy" style="object-position:' + (i % 2 ? '62% 58%' : '48% 52%') + '" />' +
@@ -1473,7 +1509,7 @@ window.LPRender = (function () {
   }
 
   /* 탭 선택 카드 — 탭을 누르면 사진과 조건표가 바뀝니다(inline JS) */
-  function tabsHtml(p) {
+  function tabsHtml(p, opts) {
     if (p.tabs.length < 2) return '';
     var items = p.tabs;
     var head = items.map(function (t, i) {
@@ -1488,7 +1524,7 @@ window.LPRender = (function () {
       '</button>';
     }).join('');
     var panes = items.map(function (t, i) {
-      var media = (t.image || p.hero_image || assetUrl(p.theme, null, p.example_photo));
+      var media = (mediaUrl(t.image, opts) || mediaUrl(p.hero_image, opts) || assetUrl(p.theme, opts, p.example_photo));
       var rows = t.rows.map(function (r) {
         return '<div class="lp-pane__row"><span class="lp-pane__k">' + esc(r.k) + '</span>' +
           '<span class="lp-pane__v">' + nl2br(r.v) + '</span></div>';
@@ -1515,7 +1551,7 @@ window.LPRender = (function () {
     if (!p.timeline.length) return '';
     var hasOwner = p.timeline.some(function (t) { return t.w; });
     var photo = p.timeline_image || p.trust_image || '';
-    var src = photo || assetUrl(p.theme, opts, p.example_photo);
+    var src = mediaUrl(photo, opts) || assetUrl(p.theme, opts, p.example_photo);
     var rows = p.timeline.map(function (t) {
       return '<div class="lp-tl__row">' +
         '<div class="lp-tl__d">' + nl2br(t.d) + '</div>' +
@@ -1586,7 +1622,7 @@ window.LPRender = (function () {
     if (!p.quote.text) return '';
     if (layoutOf(p.theme) === 'review') return '';   /* 리뷰형은 히어로에 이미 크게 */
     var img = p.quote_image || p.trust_image || '';
-    var src = img || assetUrl(p.theme, opts, p.example_photo);
+    var src = mediaUrl(img, opts) || assetUrl(p.theme, opts, p.example_photo);
     return '<section class="lp-sec lp-review"><p class="lp-kicker">Review</p>' +
       '<div class="lp-review__grid">' +
         '<figure class="lp-review__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' 이용 사진') + '" loading="lazy" />' +
@@ -1618,7 +1654,7 @@ window.LPRender = (function () {
       }).join('') + '</div>';
   }
 
-  function processHtml(p) {
+  function processHtml(p, opts) {
     if (!p.process_steps.length) return '';
     return '<section class="lp-sec lp-process"><p class="lp-kicker">Process</p><h2 class="lp-h2">' + esc(p.process_title) + '</h2>' +
       '<div class="lp-steps">' + p.process_steps.map(function (st, i) {
@@ -1628,7 +1664,7 @@ window.LPRender = (function () {
             (st.t ? '<p class="lp-step__t">' + nl2br(st.t) + '</p>' : '') +
             (st.d ? '<p class="lp-step__d">' + nl2br(st.d) + '</p>' : '') +
           '</div>' +
-          (st.image ? '<figure class="lp-step__ph"><img src="' + esc(st.image) + '" alt="' + esc(p.name) + ' ' + esc(st.t || '진행') + ' 사진" loading="lazy" /></figure>' : '') +
+          (st.image ? '<figure class="lp-step__ph"><img src="' + esc(mediaUrl(st.image, opts)) + '" alt="' + esc(p.name) + ' ' + esc(st.t || '진행') + ' 사진" loading="lazy" /></figure>' : '') +
         '</div>';
       }).join('') + '</div>' +
       (p.process_note ? '<div class="lp-more">' + icon('clock') + '<span>' + esc(p.process_note) + '</span></div>' : '') +
@@ -1645,7 +1681,7 @@ window.LPRender = (function () {
             (c.price ? '<span class="lp-case__price">' + esc(c.price) + '</span>' : '') + '</div>'
           : '';
         var grid = '<div class="lp-carcut">' + CAR_SLOTS.map(function (slot) {
-          var src = c.shots[slot.k];
+          var src = mediaUrl(c.shots[slot.k], opts);
           var example = !src;
           if (!src) src = assetUrl(p.theme, opts);
           return '<figure class="lp-cut' + (example ? ' is-example' : '') + '" data-slot="' + slot.k + '">' +
@@ -1755,9 +1791,9 @@ window.LPRender = (function () {
     secs.push(showcaseHtml(p, opts));
     secs.push(promiseHtml(p));
     secs.push(optionsHtml(p));
-    secs.push(tabsHtml(p));
+    secs.push(tabsHtml(p, opts));
     secs.push(timelineHtml(p, opts));
-    secs.push(processHtml(p));
+    secs.push(processHtml(p, opts));
     secs.push(priceHtml(p));
     secs.push(reviewHtml(p, opts));
     secs.push(carCasesHtml(p, opts));
@@ -1770,10 +1806,20 @@ window.LPRender = (function () {
       fabHtml(p, link, tel) + barHtml(p, link, tel) + '</div>';
   }
 
+  /* <title> — 태그라인을 글자 수로 뚝 자르지 않고,
+     문장/쉼표 경계에서 끊어 읽히게 만듭니다. */
   function metaTitle(raw) {
     var p = normalize(raw);
-    var tag = S(p.tagline).replace(/\s*\n+\s*/g, ' ').trim();
-    if (tag.length > 52) tag = tag.slice(0, 52) + '…';
+    var tag = S(p.tagline).replace(/\s*\n+\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (tag.length > 64) {
+      var head = tag.slice(0, 64);
+      var cut = Math.max(head.lastIndexOf('.'), head.lastIndexOf('?'), head.lastIndexOf('!'), head.lastIndexOf(','));
+      if (cut > 16) tag = head.slice(0, cut + 1).trim();
+      else {
+        var sp = head.lastIndexOf(' ');
+        tag = (sp > 16 ? head.slice(0, sp) : head).trim();
+      }
+    }
     return p.name + (tag ? ' · ' + tag : '');
   }
 
@@ -1808,34 +1854,44 @@ window.LPRender = (function () {
       bodyHtml(p, { baseUrl: opts.baseUrl || location.href }) + '\n</body>\n</html>';
   }
 
-  /* 작은 미리보기(썸네일)용 축소 스타일 */
+  /* 작은 미리보기(썸네일)용 축소 스타일 —
+     카드 높이를 네비 + 히어로가 딱 채우고, 대표 사진이 글·버튼 아래에서
+     항상 보이게(잘리거나 밀리지 않게) 잡습니다. */
   function miniCss() {
     return '<style>' +
-      'body.lp{padding-bottom:0!important}' +
+      'body.lp{padding-bottom:0!important;display:flex!important;flex-direction:column!important;height:100vh!important;overflow:hidden!important}' +
       '.lp .lp-open,.lp .lp-fab,.lp .lp-bar,.lp .lp-nav__menu,.lp .lp-hero__side,.lp .lp-poster__chips,.lp .lp-foot{display:none!important}' +
       '.lp .lp-wrap{padding:0 14px!important}' +
-      '.lp .lp-nav{padding:9px 0 8px!important;grid-template-columns:1fr auto!important}' +
+      '.lp .lp-hd{display:flex!important;flex-direction:column!important;height:100vh!important;flex:1 1 auto!important}' +
+      '.lp .lp-nav{padding:6px 0 5px!important;grid-template-columns:1fr auto!important}' +
       '.lp .lp-nav__brand{font-size:8.6px!important;letter-spacing:.16em!important}' +
       '.lp .lp-nav__cta{font-size:8px!important;border-bottom:0!important}' +
-      '.lp .lp-hero{padding:14px 0 10px!important}' +
+      '.lp .lp-hero{padding:8px 0 6px!important}' +
       '.lp .lp-eyebrow{font-size:7.4px!important;letter-spacing:.1em!important}' +
-      '.lp .lp-h1{font-size:17px!important;line-height:1.24!important;letter-spacing:-.03em!important}' +
-      '.lp .lp-hero__lead{font-size:9px!important;line-height:1.6!important;margin-top:6px!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
+      '.lp .lp-h1{font-size:15px!important;line-height:1.26!important;letter-spacing:-.03em!important}' +
+      '.lp .lp-hero__lead{font-size:9px!important;line-height:1.55!important;margin-top:5px!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
       '.lp .lp-hero__meta{display:none!important}' +
-      '.lp .lp-hero-cta{margin-top:9px!important;gap:5px!important}' +
+      '.lp .lp-hero__quote{font-size:9.5px!important;line-height:1.5!important;margin-top:6px!important}' +
+      '.lp .lp-hero-cta{margin-top:7px!important;gap:5px!important}' +
       '.lp .lp-btn{padding:6px 10px!important;font-size:8.6px!important;gap:4px!important}' +
       '.lp .lp-btn svg{width:9px!important;height:9px!important}' +
       '.lp .lp-hero-cta .lp-btn--ghost{display:none!important}' +
       '.lp .lp-heroimg{margin:10px calc(50% - 50vw) 0!important}' +
-      '.lp .lp-heroimg img{height:120px!important}' +
-      '.lp .lp-photo-tag{font-size:6.6px!important;padding:2px 5px!important;left:6px!important;bottom:5px!important}' +
+      '.lp .lp-photo-tag{display:none!important}' +
       '.lp .lp-sec{padding:12px 0!important}' +
       '.lp .lp-h2{font-size:11px!important}' +
       '.lp .lp-kicker{font-size:6.4px!important}' +
-      '.lp .lp-hero--art{min-height:0!important;display:flex!important;flex-direction:column!important;overflow:visible!important}' +
-      '.lp .lp-hero--art .lp-hero__in{order:1!important;padding:0!important}' +
-      '.lp .lp-hero--art .lp-heroimg{position:relative!important;inset:auto!important;order:2!important;height:110px!important}' +
-      '.lp .lp-hero--art .lp-heroimg img{height:110px!important}' +
+      '.lp .lp-hero--art{min-height:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;' +
+      '  justify-content:flex-start!important;overflow:hidden!important}' +
+      '.lp .lp-hero--art .lp-hero__in{order:1!important;flex:0 0 auto!important;max-width:none!important;margin:0!important;' +
+      '  padding:8px 14px 6px!important;max-height:56%!important;overflow:hidden!important}' +
+      '.lp .lp-hero--art .lp-h1{margin-top:6px!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
+      '.lp .lp-hero--art .lp-hero__quote{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
+      '.lp .lp-hero--art .lp-hero__lead{-webkit-line-clamp:1!important}' +
+      '.lp .lp-hero--art .lp-hero__from{display:none!important}' +
+      '.lp .lp-hero--art .lp-heroimg{position:relative!important;inset:auto!important;order:2!important;flex:1 1 auto!important;' +
+      '  height:auto!important;min-height:0!important;margin:0!important;width:100%!important}' +
+      '.lp .lp-hero--art .lp-heroimg img{height:100%!important;width:100%!important;object-fit:cover!important}' +
       '.lp .lp-hero--art .lp-hero__scrim,.lp .lp-hero__badge{display:none!important}' +
       '</style>';
   }
