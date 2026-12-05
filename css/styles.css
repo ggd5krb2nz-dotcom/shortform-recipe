@@ -1516,3 +1516,7 @@ html .sx-src-link:hover{ color:#F3C6A5; border-bottom-color:#EAB896; }
 html .sx-gear-note{ background:rgba(255,255,255,.03); color:#8E8880; }
 html .sx-cross-badge{ background:rgba(52,211,153,.12); color:#6EE7B7; border-color:rgba(52,211,153,.24); }
 html .rref-card__views{ color:#EAB896; }
+
+/* 모바일 다듬기 — 요약 칩 줄바꿈 · 말로 하기 버튼 한 줄 */
+.summary-card__chips .pill{ white-space:normal; text-align:left; max-width:100%; line-height:1.45; }
+.mic{ white-space:nowrap; }
