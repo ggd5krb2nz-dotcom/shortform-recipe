@@ -1892,3 +1892,7 @@ html .rref-card__views{ color:#8A5A36; }
   .hook-card__foot .btn{ flex:1 1 100%; }
   .hook-wrap .detail__head{ flex-wrap:wrap; }
 }
+.hk-step__time{
+  font-size:10.5px; font-weight:800; color:var(--muted-2); margin-right:3px;
+  font-variant-numeric:tabular-nums;
+}

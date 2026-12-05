@@ -71,11 +71,11 @@ window.HookKit = (function () {
       var start = rg ? rg.start : (rows.length ? (idx / rows.length) * total : 0);
       var end = rg ? rg.end : start + 1;
       if (scale !== 1) { start = start / scale; end = end / scale; }
-      spans.push({ line: r.line, start: start, end: end, idx: idx });
+      spans.push({ line: r.line, time: r.time, start: start, end: end, idx: idx });
       if (start >= 15) return; /* 15초 이후는 본론 — 5단계 밖 */
       var zone = 0;
       ZONES.forEach(function (z, i) { if (start >= z.from) zone = i; });
-      out[zone].push(r.line);
+      out[zone].push({ line: r.line, time: r.time });
     });
     /* 대사 한 줄이 여러 단계를 덮으면(예: 5~11초 행), 빈 단계에도 그 대사를 이어서 보여 줍니다 */
     ZONES.forEach(function (z, i) {
@@ -84,7 +84,7 @@ window.HookKit = (function () {
       for (var k = 0; k < spans.length; k++) {
         if (spans[k].end > z.from + 0.2 && spans[k].start < z.to) { hit = spans[k]; break; }
       }
-      if (hit) out[i].push(hit.line);
+      if (hit) out[i].push({ line: hit.line, time: hit.time });
     });
     return out;
   }
@@ -106,7 +106,10 @@ window.HookKit = (function () {
             '<i class="hk-step__dot" aria-hidden="true"></i></p>' +
           '<p class="hk-step__why">' + esc(z.why) + '</p>' +
           (has
-            ? '<p class="hk-step__line">' + got.map(function (t) { return '“' + esc(t) + '”'; }).join(' ') + '</p>'
+            ? '<p class="hk-step__line">' + got.map(function (t) {
+                var tm = S(t.time).replace(/\s*초$/, '');
+                return (tm ? '<span class="hk-step__time">' + esc(tm) + '</span>' : '') + '“' + esc(t.line) + '”';
+              }).join(' ') + '</p>'
             : '<p class="hk-step__line is-empty">이 구간 대사가 비어 있어요</p>') +
         '</div></div>';
     }).join('');
