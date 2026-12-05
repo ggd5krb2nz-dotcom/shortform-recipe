@@ -1421,6 +1421,8 @@ window.LPRender = (function () {
 '.lp.lp--sales .lp-bar .lp-btn{background:var(--gold);color:#171513}',
 '.lp.lp--sales .lp-bar .lp-bar-call{background:transparent;color:var(--ink);border-color:var(--line)}',
 '.lp.lp--sales .lp-fab .lp-fab__k{background:#171513;border-color:#171513}',
+/* 모바일 — 하단 고정 버튼에 첫 화면 CTA가 가리지 않게 */
+'@media (max-width:759px){.lp.lp--sales .lp-hero--art .lp-hero__in{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}',
 
 /* 딥 블랙 납품·보증 카드 */
 '.lp .lp-deliver-sec{padding:clamp(4px,1.6vw,12px) 0 clamp(22px,3.6vw,40px)}',
