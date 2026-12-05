@@ -421,10 +421,9 @@
 .nav__item--sub.is-active{ color:#F3C6A5; }
 .lp-cat__tag{ color:#F0C4A4; }
 
-/* 히어로 장식 링 (본문 위에 오지 않도록 뒤쪽에만) */
+/* 히어로 장식 아크 (본문 위에 오지 않도록 뒤쪽에만) */
 .sflp-hero::before{
-  content:""; position:absolute; right:-110px; top:-150px; width:460px; height:460px;
+  content:""; position:absolute; right:-190px; top:-240px; width:560px; height:560px;
   border-radius:50%; pointer-events:none;
-  border:1px solid rgba(234,184,150,.14);
-  background:radial-gradient(circle at 35% 35%, rgba(234,184,150,.10), rgba(234,184,150,0) 62%);
+  border:1px solid rgba(234,184,150,.10);
 }
