@@ -439,3 +439,12 @@
   border-radius:50%; pointer-events:none;
   border:1px solid rgba(216,183,154,.16);
 }
+
+/* 레퍼런스 카드 메타 — JS가 주입하는 옛 보라 라벨을 웜 톤으로 덮는다 */
+html .sflp-sample__meta .lp-cat__tag,
+html .detail__sub .lp-cat__tag{ background:var(--catc,#8A5A36); }
+html .sflp-sample__meta .lp-meta-tone,
+html .detail__sub .lp-meta-tone{ color:#8A5A36; }
+html .sflp-sample__meta .lp-meta-ind,
+html .detail__sub .lp-meta-ind{ color:var(--catc,#8A5A36); }
+html .sflp-sample__meta .lp-meta-dot{ color:#C9C2B7; }

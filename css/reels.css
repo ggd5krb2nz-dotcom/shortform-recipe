@@ -583,10 +583,12 @@
 .rref-chip.is-on span{ color:rgba(250,248,245,.66); }
 .rref-chips--type .rref-chip{ background:#FCFAF7; }
 .rref-chips--type .rref-chip.is-on{
-  background:rgba(182,130,94,.14);
-  border-color:rgba(182,130,94,.40);
-  color:#8A5A36;
+  background:rgba(182,130,94,.18);
+  border-color:rgba(158,107,71,.52);
+  color:#7A4A28;
+  font-weight:800;
 }
+.rref-chips--type .rref-chip.is-on span{ color:#8A5A36; font-weight:800; }
 .rref-typelabel{ color:#8C857D; }
 
 .rref-card{
