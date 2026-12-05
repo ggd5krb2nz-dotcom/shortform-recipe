@@ -4,8 +4,8 @@
   "description": "릴스 14단계 기획 · 터진 릴스 분석 · 랜딩페이지 빌더",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0B0B0F",
-  "theme_color": "#0B0B0F",
+  "background_color": "#F8F6F2",
+  "theme_color": "#F8F6F2",
   "orientation": "portrait-primary",
   "icons": [
     {
