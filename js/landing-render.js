@@ -1389,6 +1389,9 @@ window.LPRender = (function () {
 '.lp.lp--sales .lp-hero__lead{font-size:clamp(14.5px,1.6vw,16.5px);line-height:1.9;color:var(--muted)}',
 '.lp.lp--sales .lp-poster__chip{background:#fff;border-color:var(--line);color:var(--muted);font-weight:600}',
 '.lp.lp--sales .lp-heroimg img{object-position:50% 52%}',
+'/* 어두운 사진 위에서도 검은 글자가 읽히도록 스크림을 더 일찍 아이보리로 춥니다 */
+'.lp.lp--sales .lp-hero--art .lp-hero__scrim{background:linear-gradient(180deg,rgba(var(--scrim),0) 0%,rgba(var(--scrim),.05) 10%,',
+'  rgba(var(--scrim),.45) 22%,rgba(var(--scrim),.8) 34%,rgba(var(--scrim),.94) 44%,rgba(var(--scrim),.99) 54%,var(--bg) 64%)}',
 '.lp.lp--sales .lp-photo-tag{background:rgba(23,21,19,.55)}',
 '.lp.lp--sales .lp-svc__name,.lp.lp--sales .lp-svc__price{font-weight:500}',
 '.lp.lp--sales .lp-svc__price{font-family:var(--f-accent);font-weight:600}',
