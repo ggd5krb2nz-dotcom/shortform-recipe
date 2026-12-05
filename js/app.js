@@ -83,9 +83,8 @@
   }
   function statusMeta(status, item) {
     if (status === 'completed') {
-      var s = item && item.plan ? reviewStats(item) : null;
-      if (s && s.done < s.total) return { cls: 'pill--wait', label: '생성 완료 · 검수 미완료', dot: true };
-      return { cls: 'pill--ok', label: '완료됨', dot: true };
+      /* 기획안이 완성된 건은 완료 톤으로. 검수 체크 개수는 상세 화면의 '최종 확인' 배지가 따로 보여 줍니다. */
+      return { cls: 'pill--ok', label: '제작 완료', dot: true };
     }
     if (status === 'requested') return { cls: 'pill--wait', label: '요청됨', dot: true };
     return { cls: 'pill--line', label: '기획안', dot: false };
@@ -755,8 +754,9 @@
     if (!s) { el.hidden = true; return; }
     el.hidden = false;
     el.classList.remove('pill--line', 'pill--ok', 'pill--wait');
-    el.classList.add(s.done === s.total ? 'pill--ok' : 'pill--wait');
-    el.innerHTML = (s.done === s.total ? '<i class="pill__dot"></i>' : '') + '검수 ' + s.done + '/' + s.total + (s.done === s.total ? ' 완료' : ' 미완료');
+    el.classList.add(s.done === s.total ? 'pill--ok' : 'pill--line');
+    el.innerHTML = (s.done === s.total ? '<i class="pill__dot"></i>' : '') +
+      '최종 확인 ' + s.done + '/' + s.total + (s.done === s.total ? ' 완료' : '');
   }
 
   /* 검수 체크박스는 이 브라우저에만 기억합니다(기획안 데이터는 건드리지 않음) */
@@ -2092,6 +2092,7 @@
         '<p class="rref-step__why">' + esc(S(s.why)) + '</p></div></li>';
     }).join('');
     var m = (window.RefReco ? window.RefReco.meta(ref.id) : {}) || {};
+    var refLink = linkOf(ref);
     openModal({
       title: ref.title,
       sub: (ref.subType || '') + ' · ' + (ref.cat || '') + ' · ' + (ref.len || ''),
@@ -2100,6 +2101,9 @@
         '<p class="rref-detail__meta">' + esc(ref.scenes) + '장면 · ' + esc(ref.len) + ' · ' + esc(ref.fmt) + ' · ' + esc(ref.tone) + ' 훅</p></div>' +
         '<div class="reco-detail__row"><span class="reco-ease ' + (m.ease === '쉬움' ? 'is-easy' : m.ease === '도전' ? 'is-hard' : 'is-mid') + '">' + esc(m.ease || '보통') + '</span>' +
         '<span class="reco-shoot"><b>촬영 조건</b> ' + esc(m.shoot || '휴대폰 세로 촬영') + '</span></div>' +
+        (refLink
+          ? '<p class="rref-detail__src"><a class="sx-src-link" href="' + esc(refLink) + '" target="_blank" rel="noopener noreferrer">▶ 원문 보기</a></p>'
+          : '<p class="rref-detail__src">원문 링크 없음 · 구조 분석만 제공돼요 <button type="button" class="rare-hero__addlink" data-ref-link-add="' + esc(ref.id) + '" data-ref-link-ctx="preview">주소 넣기</button></p>') +
         '<h3 class="rref-h3">4단계 구조</h3><ol class="rref-steps">' + steps + '</ol>' +
         (S(ref.tip) ? '<div class="rref-tipbox"><p class="rref-tipbox__t">내 업종에 적용한다면</p><p class="rref-tipbox__d">' + esc(ref.tip) + '</p></div>' : '') +
         '</div>',
@@ -3070,27 +3074,54 @@
     return (m[ref.id] || '').trim() || txt(ref.link || ref.url).trim();
   }
 
-  function addLinkUi(host, ref, onSaved) {
-    var b = el('button', 'sx-btn sx-btn--ghost', '원문 링크 없음 · 주소 넣기');
-    b.type = 'button';
-    b.style.marginTop = '7px';
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var u = window.prompt('이 레퍼런스의 릴스 원문 주소(https://www.instagram.com/reel/…)를 붙여 넣어 주세요');
-      if (!u) return;
-      u = u.trim();
-      if (!/^https?:\/\//i.test(u)) {
-        if (window.StudioUI && window.StudioUI.toast) window.StudioUI.toast('http로 시작하는 주소를 넣어 주세요', { warn: true });
-        return;
-      }
-      saveLink(ref.id, u);
-      if (onSaved) onSaved(u);
-      b.remove();
-      if (window.StudioUI && window.StudioUI.toast) window.StudioUI.toast('원문 링크를 저장했어요 (이 브라우저에만)');
+  /* 레퍼런스 원문 주소 — 카드·모달이 같은 저장소를 씁니다 (reel-analyze.js 에서도 사용) */
+  window.StudioRefLinks = {
+    get: function (ref) { return ref ? linkOf(ref) : ''; },
+    set: function (id, url) { if (id) saveLink(id, url); }
+  };
+
+  /* 카드(레퍼런스 · 추천 후보)에 원문 링크를 달았을 때 그 카드만 바로 갱신 */
+  function attachCardLink(id, url) {
+    if (!id || !url) return;
+    $$('.rref-card[data-rref-open="' + id + '"]').forEach(function (card) {
+      var body = card.querySelector('.rref-body') || card;
+      if (body.querySelector('.sx-src-link')) return;
+      var a = el('a', 'sx-src-link', '▶ 원문 보기');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.addEventListener('click', function (e) { e.stopPropagation(); });
+      body.appendChild(a);
     });
-    host.appendChild(b);
-    return b;
+    $$('.reco-card').forEach(function (card) {
+      if (!card.querySelector('[data-reco-open="' + id + '"]')) return;
+      var acts = card.querySelector('.reco-card__acts');
+      if (!acts || acts.querySelector('.sx-src-link')) return;
+      var a = el('a', 'sx-src-link', '▶ 원문 보기');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      acts.appendChild(a);
+    });
   }
+
+  /* 상세 모달에서 원문 주소를 넣으면 저장하고, 보고 있던 모달을 다시 그립니다 */
+  document.addEventListener('click', guard(function (e) {
+    var b = e.target.closest && e.target.closest('[data-ref-link-add]');
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var id = b.getAttribute('data-ref-link-add');
+    var ctx = b.getAttribute('data-ref-link-ctx') || '';
+    var refs = (window.REEL_REFS && window.REEL_REFS.refs) || [];
+    var ref = null;
+    refs.some(function (r) { if (r.id === id) { ref = r; return true; } return false; });
+    var u = window.prompt('이 레퍼런스의 릴스 원문 주소(https://www.instagram.com/reel/…)를 붙여 넣어 주세요');
+    if (!u) return;
+    u = u.trim();
+    if (!/^https?:\/\//i.test(u)) { toast('http로 시작하는 주소를 넣어 주세요', { warn: true }); return; }
+    saveLink(id, u);
+    attachCardLink(id, u);
+    toast('원문 링크를 저장했어요 (이 브라우저에만)', { ms: 2200 });
+    if (ctx === 'rref' && window.ReelLibrary && window.ReelLibrary.open) window.ReelLibrary.open(id);
+    else if (ref) openRefPreview(ref);
+  }));
 
   var enhanceRefCards = guard(function () {
     var REFS = (window.REEL_REFS && window.REEL_REFS.refs) || [];
@@ -3116,18 +3147,12 @@
 
       var body = card.querySelector('.rref-body') || card;
       var link = linkOf(hit);
-      if (link) {
+      /* 원문 주소가 있는 카드만 링크를 답니다. 없는 카드는 상세 모달에서 추가합니다. */
+      if (link && !body.querySelector('.sx-src-link')) {
         var a = el('a', 'sx-src-link', '▶ 원문 보기');
         a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
         a.addEventListener('click', function (e) { e.stopPropagation(); });
         body.appendChild(a);
-      } else {
-        addLinkUi(body, hit, function (u) {
-          var a2 = el('a', 'sx-src-link', '▶ 원문 보기');
-          a2.href = u; a2.target = '_blank'; a2.rel = 'noopener noreferrer';
-          a2.addEventListener('click', function (e) { e.stopPropagation(); });
-          body.appendChild(a2);
-        });
       }
     });
 
@@ -3147,16 +3172,10 @@
       var acts = card.querySelector('.reco-card__acts');
       if (!acts) return;
       var link = linkOf(hit);
-      if (link) {
+      if (link && !acts.querySelector('.sx-src-link')) {
         var a = el('a', 'sx-src-link', '▶ 원문 보기');
         a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
         acts.appendChild(a);
-      } else {
-        addLinkUi(acts, hit, function (u) {
-          var a2 = el('a', 'sx-src-link', '▶ 원문 보기');
-          a2.href = u; a2.target = '_blank'; a2.rel = 'noopener noreferrer';
-          acts.appendChild(a2);
-        });
       }
     });
   });

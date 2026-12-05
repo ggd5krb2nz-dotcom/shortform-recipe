@@ -645,12 +645,12 @@ window.ReelAnalyze = (function () {
     '</div>';
 
     if (!items.length) {
-      return '<section class="rare-list">' + head +
-        '<div class="rare-list__empty">' +
-          '<p><b>아직 분석 요청이 없어요.</b> 마음에 걸린 릴스 링크를 넣어 보세요. ' +
-          '7가지(첫 3초 후킹 · 장면 구조 · 자막·대사 · 소리 · 댓글 반응 · 한 줄 결론 · 업종별 초안)로 뜯어 드립니다.</p>' +
-          '<button class="btn btn--line btn--sm" data-rare-new="1">+ 새 레퍼런스 분석 요청하기</button>' +
-        '</div>' +
+      /* 0건일 때는 안내를 한 줄로 줄입니다. 새 요청 버튼은 위쪽 배너에 하나만 둡니다. */
+      return '<section class="rare-list rare-list--quiet">' +
+        '<p class="rare-list__quietline">' +
+          '<span class="rare-list__t">내 분석 요청 <span>0</span></span>' +
+          '<span class="rare-list__quiethelp">아직 없어요 · 링크를 넣어 두면 피클이 7가지로 뜯어 여기에 채워요</span>' +
+        '</p>' +
       '</section>';
     }
 
@@ -744,6 +744,11 @@ window.ReelAnalyze = (function () {
     };
   }
 
+  /* 카드에 저장해 둔 원문 주소(이 브라우저) 또는 레퍼런스에 들어 있는 링크 */
+  function rareLink(r) {
+    return S((window.StudioRefLinks && window.StudioRefLinks.get) ? window.StudioRefLinks.get(r) : (r && (r.link || r.url)));
+  }
+
   function refBody(r) {
     var a = refAnalysis(r);
     var item = { id: 'ref-' + S(r.id), status: 'completed', cat: r.cat, url: '', metrics: { views: S(r.views) }, analysis: a, ref: true };
@@ -755,7 +760,10 @@ window.ReelAnalyze = (function () {
       '</div>' +
       '<p class="rare-hero__t">' + nl2br(r.hook) + '</p>' +
       '<p class="rare-hero__src">출처 · ' + esc(r.src || '피클 큐레이션') + (has(r.views) ? ' · 조회 ' + esc(r.views) : ' · 조회수 확인 불가/비공개') + '</p>' +
-      (has(r.link) ? '<a class="rare-hero__url" href="' + esc(r.link) + '" target="_blank" rel="noopener">원본 릴스 열기 ↗</a>' : '<p class="rare-hero__src">원문 링크 없음 · 구조 분석만 제공돼요</p>') +
+      (rareLink(r)
+        ? '<a class="rare-hero__url" href="' + esc(rareLink(r)) + '" target="_blank" rel="noopener noreferrer">원본 릴스 열기 ↗</a>'
+        : '<p class="rare-hero__src">원문 링크 없음 · 구조 분석만 제공돼요 ' +
+            '<button type="button" class="rare-hero__addlink" data-ref-link-add="' + esc(r.id) + '" data-ref-link-ctx="rref">주소 넣기</button></p>') +
     '</div>';
 
     return hero + METRIC_NOTE +

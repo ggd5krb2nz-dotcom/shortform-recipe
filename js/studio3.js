@@ -352,25 +352,39 @@ window.Studio3 = (function () {
       '</li>';
     }).join('');
 
-    var head = st.done
-      ? '<span class="gen__badge gen__badge--ok">완성</span><b>대본 5단계</b><span class="gen__eta">5 / 5 모두 끝났어요</span>'
-      : '<span class="gen__badge">5단계</span><b>대본 생성 진행</b><span class="gen__eta">' + esc(remainingText(st)) + '</span>';
+    /* 5/5 완료된 기획안은 한 줄 배지로 접어 두고, 누르면 펼칩니다.
+       (완료된 기획안을 열었을 때 요약·첫 3초·대본 표가 가려지지 않게) */
+    if (st.done) {
+      return '<section class="gen gen--done gen--fold' + (compact ? ' gen--compact' : '') + '" data-gen-item="' + itemId + '">' +
+        '<button type="button" class="gen__foldbtn" data-gen-fold="1" aria-expanded="false" aria-controls="gen-body-' + itemId + '">' +
+          '<span class="gen__foldic" aria-hidden="true">✓</span>' +
+          '<b>대본 5단계 완료</b>' +
+          '<span class="gen__foldsub">5 / 5 모두 끝났어요</span>' +
+          '<span class="gen__foldmore">펼쳐보기</span>' +
+        '</button>' +
+        '<div class="gen__foldbody" id="gen-body-' + itemId + '" hidden>' +
+          '<div class="gen__bar"><div class="gen__bar-fill" style="width:100%"></div></div>' +
+          '<ol class="gen__steps">' + steps + '</ol>' +
+        '</div>' +
+      '</section>';
+    }
 
-    return '<section class="gen' + (st.done ? ' gen--done' : '') + (compact ? ' gen--compact' : '') + '" data-gen-item="' + itemId + '">' +
+    var head = '<span class="gen__badge">5단계</span><b>대본 생성 진행</b><span class="gen__eta">' + esc(remainingText(st)) + '</span>';
+
+    return '<section class="gen' + (compact ? ' gen--compact' : '') + '" data-gen-item="' + itemId + '">' +
       '<div class="gen__head">' + head + '</div>' +
       '<div class="gen__bar"><div class="gen__bar-fill" style="width:' + st.overall + '%"></div></div>' +
       '<ol class="gen__steps">' + steps + '</ol>' +
-      (st.done ? '' :
-        '<div class="gen__foot">' +
-          '<p class="gen__note">' + (st.waiting || st.idx === GEN.length - 1
-            ? '자동으로 완성되지는 않아요 · 피클 채팅방에 문장을 보내거나 챗GPT·JSON으로 채워야 완료됩니다.'
-            : '피클이 순서대로 채우고 있어요 · 창을 닫아도 진행 단계는 저장됩니다.') + '</p>' +
-          '<div class="gen__acts">' +
-            '<button type="button" class="btn btn--line btn--sm" data-gen-sim="1">미리보기(시뮬레이션)</button>' +
-            '<button type="button" class="btn btn--ghost btn--sm" data-gen-saved="1">내 기획안 저장소</button>' +
-            (st.savedAt ? '<span class="gen__saved">진행 저장됨 · ' + esc(st.savedAt) + '</span>' : '') +
-          '</div>' +
-        '</div>') +
+      '<div class="gen__foot">' +
+        '<p class="gen__note">' + (st.waiting || st.idx === GEN.length - 1
+          ? '자동으로 완성되지는 않아요 · 피클 채팅방에 문장을 보내거나 챗GPT·JSON으로 채워야 완료됩니다.'
+          : '피클이 순서대로 채우고 있어요 · 창을 닫아도 진행 단계는 저장됩니다.') + '</p>' +
+        '<div class="gen__acts">' +
+          '<button type="button" class="btn btn--line btn--sm" data-gen-sim="1">미리보기(시뮬레이션)</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-gen-saved="1">내 기획안 저장소</button>' +
+          (st.savedAt ? '<span class="gen__saved">진행 저장됨 · ' + esc(st.savedAt) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
     '</section>';
   }
 
@@ -1419,6 +1433,21 @@ window.Studio3 = (function () {
 
     var ha = t.closest('[data-hook-apply]');
     if (ha) { e.preventDefault(); applyHook(ha.getAttribute('data-hook-apply')); return; }
+
+    var fold = t.closest('[data-gen-fold]');
+    if (fold) {
+      e.preventDefault();
+      var foldSec = fold.closest('.gen');
+      var foldBody = foldSec && foldSec.querySelector('.gen__foldbody');
+      if (!foldBody) return;
+      var willOpen = !!foldBody.hidden;
+      foldBody.hidden = !willOpen;
+      if (foldSec) foldSec.classList.toggle('is-open', willOpen);
+      fold.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      var foldMore = fold.querySelector('.gen__foldmore');
+      if (foldMore) foldMore.textContent = willOpen ? '접기' : '펼쳐보기';
+      return;
+    }
 
     var sim = t.closest('[data-gen-sim]');
     if (sim) { e.preventDefault(); openSim(API.current()); return; }
