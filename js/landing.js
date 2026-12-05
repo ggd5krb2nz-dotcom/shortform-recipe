@@ -627,7 +627,7 @@
       '<button class="btn btn--line" data-lp="home">← 홈</button></div>' +
       '<div class="lp-cats">' + chips + '</div>' +
       '<p class="hint" style="margin:2px 0 6px">' + esc(lpCatLabel(st.sampleCat)) +
-        (st.sampleCat === 'all' ? ' · 신뢰·상담형(변호사·세무사·노무사) / 프리미엄 의료형(피부과·성형외과) / 전후·사례형(인테리어) / 사례·증거형(중고차)' : '') + '</p>' +
+        (st.sampleCat === 'all' ? ' · 신뢰·상담형(변호사·세무사·노무사) / 프리미엄 의료형(피부과·성형외과) / 전후·사례형(인테리어) / 사례·증거형(중고차) / 제작·대행형(영상·웹 제작사)' : '') + '</p>' +
       '<div class="sflp-grid">';
     list.forEach(function (k) {
       var s = SAMPLES[k];
