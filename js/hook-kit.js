@@ -72,6 +72,7 @@ window.HookKit = (function () {
       var end = rg ? rg.end : start + 1;
       if (scale !== 1) { start = start / scale; end = end / scale; }
       spans.push({ line: r.line, start: start, end: end, idx: idx });
+      if (start >= 15) return; /* 15초 이후는 본론 — 5단계 밖 */
       var zone = 0;
       ZONES.forEach(function (z, i) { if (start >= z.from) zone = i; });
       out[zone].push(r.line);
@@ -151,7 +152,7 @@ window.HookKit = (function () {
     /* ② 인사말 */
     var greet = /(안녕하세요|안녕하십니까|반갑습니다|채널입니다|스튜디오입니다|입니다\s*[,!.]?\s*오늘은)/.test(head) ||
       (/오늘은/.test(head) && /보여\s*드리(겠|ㄹ)/.test(head));
-    res.greeting = greet
+    res.nohello = greet
       ? { s: 'warn', m: '초반에 인사·소개로 시작합니다 — 첫 문장부터 바꾸세요' }
       : { s: 'ok', m: '인사말 없이 바로 들어갑니다' };
 
@@ -175,7 +176,7 @@ window.HookKit = (function () {
     var tokens = pool.replace(/[^\uAC00-\uD7A3a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2; });
     var hookText = (S(hk.line) + ' ' + first).replace(/\s+/g, ' ');
     var hit = tokens.filter(function (w) { return hookText.indexOf(w) >= 0; });
-    res.title = (covers.length || thumb)
+    res.match = (covers.length || thumb)
       ? (hit.length ? { s: 'ok', m: '겹치는 단어 “' + hit[0] + '”' } : { s: 'warn', m: '제목·커버와 첫 문장에 겹치는 단어가 없어요' })
       : { s: 'manual', m: '커버 제목이 아직 없습니다' };
 
