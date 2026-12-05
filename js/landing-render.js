@@ -1373,7 +1373,7 @@ window.LPRender = (function () {
    sales.html 의 톤을 샘플 페이지에 옮긴 모드입니다. page_data 에 sales:true
    를 넣은 시안에만 붙고, 나머지 시안의 테마 규칙은 그대로 둡니다. */
 '.lp.lp--sales[data-theme]{--bg:#F8F6F2;--card:#FFFFFF;--soft:#F2ECE3;--ink:#171513;--ink-2:#2E2A26;--muted:#6F675C;',
-'  --line:rgba(23,21,19,.13);--accent:#B6825E;--accent-ink:#171513;--gold:#B6825E;--gold-2:#9E6B47;',
+'  --line:rgba(23,21,19,.13);--accent:#B6825E;--accent-ink:#171513;--gold:#B6825E;--gold-2:#9E6B47;--scrim:248,246,242;',
 '  --radius:14px;--btn-r:999px;--f-title:' + NSERIF + ';--f-body:' + P + ';--f-accent:' + CORM + ';',
 '  --hero-size:clamp(33px,5.9vw,60px);--hero-weight:400;--hero-track:-.045em;--hero-lh:1.22;',
 '  --h2-size:clamp(25px,4vw,40px);--h2-weight:400;--h2-track:-.035em;background-image:none}',
