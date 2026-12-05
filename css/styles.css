@@ -1520,3 +1520,8 @@ html .rref-card__views{ color:#EAB896; }
 /* 모바일 다듬기 — 요약 칩 줄바꿈 · 말로 하기 버튼 한 줄 */
 .summary-card__chips .pill{ white-space:normal; text-align:left; max-width:100%; line-height:1.45; }
 .mic{ white-space:nowrap; }
+
+/* 탭 가로 스크롤바도 다크 톤으로 */
+.tabs::-webkit-scrollbar{ height:4px; }
+.tabs::-webkit-scrollbar-track{ background:rgba(255,255,255,.05); border-radius:99px; }
+.tabs::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.24); border-radius:99px; }
