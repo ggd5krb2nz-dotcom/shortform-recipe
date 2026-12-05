@@ -206,7 +206,7 @@ window.HookKit = (function () {
       '<p class="hint" style="margin:-2px 2px 10px">대본을 소리 내어 읽기 전에, 첫 3초만 세 번 보고 5개를 확인하세요 · <b>자동</b> 표시는 대본에서 먼저 짚어 둔 것입니다</p>' +
       '<div class="checklist">' +
         items.map(function (x, i) {
-          var a = auto[x.id];
+          var a = auto[x.auto || x.id];
           return '<label class="check hk-cut__row">' +
             '<input type="checkbox" data-check="cut-' + i + '"' + (locked ? ' disabled' : '') + '>' +
             '<span class="check__text"><span class="hk-cut__t">' + esc(x.t) + ' ' + autoBadge(a) + '</span>' +
