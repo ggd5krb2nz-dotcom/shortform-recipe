@@ -133,6 +133,7 @@ window.LPRender = (function () {
     { k: 'beforeafter', label: '전후·사례형',      note: '인테리어·시공' },
     { k: 'evidence',    label: '사례·증거형',      note: '중고차·수출' },
     { k: 'beauty',      label: '뷰티·웰니스형',    note: '네일·필라테스' },
+    { k: 'agency',      label: '제작·대행형',      note: '영상·웹 제작사' },
     { k: 'life',        label: '일상·체험형',      note: '카페·꽃집·펜션·교육' }
   ];
 
@@ -421,6 +422,49 @@ window.LPRender = (function () {
         return { q: S(q.q || q.question || q.title).trim(), a: S(q.a || q.answer || q.d).trim() };
       }).filter(function (q) { return q.q; }).slice(0, 7),
 
+      /* 걱정 → 해법 3가지 (탭) */
+      problems_title: S(d.problems_title).trim() || '맡기기 전에 걱정되는 것',
+      problems_note: S(d.problems_note).trim(),
+      problems: A(d.problems).map(function (x) {
+        x = O(x);
+        return {
+          tab: S(x.tab || x.name).trim(),
+          q: S(x.q || x.title).trim(),
+          body: S(x.body || x.desc).trim(),
+          fix: S(x.fix || x.solution).trim(),
+          steps: A(x.steps).map(function (st) {
+            st = O(st);
+            return { t: S(st.t || st.title).trim(), d: S(st.d || st.text).trim() };
+          }).filter(function (st) { return st.t || st.d; }).slice(0, 3),
+          note: S(x.note).trim(),
+          ask: S(x.ask || x.question).trim(),
+          answer: S(x.answer || x.a).trim()
+        };
+      }).filter(function (x) { return x.q || x.fix; }).slice(0, 4),
+
+      /* 요청 → 반영 전 / 반영 후 비교 */
+      compare: (function () {
+        var c = O(d.compare);
+        function side(s) {
+          s = O(s);
+          return {
+            label: S(s.label).trim(),
+            tag: S(s.tag || s.meta).trim(),
+            head: S(s.head || s.title).trim(),
+            sub: S(s.sub || s.desc || s.body).trim(),
+            lines: A(s.lines).map(function (l) { return S(l).trim(); }).filter(Boolean).slice(0, 4)
+          };
+        }
+        return {
+          title: S(c.title).trim(),
+          note: S(c.note).trim(),
+          ask: S(c.ask || c.request).trim(),
+          reply: S(c.reply || c.answer).trim(),
+          before: side(c.before),
+          after: side(c.after)
+        };
+      })(),
+
       announce: (function () {
         var a = O(d.announce);
         return { text: S(a.text || (typeof d.announce === 'string' ? d.announce : '')).trim(), note: S(a.note).trim() };
@@ -672,6 +716,66 @@ window.LPRender = (function () {
 '.lp-opt__list li.is-off::before{content:"–";color:var(--muted)}',
 '.lp-opt__price{margin-top:16px;font-family:var(--f-accent);font-size:18px;font-weight:600;color:var(--accent);letter-spacing:-.01em}',
 '@media (min-width:760px){.lp-opts{grid-template-columns:repeat(3,1fr);gap:14px}}',
+
+/* ── 걱정 → 해법 (탭) ───────────────────────────────────── */
+'.lp .lp-prb{margin-top:24px;border-top:1px solid var(--ink)}',
+'.lp-prb__head{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-bottom:1px solid var(--line)}',
+'.lp-prb__tab{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 6px;background:none;border:0;cursor:pointer;',
+'  font-family:var(--f-body);font-size:12.4px;font-weight:700;color:var(--muted);letter-spacing:-.01em;line-height:1.4;text-align:center;',
+'  border-bottom:2px solid transparent;transition:color .18s,border-color .18s;word-break:keep-all}',
+'.lp-prb__tab:hover{color:var(--ink)}',
+'.lp-prb__tab.is-on{color:var(--ink);border-bottom-color:var(--accent)}',
+'.lp-prb__n{font-family:var(--f-accent);font-size:10.4px;font-weight:700;color:var(--accent);letter-spacing:.08em;flex:0 0 auto}',
+'.lp-prb__pane{display:none;padding:26px 0 0}',
+'.lp-prb__pane.is-on{display:grid;gap:clamp(20px,3.6vw,44px)}',
+'.lp-prb__q{font-family:var(--f-title);font-size:clamp(20px,2.7vw,28px);font-weight:500;line-height:1.5;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}',
+'.lp-prb__body{margin-top:10px;font-size:13.8px;line-height:1.85;color:var(--muted);white-space:pre-line;max-width:34em}',
+'.lp-prb__fix{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-title);',
+'  font-size:clamp(17px,2.1vw,21px);font-weight:600;line-height:1.55;letter-spacing:-.025em;color:var(--accent);white-space:pre-line;max-width:28em}',
+'.lp-prb__step{display:grid;grid-template-columns:20px 1fr;column-gap:8px;row-gap:2px;margin-top:2px;font-size:13.2px;line-height:1.7}',
+'.lp-prb__left .lp-prb__step:nth-of-type(1){margin-top:16px}',
+'.lp-prb__step b{font-family:var(--f-accent);font-size:10.8px;font-weight:700;color:var(--accent);letter-spacing:.06em;padding-top:3px}',
+'.lp-prb__step span{font-weight:700;color:var(--ink)}',
+'.lp-prb__step em{grid-column:2;font-style:normal;color:var(--muted)}',
+'.lp-prb__note{margin-top:16px;font-size:12.2px;line-height:1.8;color:var(--muted);max-width:36em}',
+'.lp-prb__ask{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:20px 18px;align-self:start}',
+'.lp-prb__ask-t{font-size:10.2px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}',
+'.lp-prb__ask-q{margin-top:14px;font-family:var(--f-title);font-size:16.4px;font-weight:600;line-height:1.6;letter-spacing:-.02em;white-space:pre-line}',
+'.lp-prb__ask-a{margin-top:10px;font-size:12.8px;line-height:1.85;color:var(--muted);white-space:pre-line}',
+'@media (min-width:820px){.lp-prb__pane.is-on{grid-template-columns:1.12fr .88fr;align-items:start}}',
+'@media (max-width:600px){.lp-prb__head{grid-template-columns:1fr;border-bottom:0}',
+'  .lp-prb__tab{justify-content:flex-start;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line)}',
+'  .lp-prb__tab.is-on{border-bottom-color:var(--ink)}}',
+
+/* ── 요청 → 반영 전 / 반영 후 ───────────────────────────── */
+'.lp .lp-cmp{margin-top:22px;display:grid;gap:10px}',
+'.lp-cmp__line{display:grid;gap:5px;max-width:min(100%,560px)}',
+'.lp-cmp__line--ask{justify-self:end;justify-items:end}',
+'.lp-cmp__who{font-size:10.2px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}',
+'.lp-cmp__bub{margin:0;padding:13px 16px;border-radius:14px;font-size:13.4px;line-height:1.75;white-space:pre-line}',
+'.lp-cmp__bub--ask{background:var(--ink);color:var(--bg);border-bottom-right-radius:3px}',
+'.lp-cmp__bub--reply{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:3px}',
+'.lp .lp-cmp__pair{display:grid;gap:12px;margin-top:12px}',
+'.lp-cmp__card{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}',
+'.lp-cmp__card--after{border-color:var(--accent);box-shadow:0 14px 34px rgba(20,18,16,.07)}',
+'.lp-cmp__top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--soft)}',
+'.lp-cmp__badge{font-size:10.2px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}',
+'.lp-cmp__card--after .lp-cmp__badge{color:var(--accent)}',
+'.lp-cmp__tag{font-size:10.6px;letter-spacing:.02em;color:var(--muted)}',
+'.lp-cmp__screen{padding:16px 14px 18px;display:grid;gap:12px;align-content:start;flex:1}',
+'.lp-cmp__video{position:relative;aspect-ratio:4/3;border-radius:4px;overflow:hidden;display:grid;align-items:center;justify-items:center;',
+'  padding:18px 16px 52px;text-align:center;background:linear-gradient(150deg,#E9E5DD,#DCD6CB 60%,#D3CCC0)}',
+'.lp-cmp__card--after .lp-cmp__video{background:linear-gradient(150deg,#2A2622,#171513 55%,#3A2C22)}',
+'.lp-cmp__hook{margin:0;font-family:var(--f-title);font-size:clamp(15px,1.9vw,19px);font-weight:600;line-height:1.5;letter-spacing:-.02em;color:var(--ink);white-space:pre-line;text-wrap:balance}',
+'.lp-cmp__card--after .lp-cmp__hook{color:#F8F6F2}',
+'.lp-cmp__sub{position:absolute;left:12px;right:12px;bottom:12px;padding:7px 10px;border-radius:3px;',
+'  background:rgba(23,21,19,.72);color:#F8F6F2;font-size:11px;letter-spacing:.01em;line-height:1.5}',
+'.lp-cmp__card--before .lp-cmp__sub{background:rgba(23,21,19,.45)}',
+'.lp-cmp__lines{display:grid;gap:6px;margin:0;padding:0;list-style:none}',
+'.lp-cmp__lines li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:12.2px;line-height:1.65;color:var(--muted)}',
+'.lp-cmp__lines li::before{content:"·";color:var(--accent);font-weight:800}',
+'.lp-cmp__cap{padding:0 14px 14px;font-size:11.6px;line-height:1.7;color:var(--muted)}',
+'@media (min-width:760px){.lp-cmp__pair{grid-template-columns:1fr 1fr;gap:16px}}',
 
 /* ── 일정표 ─────────────────────────────────────────────── */
 '.lp .lp-tl{margin-top:26px;border-top:1px solid var(--line)}',
@@ -1508,6 +1612,78 @@ window.LPRender = (function () {
       }).join('') + '</div></section>';
   }
 
+  /* 걱정 3가지 → 해법 — 탭을 누르면 내용이 바뀝니다(inline JS) */
+  function problemsHtml(p) {
+    if (!p.problems.length) return '';
+    var head = p.problems.map(function (x, i) {
+      return '<button type="button" class="lp-prb__tab' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '" role="tab"' +
+        ' aria-selected="' + (i === 0 ? 'true' : 'false') + '"' +
+        ' onclick="var b=this,r=b.parentNode.parentNode;' +
+        'var ts=r.querySelectorAll(&quot;.lp-prb__tab&quot;);for(var j=0;j<ts.length;j++){ts[j].className=ts[j].className.replace(&quot; is-on&quot;,&quot;&quot;);ts[j].setAttribute(&quot;aria-selected&quot;,&quot;false&quot;)}' +
+        'b.className+=&quot; is-on&quot;;b.setAttribute(&quot;aria-selected&quot;,&quot;true&quot;);' +
+        'var ps=r.querySelectorAll(&quot;.lp-prb__pane&quot;);for(var k=0;k<ps.length;k++){ps[k].className=ps[k].className.replace(&quot; is-on&quot;,&quot;&quot;);' +
+        'if(ps[k].getAttribute(&quot;data-i&quot;)===b.getAttribute(&quot;data-i&quot;))ps[k].className+=&quot; is-on&quot;}">' +
+        '<span class="lp-prb__n">' + (i + 1 < 10 ? '0' + (i + 1) : (i + 1)) + '</span>' +
+        esc(x.tab || ('걱정 ' + (i + 1))) + '</button>';
+    }).join('');
+    var panes = p.problems.map(function (x, i) {
+      var steps = x.steps.map(function (st, j) {
+        return '<p class="lp-prb__step"><b>' + (j + 1 < 10 ? '0' + (j + 1) : (j + 1)) + '</b>' +
+          (st.t ? '<span>' + esc(st.t) + '</span>' : '') +
+          (st.d ? '<em>' + nl2br(st.d) + '</em>' : '') + '</p>';
+      }).join('');
+      return '<div class="lp-prb__pane' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '" role="tabpanel">' +
+        '<div class="lp-prb__left">' +
+          (x.q ? '<p class="lp-prb__q">' + nl2br(x.q) + '</p>' : '') +
+          (x.body ? '<p class="lp-prb__body">' + nl2br(x.body) + '</p>' : '') +
+          (x.fix ? '<p class="lp-prb__fix">' + nl2br(x.fix) + '</p>' : '') +
+          steps +
+          (x.note ? '<p class="lp-prb__note">' + nl2br(x.note) + '</p>' : '') +
+        '</div>' +
+        ((x.ask || x.answer) ? '<aside class="lp-prb__ask">' +
+          '<p class="lp-prb__ask-t">상담에서 자주 나오는 질문</p>' +
+          (x.ask ? '<p class="lp-prb__ask-q">' + nl2br(x.ask) + '</p>' : '') +
+          (x.answer ? '<p class="lp-prb__ask-a">' + nl2br(x.answer) + '</p>' : '') +
+        '</aside>' : '') +
+      '</div>';
+    }).join('');
+    return '<section class="lp-sec lp-prbsec"><p class="lp-kicker">Problem</p>' +
+      '<h2 class="lp-h2">' + nl2br(p.problems_title) + '</h2>' +
+      (p.problems_note ? '<p class="lp-body">' + nl2br(p.problems_note) + '</p>' : '') +
+      '<div class="lp-prb"><div class="lp-prb__head" role="tablist">' + head + '</div>' + panes + '</div>' +
+    '</section>';
+  }
+
+  /* 요청 → 반영 전 / 반영 후 */
+  function compareHtml(p) {
+    var c = p.compare;
+    if (!c.before.head && !c.after.head) return '';
+    function card(side, cls, fallback) {
+      return '<div class="lp-cmp__card lp-cmp__card--' + cls + '">' +
+        '<div class="lp-cmp__top"><span class="lp-cmp__badge">' + esc(side.label || fallback) + '</span>' +
+          (side.tag ? '<span class="lp-cmp__tag">' + esc(side.tag) + '</span>' : '') + '</div>' +
+        '<div class="lp-cmp__screen">' +
+          '<div class="lp-cmp__video"><p class="lp-cmp__hook">' + nl2br(side.head) + '</p>' +
+            (side.sub ? '<span class="lp-cmp__sub">' + nl2br(side.sub) + '</span>' : '') + '</div>' +
+          (side.lines.length ? '<ul class="lp-cmp__lines">' + side.lines.map(function (l) {
+            return '<li>' + nl2br(l) + '</li>';
+          }).join('') + '</ul>' : '') +
+        '</div>' +
+      '</div>';
+    }
+    return '<section class="lp-sec lp-cmpsec"><p class="lp-kicker">Before / After</p>' +
+      '<h2 class="lp-h2">' + nl2br(c.title || '요청 하나로, 이만큼 달라집니다') + '</h2>' +
+      (c.note ? '<p class="lp-body">' + nl2br(c.note) + '</p>' : '') +
+      ((c.ask || c.reply) ? '<div class="lp-cmp">' +
+        (c.ask ? '<div class="lp-cmp__line lp-cmp__line--ask"><span class="lp-cmp__who">대표님 요청</span>' +
+          '<p class="lp-cmp__bub lp-cmp__bub--ask">' + nl2br(c.ask) + '</p></div>' : '') +
+        (c.reply ? '<div class="lp-cmp__line lp-cmp__line--reply"><span class="lp-cmp__who">숏폼레시피</span>' +
+          '<p class="lp-cmp__bub lp-cmp__bub--reply">' + nl2br(c.reply) + '</p></div>' : '') +
+      '</div>' : '') +
+      '<div class="lp-cmp__pair">' + card(c.before, 'before', '반영 전') + card(c.after, 'after', '반영 후') + '</div>' +
+    '</section>';
+  }
+
   /* 탭 선택 카드 — 탭을 누르면 사진과 조건표가 바뀝니다(inline JS) */
   function tabsHtml(p, opts) {
     if (p.tabs.length < 2) return '';
@@ -1789,6 +1965,8 @@ window.LPRender = (function () {
     secs.push(storyHtml(p));
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
     secs.push(showcaseHtml(p, opts));
+    secs.push(problemsHtml(p));
+    secs.push(compareHtml(p));
     secs.push(promiseHtml(p));
     secs.push(optionsHtml(p));
     secs.push(tabsHtml(p, opts));

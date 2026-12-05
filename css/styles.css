@@ -1896,3 +1896,8 @@ html .rref-card__views{ color:#8A5A36; }
   font-size:10.5px; font-weight:800; color:var(--muted-2); margin-right:3px;
   font-variant-numeric:tabular-nums;
 }
+
+/* 영업용 랜딩(sales.html) 링크 — 좁은 화면에서는 상단에서 숨기고 사이드바에 둡니다 */
+.topbar__sales{ display:none; }
+@media (min-width:720px){ .topbar__sales{ display:inline-flex; } }
+a.nav__item{ text-decoration:none; }
