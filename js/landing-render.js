@@ -1378,8 +1378,11 @@ window.LPRender = (function () {
 '  --hero-size:clamp(33px,5.9vw,60px);--hero-weight:400;--hero-track:-.045em;--hero-lh:1.22;',
 '  --h2-size:clamp(25px,4vw,40px);--h2-weight:400;--h2-track:-.035em;background-image:none}',
 '.lp.lp--sales .lp-nav__brand{font-family:var(--f-title);font-size:15.5px;font-weight:500;letter-spacing:.02em;text-transform:none}',
-'@media (max-width:719px){.lp.lp--sales .lp-nav__brand{font-size:13.6px;letter-spacing:.01em}}',
 '.lp.lp--sales .lp-nav__cta{border-bottom-color:rgba(23,21,19,.45);font-weight:750}',
+/* 영업형은 밝은 바탕이 기본 — 어두운 테마의 밝은 글자색이 새지 않게
+   (body 의 color 를 물려받는 네비·링크가 흰색으로 뜨는 것을 막습니다) */
+'.lp.lp--sales{color:var(--ink)}',
+'@media (max-width:719px){.lp.lp--sales .lp-nav__brand{font-size:13.6px;letter-spacing:.01em}}',
 '.lp.lp--sales .lp-eyebrow{color:var(--gold-2);font-size:10.6px;font-weight:800;letter-spacing:.22em}',
 '.lp.lp--sales .lp-kicker{color:var(--gold-2);font-size:10.4px;font-weight:800;letter-spacing:.24em}',
 '.lp.lp--sales .lp-kicker::after{background:var(--line)}',
