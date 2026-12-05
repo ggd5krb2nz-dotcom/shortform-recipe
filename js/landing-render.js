@@ -484,6 +484,8 @@ window.LPRender = (function () {
           note: S(c.note).trim(),
           ask: S(c.ask || c.request).trim(),
           reply: S(c.reply || c.answer).trim(),
+          ask_label: S(c.ask_label || c.request_label || c.from).trim(),
+          reply_label: S(c.reply_label || c.answer_label || c.who).trim(),
           before: side(c.before),
           after: side(c.after)
         };
@@ -1410,6 +1412,7 @@ window.LPRender = (function () {
 '.lp.lp--sales .lp-opt--pick{border-color:rgba(182,130,94,.6);box-shadow:0 18px 50px rgba(23,21,19,.08)}',
 '.lp.lp--sales .lp-opt__pick{background:var(--gold);color:#171513}',
 '.lp.lp--sales .lp-price__p{font-weight:500}',
+'.lp.lp--sales .lp-close{background:#171513;color:#F8F6F2}',
 '.lp.lp--sales .lp-close .lp-btn{background:var(--gold);color:#171513;border-color:transparent}',
 '.lp.lp--sales .lp-close .lp-btn--ghost{background:transparent;color:#F8F6F2;border-color:rgba(248,246,242,.32)}',
 '.lp.lp--sales .lp-bar .lp-btn{background:var(--gold);color:#171513}',
@@ -1783,9 +1786,9 @@ window.LPRender = (function () {
       '<h2 class="lp-h2">' + nl2br(c.title || '요청 하나로, 이만큼 달라집니다') + '</h2>' +
       (c.note ? '<p class="lp-body">' + nl2br(c.note) + '</p>' : '') +
       ((c.ask || c.reply) ? '<div class="lp-cmp">' +
-        (c.ask ? '<div class="lp-cmp__line lp-cmp__line--ask"><span class="lp-cmp__who">대표님 요청</span>' +
+        (c.ask ? '<div class="lp-cmp__line lp-cmp__line--ask"><span class="lp-cmp__who">' + esc(c.ask_label || '대표님 요청') + '</span>' +
           '<p class="lp-cmp__bub lp-cmp__bub--ask">' + nl2br(c.ask) + '</p></div>' : '') +
-        (c.reply ? '<div class="lp-cmp__line lp-cmp__line--reply"><span class="lp-cmp__who">숏폼레시피</span>' +
+        (c.reply ? '<div class="lp-cmp__line lp-cmp__line--reply"><span class="lp-cmp__who">' + esc(c.reply_label || '숏폼레시피') + '</span>' +
           '<p class="lp-cmp__bub lp-cmp__bub--reply">' + nl2br(c.reply) + '</p></div>' : '') +
       '</div>' : '') +
       '<div class="lp-cmp__pair">' + card(c.before, 'before', '반영 전') + card(c.after, 'after', '반영 후') + '</div>' +
