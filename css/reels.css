@@ -64,7 +64,7 @@
 .rref-thumb__top{ display:flex; align-items:flex-start; justify-content:space-between; gap:5px; }
 .rref-badge{
   font-size:9px; font-weight:900; letter-spacing:.05em; line-height:1.5;
-  background:#FFFFFF; color:#9E6B47; border-radius:999px; padding:2px 7px; white-space:nowrap;
+  background:#FFFFFF; color:#8A5A36; border-radius:999px; padding:2px 7px; white-space:nowrap;
 }
 .rref-badge--ghost{
   background:rgba(20,18,16,.15); color:#171513;
@@ -511,7 +511,7 @@
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.55);
 }
 .admark--legal{ background:#F6EDDD; color:#8A5A36; box-shadow:inset 0 -2px 0 rgba(0,0,0,.55); }
-.admark--hype{ background:#F3F0EA; color:#9E6B47; box-shadow:inset 0 -2px 0 rgba(182,130,94,.6); }
+.admark--hype{ background:#F3F0EA; color:#8A5A36; box-shadow:inset 0 -2px 0 rgba(182,130,94,.6); }
 
 .adcheck__rules{ margin-top:10px; }
 .adcheck__rules summary{
@@ -600,7 +600,7 @@
 .rref-badge--ghost{ background:rgba(20,18,16,.45); color:#FAF8F5; border-color:rgba(255,255,255,.24); }
 .rref-type{ background:rgba(20,18,16,.45); border-color:rgba(255,255,255,.22); color:#FAF8F5; }
 .rref-body{ background:#FFFFFF; }
-.rref-cat{ color:#9E6B47; }
+.rref-cat{ color:#8A5A36; }
 .rref-title{ color:#171513; }
 .rref-skel i{ color:#8C857D; background:#F5F2EC; border-color:rgba(20,18,16,.08); }
 
@@ -618,13 +618,13 @@
   box-shadow:0 2px 10px rgba(20,18,16,.04);
 }
 .reco__title{ color:#171513; }
-.reco__eyebrow{ color:#9E6B47; }
-.reco-chip{ color:#9E6B47; background:rgba(182,130,94,.10); border-color:rgba(182,130,94,.22); }
+.reco__eyebrow{ color:#8A5A36; }
+.reco-chip{ color:#8A5A36; background:rgba(182,130,94,.10); border-color:rgba(182,130,94,.22); }
 .reco-chip--none{ color:#8C857D; background:#F5F2EC; border-color:rgba(20,18,16,.08); }
 .reco-select{ background:#FFFFFF; border-color:rgba(20,18,16,.12); color:#171513; }
 .reco-card{ background:#FCFAF7; border-color:rgba(20,18,16,.08); }
 .reco-card:hover{ border-color:rgba(182,130,94,.30); }
-.reco-type{ color:#9E6B47; background:rgba(182,130,94,.10); }
+.reco-type{ color:#8A5A36; background:rgba(182,130,94,.10); }
 .reco-card__title{ color:#171513; }
 .reco-card__hook{ background:#F3F0EA; color:#3A3531; }
 .reco-ease.is-easy{ color:#166847; background:rgba(22,120,82,.10); }
@@ -644,11 +644,11 @@
 .rare-chip{ background:#F7F4EE; border-color:rgba(20,18,16,.08); color:#3A3531; }
 .rare-chip b{ color:#8C857D; }
 .rare-chip--off{ background:transparent; }
-.rare-chip--rate{ color:#9E6B47; background:rgba(182,130,94,.10); border-color:rgba(182,130,94,.22); }
+.rare-chip--rate{ color:#8A5A36; background:rgba(182,130,94,.10); border-color:rgba(182,130,94,.22); }
 .rare-sec{ background:#FFFFFF; border-color:rgba(20,18,16,.08); }
 .rare-sec.is-missing{ background:#FCFAF7; }
 .rare-sec__head{ background:#FAF7F1; border-bottom-color:rgba(20,18,16,.06); }
-.rare-sec__no{ color:#9E6B47; }
+.rare-sec__no{ color:#8A5A36; }
 .rare-kv > span{ color:#8C857D; }
 .rare-why{ border-top-color:rgba(20,18,16,.07); }
 .rare-scenes li{ background:#FCFAF7; border-color:rgba(20,18,16,.08); }
@@ -657,10 +657,10 @@
 .rare-verdict{ background:rgba(182,130,94,.06); border-color:rgba(182,130,94,.20); }
 .rare-skel__row{ background:#FCFAF7; border-color:rgba(20,18,16,.07); }
 .rare-draft{ background:#FFFFFF; border-color:rgba(20,18,16,.08); }
-.rare-draft__cat{ background:rgba(182,130,94,.10); color:#9E6B47; }
+.rare-draft__cat{ background:rgba(182,130,94,.10); color:#8A5A36; }
 .rare-tipbox{ background:rgba(182,130,94,.06); border-color:rgba(182,130,94,.20); }
 .rare-tipbox p{ color:#3A3531; }
-.rare-pending{ color:#9E6B47; background:rgba(182,130,94,.08); border-color:rgba(182,130,94,.22); }
+.rare-pending{ color:#8A5A36; background:rgba(182,130,94,.08); border-color:rgba(182,130,94,.22); }
 
 .adcheck{ background:#FFFFFF; border-color:rgba(20,18,16,.08); box-shadow:0 2px 10px rgba(20,18,16,.04); }
 .adcheck__title h3{ color:#171513; }
