@@ -444,6 +444,18 @@
     window.scrollTo({ top: 0 });
   }
 
+  /* 업종별 후킹문구 330선 */
+  function goHooks() {
+    if (window.Landing) window.Landing.close();
+    state.view = 'hooks';
+    state.currentId = null;
+    setNav('hooks');
+    if (window.HookLibrary) window.HookLibrary.render();
+    else { toast('후킹문구 라이브러리를 불러오지 못했어요 · 새로고침해 주세요', { warn: true }); goHome(); return; }
+    setHash('#hooks');
+    window.scrollTo({ top: 0 });
+  }
+
   function applyHash() {
     if (!state.session) return;
     var raw = S(location.hash).replace(/^#/, '');
@@ -470,6 +482,9 @@
       } else if (p[0] === 'reels') {
         state.view = 'reels'; state.currentId = null; setNav('reels');
         if (window.ReelLibrary) window.ReelLibrary.render(); else renderHome();
+      } else if (p[0] === 'hooks') {
+        state.view = 'hooks'; state.currentId = null; setNav('hooks');
+        if (window.HookLibrary) window.HookLibrary.render(); else renderHome();
       } else if (p[0] === 'plan' && p[1]) {
         openPlanById(decodeURIComponent(p[1]), p[2]);
       } else if (isLanding) {
@@ -580,9 +595,17 @@
           '시각(첫 화면) + 자막(0.5초 안에) + 음성(첫 문장)을 동시에 — 40%는 무음으로 봐요',
           '질문형보다 단정형, 숫자는 100만 대신 47만처럼 구체적으로',
           '한 방보다 여러 공식으로 반복 테스트하고 가장 강한 것을 남기기',
-          '첫 1초에 인사·로고·인트로·배경 컷은 넣지 않기'
+          '첫 1초에 인사·로고·인트로·배경 컷은 넣지 않기',
+          '아래 [후킹 330선에서 고르기]로 업종별 후킹 문구를 그대로 가져올 수 있어요'
         ]
       },
+      extraFields: [{
+        key: 'hookline',
+        label: '첫 3초 문구 (선택)',
+        placeholder: '예) 요즘 난리 난 [지역] [메뉴], 오픈런 각입니다',
+        hint: '여기 적은 문장을 피클이 첫 3초 대사로 다듬어요 · [대괄호]는 우리 가게 것으로 바꿔 주세요',
+        multiline: true
+      }],
       type: 'choice', def: 'AI 추천',
       options: [
         { v: 'AI 추천', e: '🥒', d: '소재에 맞춰 피클이 고르기', g: '피클이 고르기' },
@@ -687,6 +710,10 @@
     else if (state.view === 'detail') { renderDetail(); restoreChecks(); syncReviewPill(); }
     else if (state.view === 'reels') {
       if (window.ReelLibrary) window.ReelLibrary.render();
+      else renderHome();
+    }
+    else if (state.view === 'hooks') {
+      if (window.HookLibrary) window.HookLibrary.render();
       else renderHome();
     }
     else renderHome();
@@ -938,6 +965,12 @@
         (step.diag ? '<p class="qcard__diag"><b>무료 진단</b> ' + esc(step.diag) + '</p>' : '') +
         '<div class="qcard__body">' + stepBodyHtml(step) + '</div>' +
       '</div>' +
+      (step.key === 'hook'
+        ? '<div class="hk-pick">' +
+            '<p class="hk-pick__t"><b>업종별 후킹문구 330선에서 고르기</b><br>11개 업종 × 30개 문구에서 하나를 누르면 아래 첫 3초 문구 칸에 그대로 들어가요</p>' +
+            '<button class="btn btn--soft btn--sm" data-act="open-hook-lib">🎯 330선 열기</button>' +
+          '</div>'
+        : '') +
       recoBlockHtml(idx) +
       '<div class="wizard__foot">' +
         (idx > 0 ? '<button class="btn btn--line" data-act="wizard-prev">이전</button>' : '') +
@@ -1281,7 +1314,7 @@
   function waitingHtml(item) {
     var brief = O(item.brief);
     var rows = Object.keys(brief).filter(function (k) { return k !== 'extra' && S(brief[k]).trim(); }).map(function (k) {
-      var label = ({ platform: '플랫폼', brand: '업종·브랜드', topic: '주제', format: '형식', length: '길이', audience: '타겟', mind: '고객 속마음', selling: '소구점', hook: '첫 3초', appearance: '출연', sources: '소스·장소', cta: 'CTA', tone: '말투', reference: '레퍼런스', extra: '추가 요청' })[k] || k;
+      var label = ({ platform: '플랫폼', brand: '업종·브랜드', topic: '주제', format: '형식', length: '길이', audience: '타겟', mind: '고객 속마음', selling: '소구점', hook: '첫 3초', hookline: '첫 3초 문구', appearance: '출연', sources: '소스·장소', cta: 'CTA', tone: '말투', reference: '레퍼런스', extra: '추가 요청' })[k] || k;
       return '<div class="review__row"><span class="review__k">' + esc(label) + '</span><span class="review__v">' + nl2br(S(brief[k])) + '</span></div>';
     }).join('');
 
@@ -1448,6 +1481,9 @@
     /* 훅 바꾸기 · 5유형 비교표 (3단계 모듈) */
     if (window.Studio3) h += window.Studio3.hookPanel(item);
 
+    /* 초반 15초 5단계 구조 — 대본과 겹쳐 보기 */
+    if (window.HookKit) h += window.HookKit.fiveStepPanel(item);
+
     /* 대본 표 · 대사 클릭 인라인 수정 (3단계 모듈) */
     if (window.Studio3) h += window.Studio3.scriptTable(item);
 
@@ -1549,6 +1585,9 @@
         }).join('') + '</tbody></table></div></div></section>';
     }
 
+    /* 촬영 · 편집 · 올리기 실전 팁 + 올리기 전 1분 확인표 */
+    if (window.HookKit) h += window.HookKit.prodTipsHtml(item);
+
     /* 촬영 준비 */
     var prep = O(p.prep);
     var pr = [];
@@ -1646,6 +1685,9 @@
     if (window.AdCheck) h += window.AdCheck.panelHtml(item);
     h += fixedReviewHtml(item);
 
+    /* 1초 컷 자가 진단 — 대본 스캔 결과 포함 */
+    if (window.HookKit) h += window.HookKit.oneCutPanel(item);
+
     var hooks = A(rv.hook_checks);
     if (hooks.length) {
       h += '<section class="section" style="margin-top:0"><div class="section__head"><h3>구간별 후킹 검수</h3>' +
@@ -1700,8 +1742,8 @@
   /* ── 탭 4 · 요청 내용 ───────────────────────────────────── */
   function briefTabHtml(item) {
     var b = O(item.brief);
-    var labels = { platform: '플랫폼', brand: '업종 · 브랜드', topic: '주제', format: '형식', length: '길이', audience: '타겟', mind: '고객 속마음', selling: '핵심 소구점', hook: '첫 3초', appearance: '출연', sources: '소스 · 장소', cta: 'CTA', tone: '말투', reference: '레퍼런스', extra: '추가 요청' };
-    var order = ['platform', 'brand', 'topic', 'format', 'length', 'audience', 'mind', 'selling', 'hook', 'appearance', 'sources', 'cta', 'tone', 'reference', 'extra'];
+    var labels = { platform: '플랫폼', brand: '업종 · 브랜드', topic: '주제', format: '형식', length: '길이', audience: '타겟', mind: '고객 속마음', selling: '핵심 소구점', hook: '첫 3초', hookline: '첫 3초 문구 (330선)', appearance: '출연', sources: '소스 · 장소', cta: 'CTA', tone: '말투', reference: '레퍼런스', extra: '추가 요청' };
+    var order = ['platform', 'brand', 'topic', 'format', 'length', 'audience', 'mind', 'selling', 'hook', 'hookline', 'appearance', 'sources', 'cta', 'tone', 'reference', 'extra'];
     var rows = order.filter(function (k) { return has(b[k]); }).map(function (k) {
       return '<div class="kv__row"><div class="kv__k">' + esc(labels[k] || k) + '</div><div class="kv__v">' + nl2br(S(b[k])) + '</div></div>';
     });
@@ -1840,6 +1882,11 @@
 
     switch (act) {
       case 'new': startWizard(); break;
+      case 'open-hook-lib':
+        readWizardInputs();
+        window.__hookPickFromWizard = true;
+        goHooks();
+        break;
       case 'sample':
         if (SAMPLE) openDetail(sampleCopy());
         else toast('샘플이 없어요', { warn: true });
@@ -2019,6 +2066,7 @@
         setHash('#landing');
       }
       else if (n === 'reels') { goReels(); }
+      else if (n === 'hooks') { goHooks(); }
       else if (n === 'lp-projects' || n === 'lp-samples') {
         state.view = 'landing';
         setNav(n);
@@ -2051,6 +2099,43 @@
     openModal: openModal,
     closeModal: closeModal,
     setTopCount: function (t) { if (topCountEl) topCountEl.textContent = t; }
+  };
+
+  /* 후킹 330선에서 [이 후킹으로 기획안 시작] → 첫 3초 재료로 위자드에 넣기 */
+  window.StudioStartFromHook = function (text, ind) {
+    var t = S(text).trim();
+    if (!t) return;
+    var resume = !!window.__hookPickFromWizard;
+    window.__hookPickFromWizard = false;
+    if (state.view === 'wizard') {
+      readWizardInputs();
+      resume = true;
+    }
+    if (resume && state.wizard && state.wizard.answers) {
+      state.wizard.answers.hookline = t;
+      if (!S(state.wizard.answers.hook).trim()) state.wizard.answers.hook = 'AI 추천';
+      state.view = 'wizard';
+      setNav('new');
+      render();
+      window.scrollTo({ top: 0 });
+      setHash('#new');
+      toast('고른 후킹 문구를 첫 3초 재료로 넣었어요 · 그대로 고쳐 써도 됩니다', { ms: 3000 });
+      return;
+    }
+    state.view = 'wizard';
+    state.wizard = {
+      step: 0,
+      answers: { platform: '인스타그램 릴스', hook: 'AI 추천', hookline: t },
+      title: ''
+    };
+    setNav('new');
+    setSidebar(false);
+    if (window.Landing) window.Landing.close();
+    render();
+    mainEl.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+    setHash('#new');
+    toast('「' + (ind && ind.name ? ind.name + '」' : '') + ' 후킹 문구를 첫 3초 재료로 넣었어요', { ms: 3200 });
   };
 
   /* 추천 카드의 [이 후보로 채우기] → 지금 보던 위자드 단계에 그대로 반영 (수정 가능) */
