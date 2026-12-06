@@ -1819,7 +1819,7 @@
 
   /* ── 이벤트 ─────────────────────────────────────────────── */
   mainEl.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-act],[data-plan],[data-tab],[data-filter],[data-choose],[data-suggest],[data-copy],[data-modal-copy]');
+    var t = e.target.closest('[data-act],[data-plan],[data-tab],[data-filter],[data-choose],[data-suggest],[data-copy],[data-modal-copy],[data-tp-ind],[data-tp-topic]');
     if (!t) return;
 
     /* 복사 버튼(정적 텍스트) */

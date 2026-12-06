@@ -109,7 +109,7 @@ window.TopicLibrary = (function () {
           '<p class="detail__sub"><span class="pill pill--soft">10개 업종 × 10개 주제</span>' +
             '<span>눈길 → 정들기 → 발걸음, 10일이면 한 바퀴</span></p>' +
         '</div>' +
-        '<button class="btn btn--primary" data-tp-all="1">전체 100개 다시 보기</button>' +
+        '<button class="btn btn--primary" data-tp-all="1"' + (state.ind === 'all' ? ' hidden' : '') + '>전체 100개 다시 보기</button>' +
       '</div>' +
 
       '<div class="tp-cycle">' +
@@ -175,6 +175,8 @@ window.TopicLibrary = (function () {
       if (chip) {
         state.ind = chip.getAttribute('data-tp-indi');
         renderBody();
+        var allBtn = document.querySelector('[data-tp-all]');
+        if (allBtn) allBtn.hidden = state.ind === 'all';
         var sec = document.getElementById('tp-body');
         if (sec) sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
         return;
@@ -182,6 +184,8 @@ window.TopicLibrary = (function () {
       if (e.target.closest('[data-tp-all]')) {
         state.ind = 'all';
         renderBody();
+        var allBtn2 = document.querySelector('[data-tp-all]');
+        if (allBtn2) allBtn2.hidden = true;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
