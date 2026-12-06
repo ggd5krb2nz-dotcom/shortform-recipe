@@ -2632,13 +2632,19 @@ window.LPRender = (function () {
       '  height:auto!important;min-height:48px!important;margin:0!important;width:100%!important}' +
       '.lp .lp-hero--art .lp-heroimg img{height:100%!important;width:100%!important;object-fit:cover!important}' +
       '.lp .lp-hero--art .lp-hero__scrim,.lp .lp-hero__badge{display:none!important}' +
-      /* 사진 배치 변형: 썸네일에서는 대표 컷 하나만 */
+      /* 사진 배치 변형: 썸네일에서는 대표 컷 하나가 남는 높이를 채웁니다 */
       '.lp .lp-clg__shot--b,.lp .lp-clg__shot--c,.lp .lp-mg__strip,.lp .lp-mg__nums,' +
       '.lp .lp-zz__idx,.lp .lp-zzrows,.lp .lp-zzstrip,.lp .lp-zzgal{display:none!important}' +
-      '.lp .lp-clg,.lp .lp-mg,.lp .lp-zz{display:block!important}' +
-      '.lp .lp-clg__art{display:block!important;margin-top:8px!important}' +
-      '.lp .lp-clg__shot--a{aspect-ratio:16/9!important}' +
-      '.lp .lp-mg__hero,.lp .lp-zz__hero{margin-top:8px!important;aspect-ratio:16/9!important}' +
+      '.lp .lp-hero--clg,.lp .lp-hero--mg,.lp .lp-hero--zz{padding:8px 0 0!important;flex:1 1 auto!important;' +
+      '  display:flex!important;flex-direction:column!important;min-height:0!important}' +
+      '.lp .lp-clg,.lp .lp-mg,.lp .lp-zz{flex:1 1 auto!important;min-height:0!important;display:flex!important;' +
+      '  flex-direction:column!important;gap:6px!important;padding-top:2px!important}' +
+      '.lp .lp-clg__txt,.lp .lp-mg__txt,.lp .lp-zz__txt{flex:0 0 auto!important}' +
+      '.lp .lp-clg__art,.lp .lp-mg__hero,.lp .lp-zz__hero{flex:1 1 auto!important;min-height:56px!important;' +
+      '  aspect-ratio:auto!important;margin:6px 0 0!important;display:flex!important;overflow:hidden!important;border-radius:0!important}' +
+      '.lp .lp-clg__shot--a{flex:1 1 auto!important;aspect-ratio:auto!important;height:100%!important;position:relative!important}' +
+      '.lp .lp-clg__shot--a img,.lp .lp-mg__hero img,.lp .lp-zz__hero img{height:100%!important;width:100%!important;object-fit:cover!important}' +
+      '.lp .lp-mg__hero figcaption,.lp .lp-zz__hero figcaption{display:none!important}' +
       '</style>';
   }
 
