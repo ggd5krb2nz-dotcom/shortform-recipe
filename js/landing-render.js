@@ -1479,7 +1479,7 @@ window.LPRender = (function () {
    ══════════════════════════════════════════════════════════════ */
 '.lp ol{margin:0;padding:0;list-style:none}',
 /* lp.html 처럼 <body class="lp"> 가 아닌 화면에서도 본문 색·글꼴이 테마를 따르게 */
-'body:not(.lp) .lp{color:var(--ink);font-family:var(--f-body);letter-spacing:-.012em;word-break:keep-all}',
+'body:not(.lp) .lp{color:var(--ink)}',
 /* 3열 변형은 사진이 항상 위 — 기본형의 짝수 항목 order:2 를 되돌립니다 */
 '.lp.lp--collage .lp-svc__item:nth-child(even) .lp-svc__media,',
 '.lp.lp--metrics_grid .lp-svc__item:nth-child(even) .lp-svc__media{order:0}',
