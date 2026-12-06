@@ -971,6 +971,7 @@
             '<button class="btn btn--soft btn--sm" data-act="open-hook-lib">🎯 330선 열기</button>' +
           '</div>'
         : '') +
+      topicPickHtml(step.key) +
       recoBlockHtml(idx) +
       '<div class="wizard__foot">' +
         (idx > 0 ? '<button class="btn btn--line" data-act="wizard-prev">이전</button>' : '') +
@@ -1860,6 +1861,25 @@
       return;
     }
 
+    /* 콘텐츠 주제 100선 — 업종 고르기 / 추천 주제 넣기 */
+    if (t.hasAttribute('data-tp-ind')) {
+      if (state.view !== 'wizard') return;
+      readWizardInputs();
+      state.wizard.topicPick = t.getAttribute('data-tp-ind');
+      renderWizard();
+      return;
+    }
+    if (t.hasAttribute('data-tp-topic')) {
+      if (state.view !== 'wizard') return;
+      readWizardInputs();
+      state.wizard.answers.topic = t.getAttribute('data-tp-topic');
+      if (state.wizard.step === 1) state.wizard.step = 2;
+      renderWizard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('주제를 넣었어요 · 그대로 고쳐 써도 됩니다');
+      return;
+    }
+
     /* 추천 문구 */
     if (t.hasAttribute('data-suggest')) {
       var st = STEPS[state.wizard.step];
@@ -2081,6 +2101,102 @@
 
   /* 랜딩페이지 화면이 사이드바 강조를 바꿀 때 씁니다 */
   window.StudioSetNav = setNav;
+
+  /* ── 콘텐츠 주제 100선 — 위자드 업종·주제 추천 ─────────────
+     업종을 고르면 눈길(01~03) → 정들기(04~07) → 발걸음(08~10) 순서로
+     추천 주제를 칩으로 보여 주고, 한 번 누르면 주제 칸에 들어갑니다. */
+  var TOPIC_INFER = [
+    { id: 'bakery', re: /베이커리|빵집|제과|케이크|빵/ },
+    { id: 'cafe', re: /카페|커피|브런치|에스프레소/ },
+    { id: 'food', re: /음식점|식당|맛집|레스토랑|한식|분식|국밥|고깃집|술집|포차|치킨|피자/ },
+    { id: 'hair', re: /미용실|헤어|살롱|바버|펌|커트/ },
+    { id: 'nail', re: /네일|속눈썹|래쉬|왁싱|아트/ },
+    { id: 'skin', re: /피부|에스테틱|관리실|피부과/ },
+    { id: 'pilates', re: /필라테스|pt|헬스|요가|짐|퍼스널|크로스핏/ },
+    { id: 'flower', re: /꽃|플라워|화원/ },
+    { id: 'academy', re: /학원|공부방|과외|교육|클래스|아카데미/ },
+    { id: 'shop', re: /쇼핑몰|스토어|온라인|판매|쇼핑|스마트스토어/ }
+  ];
+  var TOPIC_SPAN = [[0, 3, '눈길', '01–03'], [3, 7, '정들기', '04–07'], [7, 10, '발걸음', '08–10']];
+
+  function topicData() { return window.SFR_TOPICS100 || null; }
+  function industryById(id) {
+    var D = topicData();
+    if (!D) return null;
+    for (var i = 0; i < D.industries.length; i++) if (D.industries[i].id === id) return D.industries[i];
+    return null;
+  }
+  function inferIndustry(text) {
+    var t = S(text).toLowerCase();
+    if (!t) return '';
+    for (var i = 0; i < TOPIC_INFER.length; i++) if (TOPIC_INFER[i].re.test(t)) return TOPIC_INFER[i].id;
+    return '';
+  }
+  function topicIndustryNow() {
+    var w = state.wizard || {};
+    var picked = w.topicPick ? industryById(w.topicPick) : null;
+    if (picked) return picked;
+    var guessed = inferIndustry(S((w.answers || {}).brand));
+    return industryById(guessed);
+  }
+
+  function topicPickHtml(stepKey) {
+    var D = topicData();
+    if (!D || (stepKey !== 'brand' && stepKey !== 'topic')) return '';
+    var w = state.wizard || {};
+    var cur = topicIndustryNow();
+
+    var chips = D.industries.map(function (ind) {
+      var on = cur && cur.id === ind.id;
+      return '<button type="button" class="tp-tbtn tp-tbtn--ind' + (on ? ' is-on' : '') + '" data-tp-ind="' + esc(ind.id) + '">' +
+        esc(ind.name) + '</button>';
+    }).join('');
+
+    var body = '';
+    if (stepKey === 'topic' && cur) {
+      var picked = S((w.answers || {}).topic).trim();
+      body = '<div class="tp-pick__stages">' + TOPIC_SPAN.map(function (sp, si) {
+        var items = (cur.topics || []).slice(sp[0], sp[1]);
+        return '<div class="tp-pick__stage">' +
+          '<p class="tp-pick__stagehead"><span class="tp-stage__dot tp-dot--' + (si + 1) + '" aria-hidden="true"></span>' +
+            '<b>' + esc(sp[2]) + '</b><i>' + esc(sp[3]) + '</i></p>' +
+          '<div class="tp-pick__btns">' + items.map(function (t) {
+            return '<button type="button" class="tp-tbtn' + (picked === t ? ' is-on' : '') + '" data-tp-topic="' + esc(t) + '">' + esc(t) + '</button>';
+          }).join('') + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    return '<div class="tp-pick">' +
+      '<div class="tp-pick__head">' +
+        '<b>📚 콘텐츠 주제 100선에서 고르기</b>' +
+        '<span>' + (stepKey === 'brand'
+          ? '업종을 고르면 다음 주제 단계에서 그 업종 주제 10개를 보여 드려요'
+          : '눈길 → 정들기 → 발걸음 순서 · 누르면 위 주제 칸에 들어가요') + '</span>' +
+      '</div>' +
+      '<div class="tp-pick__chips">' + chips + '</div>' +
+      body +
+    '</div>';
+  }
+
+  /* 라이브러리에서 주제를 골라 바로 기획안 첫 화면으로 */
+  window.StudioStartFromTopic = function (topic, indName, indId) {
+    var t = S(topic).trim();
+    if (!t) return;
+    var answers = { platform: '인스타그램 릴스', topic: t };
+    var nm = S(indName).trim();
+    if (nm) answers.brand = nm;
+    if (window.Landing) window.Landing.close();
+    state.view = 'wizard';
+    state.wizard = { step: 2, answers: answers, title: '', topicPick: S(indId) };
+    setNav('new');
+    setSidebar(false);
+    render();
+    mainEl.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+    setHash('#new');
+    toast('「' + (nm || '고른') + '」 주제를 넣었어요 · 브랜드명만 더하면 됩니다', { ms: 3400 });
+  };
 
   /* 추천 카드의 [다른 후보 다시 추천] → 위자드만 다시 그립니다 */
   if (window.RefReco) {

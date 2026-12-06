@@ -125,15 +125,25 @@ window.HookLibrary = (function () {
       }).join('') + '</div></div>';
   }
 
+  /* 라이브러리 탭 — 후킹 문구 330선 / 콘텐츠 주제 100선 (topic-library.js 도 같이 씁니다) */
+  function tabsHtml(active) {
+    return '<div class="lib-tabs" role="tablist" aria-label="기획 라이브러리">' +
+      '<button type="button" role="tab" class="lib-tab' + (active === 'hooks' ? ' is-on' : '') + '" data-lib-tab="hooks" aria-selected="' + (active === 'hooks') + '">후킹 문구 330선</button>' +
+      '<button type="button" role="tab" class="lib-tab' + (active === 'topics' ? ' is-on' : '') + '" data-lib-tab="topics" aria-selected="' + (active === 'topics') + '">콘텐츠 주제 100선</button>' +
+    '</div>';
+  }
+  window.SfrLibTabs = tabsHtml;
+
   function render() {
     var main = document.getElementById('main');
     if (!main) return;
-    if (ui().setCrumbs) ui().setCrumbs(['업종별 후킹문구 330선']);
+    if (ui().setCrumbs) ui().setCrumbs(['후킹문구 330선 · 콘텐츠 주제 100선']);
     if (ui().setNav) ui().setNav('hooks');
     if (ui().setTopCount) ui().setTopCount('후킹 ' + ALL.length + '선');
 
     var ind = state.cat === '전체' ? null : indByName(state.cat);
     main.innerHTML = '<div class="wrap hook-wrap">' +
+      tabsHtml('hooks') +
       '<div class="detail__head">' +
         '<div style="min-width:0">' +
           '<h1 class="detail__title">🎯 업종별 후킹문구 330선</h1>' +
@@ -207,6 +217,12 @@ window.HookLibrary = (function () {
     if (!main) return;
 
     main.addEventListener('click', function (e) {
+      var tab = e.target.closest('[data-lib-tab]');
+      if (tab) {
+        if (tab.getAttribute('data-lib-tab') === 'topics' && window.TopicLibrary) window.TopicLibrary.render();
+        else render();
+        return;
+      }
       var cat = e.target.closest('[data-hk-cat]');
       if (cat) {
         state.cat = cat.getAttribute('data-hk-cat');

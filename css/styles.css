@@ -1901,3 +1901,98 @@ html .rref-card__views{ color:#8A5A36; }
 .topbar__sales{ display:none; }
 @media (min-width:720px){ .topbar__sales{ display:inline-flex; } }
 a.nav__item{ text-decoration:none; }
+
+/* ── 기획 라이브러리 탭 — 후킹 문구 330선 / 콘텐츠 주제 100선 ── */
+.lib-tabs{
+  display:inline-flex; gap:4px; padding:4px; margin:0 0 18px;
+  border-radius:12px; background:#EFEAE2; border:1px solid var(--line);
+  max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+.lib-tab{
+  appearance:none; border:0; background:transparent; cursor:pointer;
+  padding:8px 14px; border-radius:9px; font:inherit; font-size:12.8px; font-weight:750;
+  letter-spacing:-.01em; color:var(--muted); white-space:nowrap;
+  transition:background .15s, color .15s, box-shadow .15s;
+}
+.lib-tab:hover{ color:var(--ink-2); }
+.lib-tab.is-on{ background:#FFFFFF; color:var(--ink); box-shadow:0 1px 3px rgba(20,18,16,.10); }
+
+/* ── 콘텐츠 주제 100선 ─────────────────────────────────────── */
+.tp-wrap{ padding-bottom:48px; }
+.tp-cycle{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:16px 0 14px; }
+.tp-cycle__item{ min-width:0; padding:11px 13px; border-radius:12px; background:#FFFFFF; border:1px solid var(--line); }
+.tp-cycle__t{ display:flex; align-items:center; gap:6px; font-size:12.6px; font-weight:800; color:var(--ink); }
+.tp-cycle__t i{ font-style:normal; font-size:10.5px; font-weight:700; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+.tp-cycle__d{ margin-top:3px; font-size:11.6px; line-height:1.5; color:var(--muted); }
+.tp-stage__dot{ width:7px; height:7px; border-radius:50%; flex:none; background:#7E9C77; }
+.tp-stage--2 .tp-stage__dot, .tp-dot--2{ background:#B7AC9C; }
+.tp-stage--3 .tp-stage__dot, .tp-dot--3{ background:#9B84B8; }
+
+.tp-chips{ margin:16px 0 18px; }
+.tp-ind{ margin:0 0 30px; scroll-margin-top:14px; }
+.tp-ind__head{
+  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  margin-bottom:12px; padding-bottom:9px; border-bottom:1px solid var(--hair);
+}
+.tp-ind__head h2{ font-size:16.5px; font-weight:800; letter-spacing:-.01em; color:var(--ink); }
+.tp-ind__meta{ font-size:11.6px; color:var(--muted-2); }
+.tp-flow{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start; }
+.tp-stage{ min-width:0; }
+.tp-stage__head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 7px; padding-left:2px; }
+.tp-stage__head b{ font-size:12px; font-weight:800; letter-spacing:-.01em; color:var(--ink); }
+.tp-stage__head i{ font-style:normal; font-size:10.5px; font-weight:700; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+.tp-stage__head em{ flex-basis:100%; margin-left:13px; font-style:normal; font-size:11px; line-height:1.4; color:var(--muted-2); }
+
+.tp-card{
+  display:flex; gap:9px; width:100%; margin:0 0 7px; padding:11px 12px;
+  text-align:left; font:inherit; color:inherit; cursor:pointer;
+  background:#FFFFFF; border:1px solid var(--line); border-radius:11px;
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.tp-card:hover{ border-color:var(--gold-line); box-shadow:var(--shadow-sm); transform:translateY(-1px); }
+.tp-card:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+.tp-card:active{ transform:translateY(0); }
+.tp-card__no{
+  flex:none; padding-top:1px; font-size:10.5px; font-weight:800;
+  color:var(--gold-soft); font-variant-numeric:tabular-nums;
+}
+.tp-card__body{ min-width:0; flex:1; }
+.tp-card__t{ display:block; font-size:13px; font-weight:650; line-height:1.5; letter-spacing:-.01em; color:var(--ink); overflow-wrap:anywhere; }
+.tp-card__go{ display:block; margin-top:3px; font-size:10.5px; font-weight:700; color:var(--muted-2); }
+.tp-card:hover .tp-card__go{ color:var(--gold-deep); }
+
+/* ── 위자드 — 업종·추천 주제 고르기 ───────────────────────── */
+.tp-pick{
+  margin-top:14px; padding:14px 15px; border-radius:14px;
+  background:#FFFFFF; border:1px solid var(--line); box-shadow:var(--shadow-sm);
+}
+.tp-pick__head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.tp-pick__head b{ font-size:12.8px; font-weight:800; color:var(--ink); }
+.tp-pick__head span{ font-size:11.6px; line-height:1.5; color:var(--muted-2); }
+.tp-pick__chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.tp-tbtn{
+  appearance:none; cursor:pointer; font:inherit; font-size:11.8px; font-weight:650; line-height:1.35;
+  padding:6px 11px; border-radius:99px; border:1px solid var(--line);
+  background:#FAF8F5; color:var(--ink-2); text-align:left;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.tp-tbtn:hover{ border-color:var(--gold-line); color:var(--ink); }
+.tp-tbtn.is-on{ background:var(--ink); border-color:var(--ink); color:#FAF8F5; }
+.tp-pick__stages{ margin-top:11px; padding-top:10px; border-top:1px dashed var(--hair); display:grid; gap:9px; }
+.tp-pick__stagehead{ display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+.tp-pick__stagehead b{ font-size:11.5px; font-weight:800; color:var(--ink); }
+.tp-pick__stagehead i{ font-style:normal; font-size:10px; font-weight:700; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+.tp-pick__btns{ display:flex; flex-wrap:wrap; gap:5px; }
+
+@media (max-width:860px){
+  .tp-flow{ grid-template-columns:1fr; gap:18px; }
+  .tp-stage__head em{ margin-left:0; }
+  .tp-ind{ margin-bottom:26px; }
+}
+@media (max-width:640px){
+  .tp-cycle{ grid-template-columns:1fr; }
+  .lib-tabs{ display:flex; width:100%; }
+  .lib-tab{ flex:1; text-align:center; }
+  .tp-wrap .detail__head{ flex-wrap:wrap; }
+  .tp-pick__head{ gap:4px; }
+}
