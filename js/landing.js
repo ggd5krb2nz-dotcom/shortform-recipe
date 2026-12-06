@@ -906,6 +906,9 @@
         carBlock +
         '<p class="section-title" style="font-size:13.5px;margin:22px 0 10px">디자인 톤</p>' +
         '<div class="sflp-tones">' + tones + '</div>' +
+        '<p class="section-title" style="font-size:13.5px;margin:22px 0 6px">사진 배치</p>' +
+        '<p class="hint" style="margin-bottom:9px">색·글꼴(톤)은 그대로 두고 사진을 놓는 방식만 바꿉니다. 업종에 맞는 걸 골라 두면 그대로 저장돼요.</p>' +
+        layoutPicker(a('layout'), 'wizard') +
       '</div>';
     }
 
@@ -935,6 +938,7 @@
       ['위치', A2.online_only ? '온라인만 운영' : A2.place_address],
       ['여는 시간', A2.hours_note ? '시간은 문의로 안내' : A2.hours],
       ['디자인 톤', (R.THEMES[A2.theme || ''] || {}).label || '업종 기본'],
+      ['사진 배치', (R.LAYOUT_VARIANTS[A2.layout || ''] || {}).label || '톤 기본'],
       ['사진', photoSummary()]
     ];
     return rows.map(function (r) {
@@ -1030,7 +1034,9 @@
     if (st.wizard.step < STEPS.length - 1) {
       st.wizard.step += 1;
       if (st.wizard.step === 7 && !a('theme')) {
-        st.wizard.answers.theme = (R.CATEGORY_PRESETS[a('category')] || {}).theme || 'cream';
+        var pre = R.CATEGORY_PRESETS[a('category')] || {};
+        st.wizard.answers.theme = pre.theme || 'cream';
+        if (!a('layout') && pre.layout) st.wizard.answers.layout = pre.layout;
       }
       renderWizard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1083,6 +1089,7 @@
       process_steps: processList().filter(function (x) { return S(x.t).trim() || S(x.d).trim() || S(x.image).trim(); }),
       car_cases: isCarCat() ? [carCase()] : [],
       theme: S(A2.theme).trim(),
+      layout: S(A2.layout).trim(),
       area: S(A2.area).trim()
     };
   }
@@ -1183,6 +1190,19 @@
     }).join('') + '</div>';
   }
 
+  /* 사진 배치 고르기 — 톤(색·글꼴)과 별개로 사진을 놓는 방식을 고릅니다. */
+  function layoutPicker(value, scope) {
+    var L = R.LAYOUT_VARIANTS || {};
+    return '<div class="sflp-lays">' + Object.keys(L).map(function (k) {
+      var on = S(value || '') === k;
+      return '<button type="button" class="sflp-lay' + (on ? ' is-on' : '') + '" data-lp="layout" data-v="' + esc(k) + '" data-scope="' + esc(scope || 'wizard') + '">' +
+        '<span class="sflp-lay__dia sflp-lay__dia--' + (k || 'auto') + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="sflp-lay__label">' + esc(L[k].label) + '</span>' +
+        '<span class="sflp-lay__note">' + esc(L[k].note) + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
   function editBody(page) {
     var p = R.normalize(page);
     var menuRows = '';
@@ -1236,6 +1256,9 @@
           }).join('') + '</div>';
       })()) +
       '<p class="section-title" style="font-size:13.5px;margin:8px 0 0">색상 톤</p>' + toneOptions(st.editTheme || p.theme) +
+      '<p class="section-title" style="font-size:13.5px;margin:18px 0 6px">사진 배치</p>' +
+      '<p class="hint" style="margin-bottom:9px">같은 색이라도 사진을 놓는 방식이 다르면 페이지 인상이 달라집니다.</p>' +
+      layoutPicker(p.layout, 'edit') +
       '<div class="sflp-edit__foot"><button class="btn btn--primary" data-lp="save-edit">저장하고 미리보기</button>' +
       '<span class="hint">저장하면 미리보기 탭에 바로 반영됩니다.</span></div>' +
     '</div>';
@@ -1276,13 +1299,35 @@
       process_steps: proc,
       car_cases: cars,
       story: { title: p.story.title, body: val('story') },
+      layout: S(p.layout).trim(),
+      photos: p.photos,
       features: p.features,
       menu: menu.length ? menu : p.menu,
       menu_note: p.menu_note,
       quote: { text: val('quote'), from: val('quote_from') },
       cta: { label: val('cta_label') || p.cta.label, href: val('cta_href'), kind: p.cta.kind },
       place: { address: val('address'), hours: val('hours'), note: p.place.note, online_only: p.place.online_only && !val('address') },
-      contact: p.contact
+      contact: p.contact,
+      /* 나머지 섹션은 고치기 화면에서 바꾸지 않지만, 저장하며 사라지면 안 됩니다. */
+      stats: p.stats,
+      badges: p.badges,
+      promise: p.promise.line ? p.promise : '',
+      problems_title: p.problems_title,
+      problems_note: p.problems_note,
+      problems: p.problems,
+      compare: p.compare,
+      deliver: p.deliver,
+      options_title: p.options_title,
+      options_note: p.options_note,
+      options: p.options,
+      timeline_title: p.timeline_title,
+      timeline_note: p.timeline_note,
+      timeline: p.timeline,
+      tabs_title: p.tabs_title,
+      tabs_note: p.tabs_note,
+      tabs: p.tabs,
+      faq_title: p.faq_title,
+      faq: p.faq
     };
   }
 
@@ -1525,7 +1570,10 @@
         readStep();
         st.wizard.answers.category = t.getAttribute('data-v');
         var preset = R.CATEGORY_PRESETS[t.getAttribute('data-v')];
-        if (preset) st.wizard.answers.theme = preset.theme;
+        if (preset) {
+          st.wizard.answers.theme = preset.theme;
+          if (preset.layout) st.wizard.answers.layout = preset.layout;
+        }
         renderWizard();
         break;
       }
@@ -1549,6 +1597,15 @@
           st.editTheme = v;
           renderProject();
         } else { readStep(); st.wizard.answers.theme = v; renderWizard(); }
+        break;
+      }
+      case 'layout': {
+        var lv = t.getAttribute('data-v') || '';
+        if (st.view === 'project') {
+          st.editDraft = readEdit(st.editDraft || pageOf(st.current));
+          st.editDraft.layout = lv;
+          renderProject();
+        } else { readStep(); st.wizard.answers.layout = lv; renderWizard(); }
         break;
       }
 
@@ -1597,7 +1654,7 @@
   function startFromSample(key) {
     var s = SAMPLES[key];
     if (!s) { openWizard(); return; }
-    openWizard({ category: s.industry, theme: s.page.theme }, s.label);
+    openWizard({ category: s.industry, theme: s.page.theme, layout: s.page.layout || '' }, s.label);
     toast(s.label + '의 톤(' + s.toneLabel + ')을 골라 두었어요', { ms: 3600 });
   }
   function openProject(id) {

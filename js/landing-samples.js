@@ -2437,6 +2437,11 @@ window.LP_SAMPLES = {
         var theme = (R.themeOf) ? R.themeOf(raw && raw.theme) : (raw && raw.theme);
         var g = GALLERY[theme];
         if (raw && raw.gallery === false) g = null;   /* 시안이 직접 끌 수 있습니다 */
+        /* 사진 배치 변형(collage·metrics_grid·zigzag)은 사진을 직접 배치합니다. */
+        try {
+          var lay = (R.layoutOfP ? R.layoutOfP(raw) : '');
+          if (lay === 'collage' || lay === 'metrics_grid' || lay === 'zigzag') g = null;
+        } catch (e) {}
         if (!g) return html;   /* 새 시안 3종에만 넣습니다 */
         var band = '<div class="lp-gx lp-gx--band"><figure><img src="' + R.esc(g.band) +
           '" alt="" loading="lazy" />' +
@@ -2941,6 +2946,12 @@ window.LP_SAMPLES = {
       opts = opts || {};
       if (opts.mini) return html;                    /* 카드 썸네일에는 넣지 않습니다 */
       if (raw && raw.gallery === false) return html;  /* 시안이 직접 끌 수 있습니다 */
+      /* 사진 배치 변형(collage·metrics_grid·zigzag)은 히어로·섹션에서 사진을 직접
+         배치하므로, 예전 갤러리 컷(밴드·듀오·인셋)은 넣지 않습니다. */
+      try {
+        var lay0 = (R0 && R0.layoutOfP) ? R0.layoutOfP(raw) : '';
+        if (lay0 === 'collage' || lay0 === 'metrics_grid' || lay0 === 'zigzag') return html;
+      } catch (e) {}
       var theme = (R0 && R0.themeOf) ? R0.themeOf(raw && raw.theme) : (raw && raw.theme);
       var g = GALLERY[theme];
       if (!g) return html;                           /* 새 시안 3종에만 */
@@ -5213,4 +5224,100 @@ window.LP_SAMPLES = {
       }
     };
   }
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   VER 24 · 업종별 사진 배치(레이아웃) 변형 연결 (2026-12-06)
+   ─ 시안마다 테마(색·글꼴)는 그대로 두고, 사진을 놓는 방식만
+     세 가지로 갈라 놓습니다. 겹쳐 정의된 시안도 있어서
+     파일 맨 끝에서 한 번에 지정합니다(여기가 가장 마지막 판).
+   ─ 영업형 3종(interior·lawyer·usedcar)과 아크 스튜디오(agency)는
+     sales/기존 구성 그대로 둡니다 — 손대지 않습니다.
+   ─ collage      : 레스토랑 누아 · 온기 로스터리 · 윤슬 스테이 · FRAME/09
+     metrics_grid : 새하얀 세탁 · 바른결 한의원 · 온유 피부과 · 수출카 다이렉트
+     zigzag       : 손끝 네일 · 숨 필라테스 · 아틀리에 블룸 · 아뜰리에 봄 ·
+                    고요 요가 · 숏폼레시피 아카데미 · 한결 세무회계
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var VER = 24;
+  if ((window.__lpSamplesLayout || 0) >= VER) return;
+  window.__lpSamplesLayout = VER;
+  var S = window.LP_SAMPLES;
+  if (!S) return;
+
+  function page(k) { return (S[k] && S[k].page) ? S[k].page : null; }
+  function set(k, layout, tone) {
+    var p = page(k);
+    if (!p) return null;
+    p.layout = layout;
+    if (tone && S[k]) S[k].toneLabel = tone;
+    return p;
+  }
+
+  /* ── ① 비대칭 콜라주 — 다크 매거진 ─────────────────────── */
+  var cafe = set('cafe', 'collage', '웜 에스프레소 · 콜라주');
+  if (cafe) {
+    cafe.photos = [
+      'assets/lp/cafe-detail.jpg',
+      'https://images.pexels.com/photos/6154067/pexels-photo-6154067.jpeg?auto=compress&cs=tinysrgb&w=1200'
+    ];
+  }
+  var noir = set('noir', 'collage', '누아르 샴페인 · 콜라주');
+  if (noir) {
+    noir.photos = [
+      'https://images.pexels.com/photos/6154067/pexels-photo-6154067.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      'https://images.pexels.com/photos/35420084/pexels-photo-35420084.jpeg?auto=compress&cs=tinysrgb&w=1200'
+    ];
+  }
+  var stay = set('stay', 'collage', '내추럴 샌드 · 콜라주');
+  if (stay) {
+    stay.photos = [
+      'assets/lp/interior.jpg',
+      'assets/lp/stay.jpg'
+    ];
+  }
+  var frame = set('frame09', 'collage', '매거진 블랙 · 콜라주');
+  if (frame) {
+    frame.photos = [
+      'assets/lp/studio-detail.jpg',
+      'assets/lp/frame09.jpg'
+    ];
+  }
+
+  /* ── ② 큰 숫자 + 3열 그리드 — 신뢰·클린·의료·자동차 ────── */
+  var laundry = set('laundry', 'metrics_grid', '클린 네이비 · 큰 숫자');
+  if (laundry) {
+    laundry.stats = [
+      { v: '2일', k: '맡기고 받기까지' },
+      { v: '0원', k: '픽업·배송비' },
+      { v: '3가지', k: '품목별 세탁' }
+    ];
+  }
+  var clinic = set('clinic', 'metrics_grid', '세이지 민트 · 큰 숫자');
+  if (clinic) {
+    clinic.stats = [
+      { v: '20분', k: '첫 진료에 쓰는 시간' },
+      { v: '1:1', k: '한 분씩 보는 진료' },
+      { v: '8,000원~', k: '침 치료부터' }
+    ];
+  }
+  var derma = set('derma', 'metrics_grid', '로지 뷰티 · 큰 숫자');
+  if (derma) {
+    derma.stats = [
+      { v: '30분', k: '피부 상담 시간' },
+      { v: '4단계', k: '상담 → 계획 → 시술 → 경과' },
+      { v: '10,000원', k: '피부 상담부터' }
+    ];
+  }
+  set('exportcar', 'metrics_grid', '테크 블루 · 큰 숫자');
+
+  /* ── ③ 좌우 지그재그 스텝 — 뷰티·운동·공방·교육 ─────────── */
+  set('nail', 'zigzag', '버건디 살롱 · 지그재그');
+  set('pilates', 'zigzag', '크림 소나무 · 지그재그');
+  set('flower', 'zigzag', '소프트 피치 · 지그재그');
+  set('atelier', 'zigzag', '아뜰리에 아이보리 · 지그재그');
+  set('sage', 'zigzag', '세이지 스파 · 지그재그');
+  set('academy', 'zigzag', '바이올렛 에이전시 · 지그재그');
+  set('tax', 'zigzag', '네이비 & 골드 · 지그재그');
 })();

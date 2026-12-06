@@ -448,3 +448,35 @@ html .detail__sub .lp-meta-tone{ color:#8A5A36; }
 html .sflp-sample__meta .lp-meta-ind,
 html .detail__sub .lp-meta-ind{ color:var(--catc,#8A5A36); }
 html .sflp-sample__meta .lp-meta-dot{ color:#C9C2B7; }
+
+/* ── 사진 배치 고르기 (랜딩 만들기 · 고치기) ─────────────────────
+   색·글꼴(톤) 고르는 카드와 같은 결로, 사진을 놓는 방식만 고름. */
+.sflp-lays{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; }
+.sflp-lay{
+  display:grid; gap:5px; text-align:left; padding:11px 12px;
+  border:1.5px solid var(--line); border-radius:14px; background:#FFFFFF;
+  transition:border-color .14s, background .14s, box-shadow .14s;
+}
+.sflp-lay:hover{ border-color:rgba(182,130,94,.3); }
+.sflp-lay.is-on{ border-color:var(--violet); background:var(--violet-050); box-shadow:0 0 0 3px rgba(182,130,94,.09); }
+.sflp-lay__dia{ height:46px; display:grid; gap:4px; padding:6px; border-radius:9px; background:#F7F5F1; }
+.sflp-lay__dia i{ display:block; background:rgba(20,18,16,.16); border-radius:3px; }
+.sflp-lay__dia--auto{ grid-template-rows:repeat(3,1fr); }
+.sflp-lay__dia--auto i:nth-child(2){ width:72%; }
+.sflp-lay__dia--collage{ grid-template-columns:1.35fr .85fr; grid-template-rows:1fr 1fr; }
+.sflp-lay__dia--collage i:first-child{ grid-row:1/3; background:rgba(20,18,16,.34); }
+.sflp-lay__dia--collage i:last-child{ margin-left:-7px; margin-top:-3px; background:rgba(20,18,16,.24); }
+.sflp-lay__dia--metrics_grid{ grid-template-columns:repeat(3,1fr); }
+.sflp-lay__dia--metrics_grid i{ position:relative; background:rgba(20,18,16,.1); }
+.sflp-lay__dia--metrics_grid i::before{
+  content:""; position:absolute; left:3px; right:3px; top:3px; height:7px;
+  border-radius:2px; background:rgba(182,130,94,.55);
+}
+.sflp-lay__dia--zigzag{ grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); }
+.sflp-lay__dia--zigzag i{ background:rgba(20,18,16,.22); }
+.sflp-lay__dia--zigzag i:nth-child(1){ grid-column:1; grid-row:1; }
+.sflp-lay__dia--zigzag i:nth-child(2){ grid-column:2; grid-row:2; }
+.sflp-lay__dia--zigzag i:nth-child(3){ grid-column:1; grid-row:3; }
+.sflp-lay__label{ font-size:12.8px; font-weight:750; color:var(--ink); }
+.sflp-lay__note{ font-size:11px; color:var(--muted); line-height:1.45; }
+@media (max-width:520px){ .sflp-lays{ grid-template-columns:1fr 1fr; } .sflp-lay__note{ display:none; } }

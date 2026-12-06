@@ -48,6 +48,21 @@ window.LPRender = (function () {
     sage:     { label: '세이지 스파',      note: '오프화이트·딥그린 · 웰니스·스파',     serif: true,  layout: 'still',     bg: '#F7F8F5', swatch: ['#F7F8F5', '#2A3B32', '#93A88F'] }
   };
 
+  /* ── 사진 배치 변형 3종 (2026-12-06) ───────────────────────────
+     테마(색·글꼴)와 별개로 '사진을 어떻게 놓고 어떤 구조로 읽힐지'를
+     고르는 축입니다. 빈 값이면 테마 기본 구성(layoutOf)을 그대로 씁니다.
+       collage      비대칭 콜라주 · 다크 매거진   (다이닝·카페·숙소·스튜디오)
+       metrics_grid 큰 숫자 + 3열 그리드          (의료·클린·자동차·신뢰)
+       zigzag       좌우 번갈아 스텝 + 갤러리     (뷰티·운동·공방·교육) */
+  var LAYOUT_VARIANTS = {
+    '':           { label: '톤 기본',       note: '테마에 맞춘 구성 그대로' },
+    collage:      { label: '비대칭 콜라주', note: '큰 세로 컷 + 어긋난 서브 컷 · 감성·다이닝·숙소' },
+    metrics_grid: { label: '큰 숫자 · 3열', note: '수치 강조 + 시설 사진 3열 · 의료·클린·자동차' },
+    zigzag:       { label: '좌우 지그재그', note: '사진과 글이 번갈아 · 뷰티·운동·공방·교육' }
+  };
+  function isVariant(k) { return !!(k && LAYOUT_VARIANTS[k]); }
+  function isNewLayout(k) { return k === 'collage' || k === 'metrics_grid' || k === 'zigzag'; }
+
   /* ── 글꼴 ────────────────────────────────────────────────────
      업종 톤에 맞춰 제목체를 따로 고릅니다. 페이지 한 장마다 그 테마가
      쓰는 폰트만 내려받습니다(fontLinks). */
@@ -89,7 +104,11 @@ window.LPRender = (function () {
   /* 영업형(sales) 시안은 색·글꼴과 함께 구성도 에디토리얼로 통일합니다.
      (원래 테마의 architect/firm/tech 구성이 남으면 어두운 히어로가 덮여
       웜 아이보리 톤이 깨집니다.) */
-  function layoutOfP(p) { return (p && p.sales) ? 'editorial' : layoutOf(p && p.theme); }
+  function layoutOfP(p) {
+    if (p && p.sales) return 'editorial';                 /* 영업형 3종은 고정 */
+    if (p && isVariant(p.layout)) return p.layout;        /* 고른 사진 배치 */
+    return layoutOf(p && p.theme);
+  }
   function fontOf(name) { return FONTS[themeOf(name)] || FONTS.cream; }
 
   /* lp.html · 다운로드 파일이 쓰는 한 장짜리 링크 (구글 폰트)
@@ -172,92 +191,92 @@ window.LPRender = (function () {
 
   /* 업종 태그 → 기본 톤 + 기본 강점 3개 (위저드 2번 질문에서 자동 적용) */
   var CATEGORY_PRESETS = {
-    '식당·카페': { theme: 'cafe', features: [
+    '식당·카페': { theme: 'cafe', layout: 'collage', features: [
       { t: '매일 아침 재료 손질', d: '그날 쓸 재료만 그날 준비합니다.' },
       { t: '단골이 고르는 메뉴', d: '처음 오셔도 실패 없는 메뉴부터 알려 드려요.' },
       { t: '예약·단체 가능', d: '인원과 시간을 미리 알려 주시면 자리를 잡아 둡니다.' }
     ] },
-    '뷰티·네일': { theme: 'rose', features: [
+    '뷰티·네일': { theme: 'rose', layout: 'zigzag', features: [
       { t: '1:1 예약제', d: '시간이 겹치지 않게 한 분씩만 받습니다.' },
       { t: '상담 먼저', d: '원하는 느낌을 사진으로 보여 주시면 같이 잡아 드려요.' },
       { t: '오래 가는 시술', d: '다음 달까지 버티는 걸 기준으로 합니다.' }
     ] },
-    '병원·의원': { theme: 'clinic', features: [
+    '병원·의원': { theme: 'clinic', layout: 'metrics_grid', features: [
       { t: '충분한 진료 시간', d: '궁금한 것을 다 물어보실 수 있게 시간을 잡습니다.' },
       { t: '설명부터', d: '치료보다 왜 그런지 이해하는 게 먼저라고 생각합니다.' },
       { t: '예약제 운영', d: '기다리는 시간을 줄였습니다.' }
     ] },
-    '쇼핑몰·제품': { theme: 'cream', features: [
+    '쇼핑몰·제품': { theme: 'cream', layout: 'zigzag', features: [
       { t: '직접 고른 상품만', d: '팔아야 해서 넣은 물건은 없습니다.' },
       { t: '꼼꼼한 포장', d: '받았을 때 기분 좋은 포장으로 보냅니다.' },
       { t: '교환·환불 안내', d: '기준을 미리 분명하게 알려 드립니다.' }
     ] },
-    '교육·클래스': { theme: 'academy', features: [
+    '교육·클래스': { theme: 'academy', layout: 'zigzag', features: [
       { t: '소수 정원', d: '한 명씩 손 봐 드릴 수 있는 인원만 받습니다.' },
       { t: '따라 할 수 있게', d: '설명보다 직접 해 보는 시간을 더 잡습니다.' },
       { t: '수업 후 피드백', d: '끝나고 무엇을 고치면 되는지 알려 드려요.' }
     ] },
-    '전문직·상담': { theme: 'lawyer', features: [
+    '전문직·상담': { theme: 'lawyer', layout: 'zigzag', features: [
       { t: '첫 상담 충분히', d: '사건을 정리하는 데 필요한 시간을 넉넉히 씁니다.' },
       { t: '쉬운 말로 설명', d: '어려운 용어 대신 실제로 무슨 일이 생기는지 말씀드립니다.' },
       { t: '진행 상황 공유', d: '어디까지 됐는지 수시로 알려 드립니다.' }
     ] },
-    '운동·스튜디오': { theme: 'cream', features: [
+    '운동·스튜디오': { theme: 'cream', layout: 'zigzag', features: [
       { t: '소수 정예', d: '한 타임 인원을 제한하고 한 명씩 봅니다.' },
       { t: '처음인 분 배려', d: '기초부터, 무리하지 않는 선에서 시작합니다.' },
       { t: '자세 교정', d: '동작 개수보다 정확한 자세를 먼저 봅니다.' }
     ] },
-    '영상·숏폼 제작': { theme: 'dark', features: [
+    '영상·숏폼 제작': { theme: 'dark', layout: 'collage', features: [
       { t: '기획부터', d: '무엇을 말할지 정하는 것부터 같이 합니다.' },
       { t: '촬영·편집 한 팀', d: '중간에 다른 사람에게 넘기지 않습니다.' },
       { t: '수정 2회 포함', d: '마음에 들 때까지 두 번은 고쳐 드립니다.' }
     ] },
-    '펜션·숙소': { theme: 'stay', features: [
+    '펜션·숙소': { theme: 'stay', layout: 'collage', features: [
       { t: '한 팀만', d: '다른 손님과 마주치지 않는 독채입니다.' },
       { t: '직접 관리', d: '청소와 정리는 주인이 직접 합니다.' },
       { t: '조용한 자리', d: '번화가에서 떨어져 있어 밤이 조용합니다.' }
     ] },
-    '꽃집·플라워': { theme: 'flower', features: [
+    '꽃집·플라워': { theme: 'flower', layout: 'zigzag', features: [
       { t: '당일 준비', d: '오전 주문은 오후에 받으실 수 있어요.' },
       { t: '꽃 상태 확인', d: '보내기 전에 사진으로 먼저 보여 드립니다.' },
       { t: '예산 맞춤', d: '금액 말씀해 주시면 그 안에서 제일 낫게 짭니다.' }
     ] },
-    '인테리어·시공': { theme: 'interior', features: [
+    '인테리어·시공': { theme: 'interior', layout: 'zigzag', features: [
       { t: '추가금 없는 견적', d: '처음 드린 견적에서 금액이 바뀌지 않습니다.' },
       { t: '직영 팀', d: '중간에 다른 업체로 넘기지 않습니다.' },
       { t: '일정 공유', d: '매일 어디까지 했는지 사진으로 알려 드려요.' }
     ] },
-    '자동차·정비': { theme: 'dark', features: [
+    '자동차·정비': { theme: 'dark', layout: 'metrics_grid', features: [
       { t: '교체 전 확인', d: '무엇이 왜 필요한지 보여 드리고 진행합니다.' },
       { t: '순정·호환 선택', d: '둘 다 견적 내어 고르시게 합니다.' },
       { t: '작업 사진', d: '들어낸 부품과 작업 전후를 남겨 드립니다.' }
     ] },
-    '자동차·중고차': { theme: 'exportcar', features: [
+    '자동차·중고차': { theme: 'exportcar', layout: 'metrics_grid', features: [
       { t: '실물 4컷 공개', d: '전면·측면·계기판·엔진룸을 찍은 그대로 올립니다.' },
       { t: '가격 이유 설명', d: '왜 이 가격인지 이력과 함께 알려 드립니다.' },
       { t: '말소·이전 서류 대행', d: '서류를 한 창구에서 처리합니다.' }
     ] },
-    '자동차·수출': { theme: 'exportcar', features: [
+    '자동차·수출': { theme: 'exportcar', layout: 'metrics_grid', features: [
       { t: '서류 일괄 대행', d: '말소·수출신고·통관을 한 창구에서 처리합니다.' },
       { t: '단계별 알림', d: '어디까지 진행됐는지 사진과 서류로 알려 드립니다.' },
       { t: '일정 맞춘 선적', d: '항구와 선사 일정을 비교해 잡아 드립니다.' }
     ] },
-    '청소·이사·생활': { theme: 'clean', features: [
+    '청소·이사·생활': { theme: 'clean', layout: 'metrics_grid', features: [
       { t: '방문 전 견적', d: '집 상태를 보고 정확한 금액을 먼저 드립니다.' },
       { t: '직접 하는 청소', d: '알바를 쓰지 않고 팀이 직접 합니다.' },
       { t: '재방문 책임', d: '빠진 곳은 다시 가서 해 드립니다.' }
     ] },
-    '반려동물': { theme: 'cream', features: [
+    '반려동물': { theme: 'cream', layout: 'zigzag', features: [
       { t: '한 마리씩', d: '예약제로 한 아이만 봅니다.' },
       { t: '사진 보고', d: '관리 중 모습을 사진으로 보내 드립니다.' },
       { t: '무리하지 않게', d: '아이가 싫어하면 중간에 멈춥니다.' }
     ] },
-    '사진관·웨딩': { theme: 'dark', features: [
+    '사진관·웨딩': { theme: 'dark', layout: 'collage', features: [
       { t: '하루 한 팀', d: '스튜디오 전체를 한 팀이 씁니다.' },
       { t: '보정 최소화', d: '얼굴은 그대로, 빛과 톤만 정리합니다.' },
       { t: '원본 제공', d: '촬영 원본을 모두 드립니다.' }
     ] },
-    '여행·체험': { theme: 'clean', features: [
+    '여행·체험': { theme: 'clean', layout: 'collage', features: [
       { t: '소규모 진행', d: '한 번에 적은 인원만 모십니다.' },
       { t: '현장 결제 가능', d: '예약금 없이 오셔도 됩니다.' },
       { t: '우천 시 안내', d: '날씨가 안 좋으면 미리 연락 드립니다.' }
@@ -355,6 +374,10 @@ window.LPRender = (function () {
       eyebrow: S(d.eyebrow || d.category).trim(),
       tagline: S(d.tagline).trim(),
       theme: themeOf(d.theme),
+      /* 사진 배치 변형 — collage / metrics_grid / zigzag (없으면 테마 기본) */
+      layout: isVariant(S(d.layout).trim()) ? S(d.layout).trim() : '',
+      /* 페이지가 직접 가진 추가 컷 (콜라주·갤러리용) */
+      photos: A(d.photos).map(function (u) { return S(u).trim(); }).filter(Boolean).slice(0, 6),
       /* 영업형 시안 플래그 — sales.html 톤(웜 아이보리 명조 + 딥 블랙 카드) */
       sales: !!(d.sales || d.salesTheme),
       hero_image: S(d.hero_image).trim(),
@@ -1447,6 +1470,179 @@ window.LPRender = (function () {
 '.lp-deliver__list span{font-size:13px;line-height:1.7;color:rgba(248,246,242,.76);word-break:keep-all}',
 '.lp-deliver__note{margin-top:14px;font-size:11.8px;line-height:1.8;color:rgba(248,246,242,.55)}',
 '@media (max-width:560px){.lp-deliver__list li{grid-template-columns:1fr;gap:3px;padding:12px 0}}',
+
+/* ══════════════════════════════════════════════════════════════
+   v5 · 사진 배치 변형 3종 (2026-12-06)
+   ① collage      다크 매거진 히어로 + 비대칭 3컷 + 스태거 카드
+   ② metrics_grid 큰 숫자 3단 + 시설 사진 3열 + 3열 카드
+   ③ zigzag       좌우 번갈아 스텝 + 타임라인 스트립 + 갤러리 컷
+   ══════════════════════════════════════════════════════════════ */
+'.lp ol{margin:0;padding:0;list-style:none}',
+'.lp .lp-clg__tag,.lp .lp-hero--clg .lp-photo-tag{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:999px;',
+'  background:rgba(12,10,8,.55);color:rgba(255,255,255,.86);font-size:10px;font-weight:600;letter-spacing:.02em}',
+
+/* ── ① 비대칭 콜라주 ─────────────────────────────────────── */
+'.lp--collage{--clg-bg:#1C1611;--clg-ink:#F7F2E9;--clg-soft:rgba(247,242,233,.66);--clg-line:rgba(247,242,233,.2)}',
+'.lp--collage[data-theme="cafe"]{--clg-bg:#2A1A10;--clg-soft:rgba(255,246,233,.68)}',
+'.lp--collage[data-theme="noir"]{--clg-bg:#0B0B0E;--clg-ink:#EFE9DC;--clg-soft:rgba(239,233,220,.6);--clg-line:rgba(239,233,220,.18)}',
+'.lp--collage[data-theme="stay"]{--clg-bg:#221C16;--clg-ink:#F8F2E6}',
+'.lp--collage[data-theme="dark"]{--clg-bg:#0D0D11;--clg-ink:#F4F1EA}',
+'.lp--collage[data-theme="atelier"]{--clg-bg:#1D1812;--clg-ink:#FBF6EC}',
+'.lp--collage[data-theme="sage"]{--clg-bg:#182019;--clg-ink:#F2F6F1}',
+'.lp--collage[data-theme="flower"]{--clg-bg:#2B1D1A;--clg-ink:#FFF6F1}',
+'.lp--collage[data-theme="cream"]{--clg-bg:#201D17;--clg-ink:#FAF6ED}',
+'.lp--collage[data-theme="rose"]{--clg-bg:#2A121A;--clg-ink:#FFF2F4}',
+'.lp--collage[data-theme="clinic"]{--clg-bg:#18251F;--clg-ink:#F3F8F4}',
+'.lp--collage[data-theme="interior"]{--clg-bg:#1D1F1C;--clg-ink:#F5F3EE}',
+'.lp--collage[data-theme="lawyer"]{--clg-bg:#141B2C;--clg-ink:#F7F1E1}',
+'.lp--collage[data-theme="exportcar"]{--clg-bg:#060A12;--clg-ink:#E9EFFA}',
+'.lp--collage[data-theme="academy"]{--clg-bg:#1A1533;--clg-ink:#F4F1FF}',
+'.lp--collage .lp-hd{background:var(--clg-bg);color:var(--clg-ink)}',
+'.lp--collage .lp-nav__brand{color:var(--clg-ink);letter-spacing:.26em}',
+'.lp--collage .lp-nav__menu a{color:var(--clg-soft)}',
+'.lp--collage .lp-nav__menu a:hover{color:var(--clg-ink)}',
+'.lp--collage .lp-nav__cta{color:var(--clg-ink);border-bottom-color:var(--clg-line)}',
+'.lp .lp-hero--clg{padding:0 0 clamp(40px,6vw,86px);background:var(--clg-bg);color:var(--clg-ink)}',
+'.lp-clg{display:grid;grid-template-columns:1fr;gap:clamp(24px,3.4vw,44px);padding-top:clamp(20px,3.4vw,48px)}',
+'@media (min-width:860px){.lp-clg{grid-template-columns:.88fr 1.12fr;gap:clamp(30px,4.8vw,72px);align-items:start;',
+'  padding-top:clamp(30px,5vw,74px)}}',
+'.lp-clg__txt{padding-top:clamp(0px,1.6vw,18px)}',
+'.lp--collage .lp-eyebrow{color:var(--clg-soft);letter-spacing:.34em;font-size:10px}',
+'.lp--collage .lp-h1{color:var(--clg-ink);font-weight:400;font-size:clamp(32px,4.6vw,58px);line-height:1.14;letter-spacing:-.03em;margin-top:clamp(14px,2vw,22px)}',
+'.lp-clg__rule{display:block;width:36px;height:1px;margin:clamp(18px,2.4vw,28px) 0;background:var(--clg-line)}',
+'.lp--collage .lp-hero__lead{color:var(--clg-soft);font-size:clamp(13.6px,1.5vw,15.6px);line-height:1.95;max-width:26em}',
+'.lp--collage .lp-hero__meta{color:var(--clg-soft)}',
+'.lp--collage .lp-hero__meta i{background:var(--clg-line)}',
+'.lp--collage .lp-poster__chip{border-color:var(--clg-line);color:var(--clg-soft)}',
+'.lp--collage .lp-hero__foot{margin-top:clamp(22px,3vw,34px)}',
+'.lp--collage .lp-hero .lp-btn{background:var(--clg-ink);color:var(--clg-bg);border-radius:0}',
+'.lp--collage .lp-hero .lp-btn--ghost{background:transparent;color:var(--clg-ink);border-color:var(--clg-line)}',
+'.lp-clg__art{display:grid;grid-template-columns:1.12fr .88fr;grid-template-rows:auto auto;gap:clamp(8px,1.1vw,14px);align-items:start}',
+'.lp-clg__shot{position:relative;margin:0;overflow:hidden;background:rgba(255,255,255,.05)}',
+'.lp-clg__shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.22,.68,.28,1)}',
+'.lp-clg__shot:hover img{transform:scale(1.04)}',
+'.lp-clg__shot--a{grid-row:1/3;aspect-ratio:3/4.2}',
+'.lp-clg__shot--b{aspect-ratio:1/1;margin-top:clamp(18px,2.8vw,42px)}',
+'.lp-clg__shot--c{aspect-ratio:5/4;margin-left:clamp(-26px,-2vw,0px);margin-top:clamp(-34px,-2.4vw,0px);',
+'  box-shadow:-10px 14px 34px rgba(0,0,0,.28)}',
+'@media (max-width:859px){.lp-clg__shot--c{margin-top:-14px;margin-left:0}}',
+/* 콜라주형은 서비스를 3열 스태거 카드로 */
+'@media (min-width:880px){',
+'  .lp--collage .lp-svc__list{grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,30px);align-items:start}',
+'  .lp--collage .lp-svc__item{grid-template-columns:1fr;gap:16px;align-items:start}',
+'  .lp--collage .lp-svc__item:nth-child(2){margin-top:clamp(22px,3.4vw,52px)}',
+'  .lp--collage .lp-svc__item:nth-child(3){margin-top:clamp(8px,1.2vw,18px)}',
+'  .lp--collage .lp-svc__media{aspect-ratio:4/5}',
+'  .lp--collage .lp-svc__body{padding:0 2px}',
+'  .lp--collage .lp-svc__name{font-size:clamp(17px,1.6vw,21px)}',
+'  .lp--collage .lp-svc__desc{font-size:13.6px}',
+'}',
+'.lp--collage .lp-story__line{font-weight:400}',
+'.lp--collage .lp-kicker{letter-spacing:.34em}',
+'.lp--collage .lp-close{background:var(--clg-bg);color:var(--clg-ink)}',
+'.lp--collage .lp-close .lp-btn{background:var(--clg-ink);color:var(--clg-bg)}',
+'.lp--collage .lp-close .lp-btn--ghost{background:transparent;color:var(--clg-ink);border-color:var(--clg-line)}',
+
+/* ── ② 큰 숫자 · 3열 그리드 ───────────────────────────────── */
+'.lp--metrics_grid{--mg-bg:#FBFDFC;--mg-card:#FFFFFF;--mg-line:#E5EDEA;--mg-ink:#0F1E1A}',
+'.lp--metrics_grid[data-theme="clean"]{--mg-bg:#FBFCFE;--mg-line:#E1E9F3;--mg-ink:#0E1B2E}',
+'.lp--metrics_grid[data-theme="clinic"]{--mg-bg:#F6FBF8;--mg-line:#DDEAE2;--mg-ink:#17241D}',
+'.lp--metrics_grid[data-theme="rose"]{--mg-bg:#FFF9FA;--mg-line:#F1DFE3;--mg-ink:#2C2024}',
+'.lp--metrics_grid[data-theme="exportcar"]{--mg-bg:#070C15;--mg-card:#0F1826;--mg-line:#1C2942;--mg-ink:#E9EFFA}',
+'.lp--metrics_grid[data-theme="cream"]{--mg-bg:#FCF9F3;--mg-line:#E7E0D0;--mg-ink:#23201B}',
+'.lp .lp-hero--mg{background:var(--mg-bg);padding:clamp(26px,3.8vw,54px) 0 clamp(24px,3.2vw,42px)}',
+'.lp-mg{display:grid;grid-template-columns:1fr;gap:clamp(24px,3.4vw,46px);align-items:center}',
+'@media (min-width:900px){.lp-mg{grid-template-columns:1.06fr .94fr;gap:clamp(30px,4.4vw,64px)}}',
+'.lp--metrics_grid .lp-h1{font-weight:750;letter-spacing:-.035em;color:var(--mg-ink)}',
+'.lp--metrics_grid .lp-eyebrow{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--mg-card);',
+'  border:1px solid var(--mg-line);color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.1em}',
+'.lp--metrics_grid .lp-hero__lead{color:var(--muted);font-size:clamp(13.8px,1.5vw,15.6px);line-height:1.95;max-width:28em;margin-top:14px}',
+'.lp-mg__nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(22px,3vw,34px);border-top:1.5px solid var(--mg-ink)}',
+'.lp-mg__num{padding:16px 14px 0 0;min-width:0}',
+'.lp-mg__num+.lp-mg__num{padding-left:14px;border-left:1px solid var(--mg-line)}',
+'.lp-mg__num b{display:block;font-family:var(--f-accent);font-size:clamp(26px,3.6vw,46px);font-weight:800;line-height:1;',
+'  letter-spacing:-.04em;color:var(--accent)}',
+'.lp--metrics_grid[data-theme="exportcar"] .lp-mg__num b{color:#6FB3FF}',
+'.lp-mg__num span{display:block;margin-top:9px;font-size:11.4px;line-height:1.5;color:var(--muted);word-break:keep-all}',
+'.lp-mg__hero{position:relative;margin:0;overflow:hidden;background:var(--soft);border-radius:calc(var(--radius) + 8px);aspect-ratio:4/3.2}',
+'.lp-mg__hero img{width:100%;height:100%;object-fit:cover}',
+'@media (min-width:900px){.lp-mg__hero{aspect-ratio:4/4.5}}',
+'.lp .lp-mg__strip{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,14px);margin-top:clamp(18px,2.4vw,28px)}',
+'.lp .lp-mg__strip figure{position:relative;margin:0;overflow:hidden;background:var(--soft);aspect-ratio:3/4;border-radius:calc(var(--radius) + 6px)}',
+'.lp .lp-mg__strip img{width:100%;height:100%;object-fit:cover;display:block}',
+'.lp .lp-mg__strip figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 13px 11px;font-size:11.4px;font-weight:750;',
+'  color:#fff;background:linear-gradient(0deg,rgba(9,13,18,.78) 0%,rgba(9,13,18,.36) 58%,rgba(9,13,18,0) 100%)}',
+'@media (max-width:600px){',
+'  .lp .lp-mg__strip{grid-auto-flow:column;grid-auto-columns:70%;grid-template-columns:none;overflow-x:auto;',
+'    scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}',
+'  .lp .lp-mg__strip figure{scroll-snap-align:start;aspect-ratio:3/3.6}',
+'  .lp .lp-mg__strip::-webkit-scrollbar{height:4px}',
+'  .lp .lp-mg__strip::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}',
+'}',
+'.lp--metrics_grid .lp-statsec{display:none}',
+/* 서비스도 3열 카드로 */
+'@media (min-width:860px){',
+'  .lp--metrics_grid .lp-svc__list{grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);align-items:stretch}',
+'  .lp--metrics_grid .lp-svc__item{grid-template-columns:1fr;gap:0;align-items:start;background:var(--mg-card);' +
+    'border:1px solid var(--mg-line);border-radius:calc(var(--radius) + 10px);overflow:hidden;padding-bottom:16px}',
+'  .lp--metrics_grid .lp-svc__media{aspect-ratio:16/11;border-radius:0}',
+'  .lp--metrics_grid .lp-svc__body{padding:14px 16px 0}',
+'  .lp--metrics_grid .lp-svc__name{font-size:clamp(16px,1.5vw,19px)}',
+'  .lp--metrics_grid .lp-svc__price{font-size:clamp(17px,1.6vw,21px);margin-top:6px}',
+'  .lp--metrics_grid .lp-svc__desc{font-size:13.2px;margin-top:10px}',
+'  .lp--metrics_grid .lp-svc__spec{margin-top:14px}',
+'}',
+'.lp--metrics_grid .lp-kicker{letter-spacing:.3em}',
+'.lp--metrics_grid .lp-close{background:var(--mg-ink);color:var(--mg-bg)}',
+
+/* ── ③ 좌우 지그재그 스텝 ─────────────────────────────────── */
+'.lp .lp-hero--zz{padding:clamp(24px,3.4vw,48px) 0 clamp(22px,3vw,40px)}',
+'.lp-zz{display:grid;grid-template-columns:1fr;gap:clamp(22px,3.2vw,40px);align-items:end}',
+'@media (min-width:860px){.lp-zz{grid-template-columns:1.02fr .98fr;gap:clamp(28px,4.4vw,60px)}}',
+'.lp--zigzag .lp-h1{font-weight:600;letter-spacing:-.03em}',
+'.lp-zz__hero{position:relative;margin:0;overflow:hidden;background:var(--soft);aspect-ratio:4/3;border-radius:2px}',
+'.lp-zz__hero img{width:100%;height:100%;object-fit:cover;display:block}',
+'@media (min-width:860px){.lp-zz__hero{aspect-ratio:4/4.2}}',
+'.lp .lp-zz__idx{margin-top:clamp(20px,2.6vw,28px);border-top:1.5px solid var(--ink)}',
+'.lp .lp-zz__idx li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}',
+'.lp-zz__idx b{font-family:var(--f-accent);font-size:11.6px;font-weight:800;color:var(--accent);letter-spacing:.08em}',
+'.lp-zz__idx span{font-size:13.4px;font-weight:700;line-height:1.4;letter-spacing:-.01em}',
+'.lp-zz__idx em{font-style:normal;font-size:12.2px;color:var(--muted);white-space:nowrap}',
+'.lp .lp-zzrows{margin-top:clamp(26px,3.6vw,44px);display:grid;gap:clamp(30px,4.2vw,60px)}',
+'.lp .lp-zzrow{display:grid;grid-template-columns:1fr;position:relative}',
+'@media (min-width:860px){',
+'  .lp .lp-zzrow{grid-template-columns:1.04fr .96fr;align-items:center}',
+'  .lp .lp-zzrow:nth-child(even) .lp-zzrow__media{order:2}',
+'  .lp .lp-zzrow:nth-child(even) .lp-zzrow__body{order:1;margin-left:0;margin-right:clamp(-30px,-2.4vw,0px)}',
+'  .lp .lp-zzrow .lp-zzrow__body{margin-left:clamp(-30px,-2.4vw,0px);position:relative;z-index:2}',
+'}',
+'.lp-zzrow__media{position:relative;margin:0;overflow:hidden;background:var(--soft);aspect-ratio:4/3.4}',
+'.lp-zzrow__media img{width:100%;height:100%;object-fit:cover;display:block}',
+'@media (min-width:860px){.lp-zzrow__media{aspect-ratio:4/4.4}}',
+'.lp-zzrow__body{background:var(--card);border:1px solid var(--line);padding:clamp(20px,2.4vw,30px);',
+'  border-radius:calc(var(--radius) + 2px);box-shadow:0 16px 40px rgba(20,18,16,.07)}',
+'@media (max-width:859px){.lp-zzrow__body{margin:-26px 12px 0}}',
+'.lp-zzrow__no{display:block;font-family:var(--f-accent);font-size:clamp(26px,3.6vw,42px);font-weight:800;line-height:1;',
+'  color:var(--accent);opacity:.2;letter-spacing:-.04em}',
+'.lp-zzrow__name{margin-top:8px;font-family:var(--f-title);font-size:clamp(19px,2.1vw,25px);font-weight:650;letter-spacing:-.025em;line-height:1.4}',
+'.lp-zzrow__price{margin-top:8px;font-family:var(--f-accent);font-size:clamp(18px,2vw,23px);font-weight:650;color:var(--accent);letter-spacing:-.015em}',
+'.lp-zzrow__desc{margin-top:12px;font-size:14px;line-height:1.9;color:var(--muted);white-space:pre-line}',
+'.lp .lp-zzstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,20px);margin-top:clamp(20px,2.8vw,30px)}',
+'.lp .lp-zzstrip__c{border-top:1.5px solid var(--ink);padding-top:14px}',
+'.lp-zzstrip__n{display:block;font-family:var(--f-accent);font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.1em}',
+'.lp-zzstrip__d{margin-top:8px;font-size:11.6px;font-weight:750;color:var(--muted);letter-spacing:.02em}',
+'.lp-zzstrip__t{margin-top:4px;font-size:14px;font-weight:650;line-height:1.45}',
+'.lp-zzstrip__x{margin-top:6px;font-size:12.4px;line-height:1.7;color:var(--muted)}',
+'@media (max-width:600px){.lp .lp-zzstrip{grid-template-columns:1fr;gap:0}',
+'  .lp .lp-zzstrip__c{border-top:0;border-left:1px solid var(--line);padding:0 0 14px 14px}',
+'  .lp .lp-zzstrip__c:first-child{border-top:0;padding-top:0}}',
+'.lp .lp-zzgal{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,14px)}',
+'.lp .lp-zzgal figure{position:relative;margin:0;overflow:hidden;background:var(--soft);aspect-ratio:3/4;border-radius:2px}',
+'.lp .lp-zzgal figure:nth-child(2){margin-top:clamp(14px,2.4vw,30px)}',
+'.lp .lp-zzgal figure:nth-child(3){margin-top:clamp(6px,1vw,12px)}',
+'.lp .lp-zzgal img{width:100%;height:100%;object-fit:cover;display:block}',
+'.lp--zigzag .lp-kicker{letter-spacing:.32em}',
+'.lp--zigzag .lp-close{background:var(--ink);color:var(--bg)}',
     ].join('\n');
   }
 
@@ -1583,8 +1779,11 @@ window.LPRender = (function () {
   /* 모던·비즈니스 톤 — 선명한 고딕 큰 카피 + 우측 서브텍스트 + 듀얼 CTA */
   function isModern(layout) { return layout === 'checklist' || layout === 'architect' || layout === 'tech' || layout === 'agency'; }
 
-  function heroHtml(p, photo, link, tel) {
+  function heroHtml(p, photo, link, tel, opts) {
     var layout = layoutOfP(p);
+    if (layout === 'collage') return heroCollage(p, photo, link, tel, opts);
+    if (layout === 'metrics_grid') return heroMetrics(p, photo, link, tel, opts);
+    if (layout === 'zigzag') return heroZigzag(p, photo, link, tel, opts);
     var band = (layout === 'review' || layout === 'banner' || layout === 'firm' || layout === 'agency');
     var modern = isModern(layout);
     /* 히어로 = 사진 + 글 한 덩어리. 사진을 깔고 그 위에 스크림·글을 올립니다. */
@@ -1635,7 +1834,204 @@ window.LPRender = (function () {
     return h.join('');
   }
 
-  /* 대표 스토리 — 큰 한 문장 + 본문 */
+  /* ══ 사진 배치 변형 3종 ══════════════════════════════════════
+     아래 세 히어로와 섹션들이 '확연히 다른 사진 배치'를 만듭니다. */
+
+  /* 이모지·기호를 뗀 짧은 이름 — 사진 캡션·수치 라벨에 씁니다. */
+  function cleanLabel(v) {
+    return S(v).replace(/^[^\w가-힣]+/, '').trim();
+  }
+
+  /* 한 페이지에서 꺼낼 수 있는 사진 컷 목록.
+     직접 올린 사진이 앞에 오고, 모자라면 같은 사진을 다른 크롭으로 돌려 씁니다.
+     (예시 사진이면 화면에 늘 '예시 사진'이라고 찍힙니다) */
+  function photoCuts(p, opts, need) {
+    var pool = [], seen = {};
+    function add(src, example) {
+      var s = mediaUrl(src, opts) || S(src).trim();
+      if (!s || seen[s]) return;
+      seen[s] = 1;
+      pool.push({ src: s, example: !!example });
+    }
+    add(p.hero_image, false);
+    (p.photos || []).forEach(function (u) { add(u, false); });
+    add(p.trust_image, false);
+    add(p.timeline_image, false);
+    p.menu.forEach(function (m) { add(m.image, false); });
+    p.tabs.forEach(function (t) { add(t.image, false); });
+    p.process_steps.forEach(function (st) { add(st.image, false); });
+    if (!pool.length) add(assetUrl(p.theme, opts, p.example_photo), true);
+    var POS = ['50% 42%', '32% 58%', '74% 34%', '52% 78%'];
+    var out = [];
+    for (var i = 0; i < need; i++) {
+      var it = pool[i % pool.length];
+      out.push({
+        src: it.src,
+        example: it.example,
+        pos: POS[i % POS.length],
+        alt: p.name + (i === 0 ? ' 대표 사진' : ' 현장 사진')
+      });
+    }
+    return out;
+  }
+
+  /* ① 비대칭 콜라주 — 다크 매거진 히어로 (큰 세로 컷 + 어긋난 서브 컷 2장) */
+  function heroCollage(p, photo, link, tel, opts) {
+    var head = heroHeading(p);
+    var cuts = photoCuts(p, opts, 3);
+    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div>',
+      '<div class="lp-hero lp-hero--clg"><div class="lp-wrap lp-clg">',
+      '<div class="lp-clg__txt">'];
+    if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
+    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    h.push('<span class="lp-clg__rule" aria-hidden="true"></span>');
+    if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
+    h.push(metaLine(p));
+    h.push('<div class="lp-hero__foot">' + chipsHtml(p) + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
+    h.push('</div>');
+    h.push('<div class="lp-clg__art">' + cuts.map(function (c, i) {
+      return '<figure class="lp-clg__shot lp-clg__shot--' + 'abc'.charAt(i) + '">' +
+        '<img src="' + esc(c.src) + '" alt="' + esc(c.alt) + (c.example ? ' 예시 사진' : '') + '"' +
+          (i ? ' loading="lazy"' : '') + ' style="object-position:' + esc(c.pos) + '" />' +
+        (c.example ? '<figcaption class="lp-clg__tag">예시 사진</figcaption>' : '') +
+      '</figure>';
+    }).join('') + '</div>');
+    h.push('</div></div></header>');
+    return h.join('');
+  }
+
+  /* 히어로에 크게 세울 수치 3개 — stats 가 없으면 강점 문장의 숫자를 꺼냅니다. */
+  function metricsOf(p) {
+    var list = p.stats.map(function (s) { return { v: s.v, k: s.k }; });
+    if (!list.length) {
+      p.features.slice(0, 3).forEach(function (f, i) {
+        var m = S(f.d + ' ' + f.t).match(/(\d[\d,.]*\s?(?:%|시간|일|분|초|원|개|명|년|회|배|kg|평|곳|주|개월|가지|칸|컷|석|m\b))/);
+        list.push({ v: m ? m[1].replace(/\s+/g, '') : ('0' + (i + 1)), k: cleanLabel(f.t) });
+      });
+    }
+    return list.filter(function (s) { return s.v || s.k; }).slice(0, 3);
+  }
+
+  /* ② 큰 숫자 · 3열 그리드 — 밝은 바탕 + 수치 3단 + 시설 사진 3열 */
+  function heroMetrics(p, photo, link, tel, opts) {
+    var head = heroHeading(p);
+    var nums = metricsOf(p);
+    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div>',
+      '<div class="lp-hero lp-hero--mg"><div class="lp-wrap lp-mg">',
+      '<div class="lp-mg__txt">'];
+    if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
+    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
+    h.push(metaLine(p));
+    if (nums.length) {
+      h.push('<div class="lp-mg__nums">' + nums.map(function (n) {
+        return '<div class="lp-mg__num"><b>' + esc(n.v) + '</b><span>' + esc(n.k) + '</span></div>';
+      }).join('') + '</div>');
+    }
+    h.push('<div class="lp-hero__foot">' + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
+    h.push('</div>');
+    h.push('<figure class="lp-mg__hero"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) +
+      (photo.example ? ' 예시 사진' : ' 시설 사진') + '" />' +
+      (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>');
+    h.push('</div></div></header>');
+    return h.join('');
+  }
+
+  /* 시설 / 현장 사진 3열 — 모바일에서는 가로 스크롤 */
+  function metricsStripHtml(p, opts) {
+    var cuts = photoCuts(p, opts, 3);
+    var labels = p.features.map(function (f) { return cleanLabel(f.t); }).filter(Boolean).slice(0, 3);
+    if (labels.length < 3) p.tabs.forEach(function (t) { if (labels.length < 3 && t.name) labels.push(t.name); });
+    if (labels.length < 3) p.menu.forEach(function (m) { if (labels.length < 3 && m.name) labels.push(m.name); });
+    return '<section class="lp-sec lp-mgstrip"><p class="lp-kicker">Facility</p>' +
+      '<h2 class="lp-h2">' + esc(p.name) + ' 현장</h2>' +
+      '<div class="lp-mg__strip">' + cuts.map(function (c, i) {
+        return '<figure><img src="' + esc(c.src) + '" alt="' + esc(p.name + ' ' + (labels[i] || '현장') + ' 사진') + '"' +
+          ' loading="lazy" style="object-position:' + esc(c.pos) + '" />' +
+          '<figcaption>' + esc(labels[i] || '현장') + '</figcaption></figure>';
+      }).join('') + '</div></section>';
+  }
+
+  /* ③ 좌우 지그재그 — 히어로 옆에 단계 목차(01·02·03)를 세로로 */
+  function heroZigzag(p, photo, link, tel, opts) {
+    var head = heroHeading(p);
+    var idx = p.menu.length
+      ? p.menu.slice(0, 3).map(function (m) { return { t: m.name, s: m.price || m.note || '' }; })
+      : p.features.slice(0, 3).map(function (f) { return { t: cleanLabel(f.t), s: '' }; });
+    var h = ['<header class="lp-hd"><div class="lp-wrap">', navHtml(p, link), '</div>',
+      '<div class="lp-hero lp-hero--zz"><div class="lp-wrap lp-zz">',
+      '<div class="lp-zz__txt">'];
+    if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
+    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
+    h.push(metaLine(p));
+    if (idx.length) {
+      h.push('<ol class="lp-zz__idx">' + idx.map(function (it, i) {
+        return '<li><b>' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</b><span>' + nl2br(it.t) + '</span>' +
+          (it.s ? '<em>' + esc(it.s) + '</em>' : '<em></em>') + '</li>';
+      }).join('') + '</ol>');
+    }
+    h.push('<div class="lp-hero__foot">' + chipsHtml(p) + ctaButtons(p, link, tel, 'lp-hero-cta') + '</div>');
+    h.push('</div>');
+    h.push('<figure class="lp-zz__hero"><img src="' + esc(photo.src) + '" alt="' + esc(p.name) +
+      (photo.example ? ' 예시 사진' : ' 대표 사진') + '" />' +
+      (photo.example ? '<figcaption class="lp-photo-tag">예시 사진</figcaption>' : '') + '</figure>');
+    h.push('</div></div></header>');
+    return h.join('');
+  }
+
+  /* 지그재그 스텝 카드 — 사진과 글이 좌↔우 번갈아 */
+  function zzShowcaseHtml(p, items, opts) {
+    var cuts = photoCuts(p, opts, Math.max(3, items.length));
+    return '<section class="lp-sec lp-svc lp-zzsec" id="svc">' +
+      '<p class="lp-kicker">' + (p.menu.length ? 'Step' : 'Point') + '</p>' +
+      '<h2 class="lp-h2">' + esc(p.menu.length ? p.menu_title : (p.name + particleGa(p.name) + ' 하는 일')) + '</h2>' +
+      '<div class="lp-zzrows">' + items.map(function (it, i) {
+        var c = cuts[i % cuts.length];
+        var src = it.image ? mediaUrl(it.image, opts) : c.src;
+        var example = !it.image && c.example;
+        return '<article class="lp-zzrow">' +
+          '<figure class="lp-zzrow__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '진행') + ' 사진') + '"' +
+            ' loading="lazy" style="object-position:' + esc(c.pos) + '" />' +
+            (example ? '<figcaption class="lp-svc__cap">예시 사진</figcaption>' : '') + '</figure>' +
+          '<div class="lp-zzrow__body">' +
+            '<span class="lp-zzrow__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+            '<h3 class="lp-zzrow__name">' + nl2br(it.name || '') + '</h3>' +
+            (it.price ? '<p class="lp-zzrow__price">' + esc(it.price) + '</p>' : '') +
+            (it.meta ? '<p class="lp-svc__meta">' + nl2br(it.meta) + '</p>' : (it.note ? '<p class="lp-svc__meta">' + nl2br(it.note) + '</p>' : '')) +
+            (it.desc ? '<p class="lp-zzrow__desc">' + nl2br(prose(it.desc)) + '</p>' : '') +
+            svcSpecList(it.specs) +
+          '</div></article>';
+      }).join('') + '</div>' +
+      (p.menu_note ? '<div class="lp-more">' + icon('clock') + '<span>' + esc(p.menu_note) + '</span></div>' : '') +
+    '</section>';
+  }
+
+  /* 지그재그형 타임라인 — 세로 표 대신 가로 스트립 */
+  function zzTimelineHtml(p) {
+    if (!p.timeline.length) return '';
+    return '<section class="lp-sec lp-zzstep"><p class="lp-kicker">Schedule</p>' +
+      '<h2 class="lp-h2">' + esc(p.timeline_title) + '</h2>' +
+      (p.timeline_note ? '<p class="lp-body">' + nl2br(prose(p.timeline_note)) + '</p>' : '') +
+      '<div class="lp-zzstrip">' + p.timeline.map(function (t, i) {
+        return '<div class="lp-zzstrip__c"><span class="lp-zzstrip__n">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+          (t.d ? '<p class="lp-zzstrip__d">' + nl2br(t.d) + '</p>' : '') +
+          (t.t ? '<p class="lp-zzstrip__t">' + nl2br(t.t) + '</p>' : '') +
+          (t.d2 ? '<p class="lp-zzstrip__x">' + nl2br(prose(t.d2)) + '</p>' : '') + '</div>';
+      }).join('') + '</div></section>';
+  }
+
+  /* 지그재그형 갤러리 — 마무리 직전 3컷 */
+  function zzGalleryHtml(p, opts) {
+    var cuts = photoCuts(p, opts, 3);
+    return '<section class="lp-sec lp-zzgalw"><p class="lp-kicker">Gallery</p>' +
+      '<h2 class="lp-h2">' + esc(p.name) + ' 현장</h2>' +
+      '<div class="lp-zzgal">' + cuts.map(function (c, i) {
+        return '<figure><img src="' + esc(c.src) + '" alt="' + esc(p.name + ' 현장 사진 ' + (i + 1)) + '"' +
+          ' loading="lazy" style="object-position:' + esc(c.pos) + '" />' +
+          (c.example ? '<figcaption class="lp-svc__cap">예시 사진</figcaption>' : '') + '</figure>';
+      }).join('') + '</div></section>';
+  }
   function storyHtml(p) {
     if (!p.story.body && !p.story.title) return '';
     var body = p.story.body;
@@ -1675,15 +2071,21 @@ window.LPRender = (function () {
       });
     }
     if (!items.length) return '';
+    var variant = layoutOfP(p);
+    if (variant === 'zigzag') return zzShowcaseHtml(p, items, opts);
     var media = photoOf(p, opts);
+    /* 콜라주·3열 그리드는 카드마다 다른 컷을 씁니다(사진이 한 장이면 다른 크롭). */
+    var cuts = (variant === 'collage' || variant === 'metrics_grid') ? photoCuts(p, opts, Math.max(3, items.length)) : [];
     return '<section class="lp-sec lp-svc" id="svc">' +
       '<p class="lp-kicker">' + (p.menu.length ? 'Service' : 'What we do') + '</p>' +
       '<h2 class="lp-h2">' + esc(p.menu.length ? p.menu_title : (p.name + particleGa(p.name) + ' 하는 일')) + '</h2>' +
       '<div class="lp-svc__list">' + items.map(function (it, i) {
-        var src = it.image ? mediaUrl(it.image, opts) : media.src;
-        var example = !it.image && media.example;
+        var cut = cuts.length ? cuts[i % cuts.length] : null;
+        var src = it.image ? mediaUrl(it.image, opts) : (cut ? cut.src : media.src);
+        var example = !it.image && (cut ? cut.example : media.example);
+        var pos = cut ? cut.pos : (i % 2 ? '62% 58%' : '48% 52%');
         return '<article class="lp-svc__item">' +
-          '<figure class="lp-svc__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '서비스') + ' 사진') + '" loading="lazy" style="object-position:' + (i % 2 ? '62% 58%' : '48% 52%') + '" />' +
+          '<figure class="lp-svc__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '서비스') + ' 사진') + '" loading="lazy" style="object-position:' + pos + '" />' +
             (example ? '<figcaption class="lp-svc__cap">예시 사진</figcaption>' : '') + '</figure>' +
           '<div class="lp-svc__body">' +
             '<h3 class="lp-svc__name">' + nl2br(it.name || '') + '</h3>' +
@@ -2103,9 +2505,10 @@ window.LPRender = (function () {
     var photo = photoOf(p, opts);
     var layout = layoutOfP(p);
     var secs = [];
-    var hero = heroHtml(p, photo, link, tel);
+    var hero = heroHtml(p, photo, link, tel, opts);
     if (p.deliver.title || p.deliver.items.length) secs.push(deliverHtml(p));
-    if (p.stats.length) secs.push('<div class="lp-statsec">' + statsHtml(p) + '</div>');
+    if (p.stats.length && layout !== 'metrics_grid') secs.push('<div class="lp-statsec">' + statsHtml(p) + '</div>');
+    if (layout === 'metrics_grid') secs.push(metricsStripHtml(p, opts));
     secs.push(storyHtml(p));
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
     secs.push(showcaseHtml(p, opts));
@@ -2114,11 +2517,16 @@ window.LPRender = (function () {
     secs.push(promiseHtml(p));
     secs.push(optionsHtml(p));
     secs.push(tabsHtml(p, opts));
-    secs.push(timelineHtml(p, opts));
+    if (layout === 'zigzag') {
+      secs.push(zzTimelineHtml(p));
+    } else {
+      secs.push(timelineHtml(p, opts));
+    }
     secs.push(processHtml(p, opts));
     secs.push(priceHtml(p));
     secs.push(reviewHtml(p, opts));
     secs.push(carCasesHtml(p, opts));
+    if (layout === 'zigzag') secs.push(zzGalleryHtml(p, opts));
     secs.push(faqHtml(p));
     secs.push(infoHtml(p, tel));
     secs.push(closeHtml(p, link, tel));
@@ -2216,6 +2624,13 @@ window.LPRender = (function () {
       '  height:auto!important;min-height:48px!important;margin:0!important;width:100%!important}' +
       '.lp .lp-hero--art .lp-heroimg img{height:100%!important;width:100%!important;object-fit:cover!important}' +
       '.lp .lp-hero--art .lp-hero__scrim,.lp .lp-hero__badge{display:none!important}' +
+      /* 사진 배치 변형: 썸네일에서는 대표 컷 하나만 */
+      '.lp .lp-clg__shot--b,.lp .lp-clg__shot--c,.lp .lp-mg__strip,.lp .lp-mg__nums,' +
+      '.lp .lp-zz__idx,.lp .lp-zzrows,.lp .lp-zzstrip,.lp .lp-zzgal{display:none!important}' +
+      '.lp .lp-clg,.lp .lp-mg,.lp .lp-zz{display:block!important}' +
+      '.lp .lp-clg__art{display:block!important;margin-top:8px!important}' +
+      '.lp .lp-clg__shot--a{aspect-ratio:16/9!important}' +
+      '.lp .lp-mg__hero,.lp .lp-zz__hero{margin-top:8px!important;aspect-ratio:16/9!important}' +
       '</style>';
   }
 
@@ -2262,6 +2677,7 @@ window.LPRender = (function () {
       menu_title: MENU_TITLES[S(b.category).trim()] || '대표 메뉴와 가격',
       quote: b.no_quote ? { text: '', from: '' } : { text: S(b.quote).trim(), from: S(b.quote_from).trim() },
       cta: { label: ctaType, href: ctaValue, kind: kind },
+      layout: isVariant(S(b.layout).trim()) ? S(b.layout).trim() : '',
       place: {
         address: b.online_only ? '' : S(b.place_address).trim(),
         hours: b.hours_note ? '' : S(b.hours).trim(),
@@ -2278,6 +2694,7 @@ window.LPRender = (function () {
 
   return {
     THEMES: THEMES,
+    LAYOUT_VARIANTS: LAYOUT_VARIANTS,
     CATEGORY_PRESETS: CATEGORY_PRESETS,
     CAR_SLOTS: CAR_SLOTS,
     CAR_POS: CAR_POS,
