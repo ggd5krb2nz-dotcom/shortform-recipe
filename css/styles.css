@@ -1996,6 +1996,3 @@ a.nav__item{ text-decoration:none; }
   .tp-wrap .detail__head{ flex-wrap:wrap; }
   .tp-pick__head{ gap:4px; }
 }
-
-/* hidden 속성이 붙은 버튼은 확실히 숨깁니다(.btn 의 display 가 이깁니다) */
-.btn[hidden]{ display:none; }
