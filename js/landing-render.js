@@ -1507,7 +1507,7 @@ window.LPRender = (function () {
 '.lp--collage .lp-nav__menu a{color:var(--clg-soft)}',
 '.lp--collage .lp-nav__menu a:hover{color:var(--clg-ink)}',
 '.lp--collage .lp-nav__cta{color:var(--clg-ink);border-bottom-color:var(--clg-line)}',
-'.lp .lp-hero--clg{padding:0 0 clamp(40px,6vw,86px);background:var(--clg-bg);color:var(--clg-ink)}',
+'.lp .lp-hero--clg{padding:0 0 clamp(26px,3.6vw,54px);background:var(--clg-bg);color:var(--clg-ink)}',
 '.lp-clg{display:grid;grid-template-columns:1fr;gap:clamp(24px,3.4vw,44px);padding-top:clamp(20px,3.4vw,48px)}',
 '@media (min-width:860px){.lp-clg{grid-template-columns:.88fr 1.12fr;gap:clamp(30px,4.8vw,72px);align-items:start;',
 '  padding-top:clamp(30px,5vw,74px)}}',
@@ -1633,13 +1633,13 @@ window.LPRender = (function () {
 '.lp-zzrow__name{margin-top:8px;font-family:var(--f-title);font-size:clamp(19px,2.1vw,25px);font-weight:650;letter-spacing:-.025em;line-height:1.4}',
 '.lp-zzrow__price{margin-top:8px;font-family:var(--f-accent);font-size:clamp(18px,2vw,23px);font-weight:650;color:var(--accent);letter-spacing:-.015em}',
 '.lp-zzrow__desc{margin-top:12px;font-size:14px;line-height:1.9;color:var(--muted);white-space:pre-line}',
-'.lp .lp-zzstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,20px);margin-top:clamp(20px,2.8vw,30px)}',
+'.lp .lp-zzstrip{display:grid;grid-template-columns:repeat(var(--zzcols,3),1fr);gap:clamp(10px,1.6vw,20px);margin-top:clamp(20px,2.8vw,30px)}',
 '.lp .lp-zzstrip__c{border-top:1.5px solid var(--ink);padding-top:14px}',
 '.lp-zzstrip__n{display:block;font-family:var(--f-accent);font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.1em}',
 '.lp-zzstrip__d{margin-top:8px;font-size:11.6px;font-weight:750;color:var(--muted);letter-spacing:.02em}',
 '.lp-zzstrip__t{margin-top:4px;font-size:14px;font-weight:650;line-height:1.45}',
 '.lp-zzstrip__x{margin-top:6px;font-size:12.4px;line-height:1.7;color:var(--muted)}',
-'@media (max-width:600px){.lp .lp-zzstrip{grid-template-columns:1fr;gap:0}',
+'@media (max-width:600px){.lp .lp-zzstrip{grid-template-columns:1fr!important;gap:0}',
 '  .lp .lp-zzstrip__c{border-top:0;border-left:1px solid var(--line);padding:0 0 14px 14px}',
 '  .lp .lp-zzstrip__c:first-child{border-top:0;padding-top:0}}',
 '.lp .lp-zzgal{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,14px)}',
@@ -2019,7 +2019,7 @@ window.LPRender = (function () {
     return '<section class="lp-sec lp-zzstep"><p class="lp-kicker">Schedule</p>' +
       '<h2 class="lp-h2">' + esc(p.timeline_title) + '</h2>' +
       (p.timeline_note ? '<p class="lp-body">' + nl2br(prose(p.timeline_note)) + '</p>' : '') +
-      '<div class="lp-zzstrip">' + p.timeline.map(function (t, i) {
+      '<div class="lp-zzstrip" style="--zzcols:' + Math.min(Math.max(p.timeline.length, 2), 4) + '">' + p.timeline.map(function (t, i) {
         return '<div class="lp-zzstrip__c"><span class="lp-zzstrip__n">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
           (t.d ? '<p class="lp-zzstrip__d">' + nl2br(t.d) + '</p>' : '') +
           (t.t ? '<p class="lp-zzstrip__t">' + nl2br(t.t) + '</p>' : '') +
@@ -2349,11 +2349,13 @@ window.LPRender = (function () {
     if (!p.quote.text) return '';
     if (layoutOf(p.theme) === 'review') return '';   /* 리뷰형은 히어로에 이미 크게 */
     var img = p.quote_image || p.trust_image || '';
+    var fromCuts = !img && p.photos && p.photos.length;
+    if (fromCuts) img = p.photos[0];
     var src = mediaUrl(img, opts) || assetUrl(p.theme, opts, p.example_photo);
     return '<section class="lp-sec lp-review"><p class="lp-kicker">Review</p>' +
       '<div class="lp-review__grid">' +
         '<figure class="lp-review__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' 이용 사진') + '" loading="lazy" />' +
-          '<figcaption>' + esc(img ? '실제 이용 사진' : '예시 사진') + '</figcaption></figure>' +
+          '<figcaption>' + esc((img && !fromCuts) ? '실제 이용 사진' : '예시 사진') + '</figcaption></figure>' +
         '<div class="lp-quote">' +
           '<span class="lp-quote-mark">“</span>' +
           '<p class="lp-quote-text">' + nl2br(prose(p.quote.text)) + '</p>' +
