@@ -5259,8 +5259,7 @@ window.LP_SAMPLES = {
   var cafe = set('cafe', 'collage', '웜 에스프레소 · 콜라주');
   if (cafe) {
     cafe.photos = [
-      'assets/lp/cafe-detail.jpg',
-      'https://images.pexels.com/photos/6154067/pexels-photo-6154067.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      'assets/lp/cafe-detail.jpg'
     ];
   }
   var noir = set('noir', 'collage', '누아르 샴페인 · 콜라주');
@@ -5316,8 +5315,23 @@ window.LP_SAMPLES = {
   set('nail', 'zigzag', '버건디 살롱 · 지그재그');
   set('pilates', 'zigzag', '크림 소나무 · 지그재그');
   set('flower', 'zigzag', '소프트 피치 · 지그재그');
-  set('atelier', 'zigzag', '아뜰리에 아이보리 · 지그재그');
-  set('sage', 'zigzag', '세이지 스파 · 지그재그');
+  var atelier = set('atelier', 'zigzag', '아뜰리에 아이보리 · 지그재그');
+  if (atelier) {
+    /* 원목 공방 컷 3장 — 사진 배치 변형에서는 갤러리 패치가 빠지므로 여기서 넘깁니다. */
+    atelier.photos = [
+      'https://images.pexels.com/photos/12277128/pexels-photo-12277128.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      'https://images.pexels.com/photos/11011890/pexels-photo-11011890.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      'https://images.pexels.com/photos/29546532/pexels-photo-29546532.jpeg?auto=compress&cs=tinysrgb&w=1000'
+    ];
+  }
+  var sage = set('sage', 'zigzag', '세이지 스파 · 지그재그');
+  if (sage) {
+    sage.photos = [
+      'https://images.pexels.com/photos/38470685/pexels-photo-38470685.jpeg?auto=compress&cs=tinysrgb&w=1600',
+      'https://images.pexels.com/photos/7011939/pexels-photo-7011939.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      'https://images.pexels.com/photos/8437013/pexels-photo-8437013.jpeg?auto=compress&cs=tinysrgb&w=1000'
+    ];
+  }
   set('academy', 'zigzag', '바이올렛 에이전시 · 지그재그');
   set('tax', 'zigzag', '네이비 & 골드 · 지그재그');
 })();
