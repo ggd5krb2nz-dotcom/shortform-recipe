@@ -163,6 +163,9 @@
 .sflp-cats{ display:flex; flex-wrap:wrap; gap:6px; }
 .sflp-menu-row{ display:grid; grid-template-columns:1fr 132px; gap:8px; margin-bottom:8px; }
 .sflp-menu-row .input{ padding:10px 12px; font-size:14px; }
+.sflp-menu-ex{ display:flex; align-items:center; gap:10px; justify-content:space-between; margin-bottom:10px;
+  padding:9px 12px; border:1px dashed rgba(182,130,94,.42); border-radius:10px; background:rgba(182,130,94,.06); }
+.sflp-menu-ex span{ font-size:11.8px; font-weight:750; letter-spacing:.01em; color:var(--violet-700); }
 .sflp-toggle{
   display:inline-flex; align-items:center; gap:8px; margin-top:10px;
   border:1px solid var(--line); background:#FFFFFF; border-radius:999px;

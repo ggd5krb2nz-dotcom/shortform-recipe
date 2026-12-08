@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>숏폼레시피 · 릴스 대행 | 잘 찍는 것부터, 터지는 구조까지</title>
-<meta name="description" content="타겟 후킹부터 대본·촬영표, 랜딩 연동까지. 완성된 릴스와 페이지를 대표님 계정으로 그대로 넘겨드립니다. 첫 상담 무료." />
+<title>숏폼레시피 · 릴스 + 랜딩 대행 | 99,000원부터, 기획부터 5일</title>
+<meta name="description" content="릴스 기획·편집부터 업종 맞춤 랜딩, 카톡 문의 동선까지 한 팀이 맡습니다. 초기 특가 99,000원부터, 기획부터 5일. 결제 전 무료 진단 1회." />
 <meta name="theme-color" content="#F8F6F2" />
-<meta property="og:title" content="숏폼레시피 · 릴스 대행" />
-<meta property="og:description" content="잘 찍는 것부터, 터지는 구조까지. 기획·촬영표·랜딩 연동·원본 인계까지 한 팀이 맡습니다." />
+<meta property="og:title" content="숏폼레시피 · 릴스 + 랜딩 대행" />
+<meta property="og:description" content="영상과 페이지를 같은 말로. 기획·편집·랜딩·문의 동선까지 한 번에, 99,000원부터." />
 <meta property="og:type" content="website" />
 <meta name="format-detection" content="telephone=no" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23171513'/%3E%3Crect x='7' y='9' width='18' height='14' rx='3' fill='%23F8F6F2'/%3E%3Cpath d='M9 9.6l3.2-3.1 1.4 1.4-3.1 3.1z' fill='%23F8F6F2'/%3E%3Cpath d='M14.6 17.6l4.4-2.6-4.4-2.6z' fill='%23171513'/%3E%3C/svg%3E" />
@@ -36,7 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
-h1,h2,h3,p,ul,ol,figure{margin:0}
+h1,h2,h3,p,ul,ol,li,figure,dl,dd,dt{margin:0}
 ul,ol{padding:0;list-style:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -67,10 +67,7 @@ ul,ol{padding:0;list-style:none}
 .lede{margin-top:18px;font-size:clamp(14.5px,1.6vw,16px);line-height:1.9;color:var(--muted);max-width:38em}
 .lede b{color:var(--ink-2);font-weight:700}
 .tiny{margin-top:18px;font-size:12px;line-height:1.75;color:var(--muted)}
-.tiny--right{text-align:right}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2)}
-.boot{padding:0 11px;border:1px solid var(--line);border-radius:999px;background:#fff;display:inline-flex;gap:7px;align-items:center;font-size:11px;font-weight:700;color:var(--muted)}
-.boot i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
 
 /* ── 헤더 ───────────────────────────────────────────────── */
 .top{position:sticky;top:0;z-index:50;backdrop-filter:saturate(140%) blur(14px);
@@ -92,15 +89,28 @@ ul,ol{padding:0;list-style:none}
 .hero{position:relative;padding:clamp(34px,5vw,64px) 0 clamp(40px,6vw,72px);overflow:hidden}
 .hero__grid{display:grid;gap:clamp(30px,5vw,56px);align-items:center}
 @media (min-width:960px){.hero__grid{grid-template-columns:1.02fr .98fr;gap:clamp(30px,4vw,64px)}}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6.2vw,60px);line-height:1.24;letter-spacing:-.045em;
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6.2vw,58px);line-height:1.24;letter-spacing:-.045em;
   margin-top:20px;text-wrap:balance}
 .hero h1 .hl{position:relative;white-space:nowrap}
 .hero h1 .hl::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.06em;height:.34em;background:var(--gold-soft);z-index:-1;border-radius:3px}
 .hero__lead{margin-top:22px;font-size:clamp(14.5px,1.7vw,16.5px);line-height:1.9;color:var(--muted);max-width:34em}
 .hero__lead b{color:var(--ink-2);font-weight:700}
-.hero .btns{margin-top:28px}
+.hero .btns{margin-top:26px}
 .hero__note{margin-top:16px;font-size:12.2px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .hero__note::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+
+/* 숫자 띠 — 첫 화면에서 가격·기간을 바로 */
+.nums{display:flex;flex-wrap:wrap;gap:0;margin-top:26px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.nums li{display:grid;gap:1px;padding:13px 20px 13px 0;min-width:104px}
+.nums li + li{padding-left:20px;border-left:1px solid var(--line)}
+.nums b{font-family:var(--serif);font-size:clamp(19px,2.5vw,24px);font-weight:500;letter-spacing:-.03em;color:var(--ink);line-height:1.25}
+.nums span{font-size:11.2px;color:var(--muted);letter-spacing:.01em}
+@media (max-width:420px){
+  .nums li{flex:1 1 50%;padding:11px 14px 11px 0}
+  .nums li + li{border-left:0;padding-left:0}
+  .nums li:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}
+  .nums li:nth-child(n+3){border-top:1px solid var(--line)}
+}
 
 /* 히어로 목업 */
 .art{position:relative;display:grid;grid-template-columns:44% 1fr;gap:clamp(8px,2vw,18px);align-items:center;min-height:0}
@@ -124,11 +134,11 @@ ul,ol{padding:0;list-style:none}
 .page__eb{font-size:clamp(7px,.85vw,8.4px);font-weight:800;letter-spacing:.18em;color:var(--gold-2)}
 .page__h{margin-top:8px;font-family:var(--serif);font-size:clamp(13px,1.9vw,20px);line-height:1.42;letter-spacing:-.03em}
 .page__l{margin-top:8px;font-size:clamp(8px,1vw,10px);line-height:1.6;color:var(--muted)}
-.page__btn{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:clamp(7.5px,.95vw,9.5px);font-weight:750}
-.page__rows{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
-.page__rows i{height:6px;border-radius:2px;background:var(--soft)}
-.page__rows i:nth-child(2){width:78%}
-.page__rows i:nth-child(3){width:52%}
+.page__price{display:grid;gap:4px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.page__price i{display:flex;justify-content:space-between;gap:6px;font-size:clamp(7.4px,.92vw,9px);color:var(--muted);font-style:normal}
+.page__price i b{color:var(--ink);font-style:normal;font-weight:700}
+.page__price i em{font-style:normal;color:var(--gold-2);font-weight:700}
+.page__btn{display:inline-flex;margin-top:9px;padding:6px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:clamp(7.5px,.95vw,9.5px);font-weight:750}
 .art__tag{position:absolute;z-index:2;left:0;bottom:-14px;background:#fff;border:1px solid var(--line);border-radius:999px;
   padding:7px 13px;font-size:10.5px;font-weight:750;color:var(--ink-2);box-shadow:0 8px 20px rgba(23,21,19,.07)}
 @media (max-width:959px){
@@ -139,21 +149,6 @@ ul,ol{padding:0;list-style:none}
   .reel__hook{font-size:15px}
   .page__h{font-size:12px}
 }
-
-/* ── 납품 구성 ──────────────────────────────────────────── */
-.deliver{background:var(--ink);color:#F8F6F2;border-radius:var(--radius);padding:clamp(24px,3.6vw,44px)}
-.deliver__head{display:flex;align-items:center;gap:12px;font-size:10.5px;font-weight:800;letter-spacing:.2em;color:rgba(248,246,242,.62)}
-.deliver__head .badge{margin-left:auto;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(182,130,94,.4);border-radius:999px;padding:4px 10px;font-size:10px}
-.deliver__grid{display:grid;gap:clamp(18px,3vw,34px);margin-top:clamp(18px,2.6vw,28px)}
-@media (min-width:900px){.deliver__grid{grid-template-columns:.86fr 1.14fr;align-items:start}}
-.deliver__t{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.2vw,32px);line-height:1.45;letter-spacing:-.035em;margin-top:14px}
-.deliver__t em{font-style:normal;color:var(--gold)}
-.deliver__list{display:grid;gap:2px}
-.deliver__list li{display:grid;grid-template-columns:minmax(96px,.42fr) 1fr;gap:14px;padding:14px 0;border-bottom:1px solid rgba(248,246,242,.12);align-items:baseline}
-.deliver__list li:last-child{border-bottom:0}
-.deliver__list b{font-size:13.5px;font-weight:750;letter-spacing:-.01em;color:var(--gold)}
-.deliver__list span{font-size:13.2px;line-height:1.7;color:rgba(248,246,242,.74)}
-@media (max-width:560px){.deliver__list li{grid-template-columns:1fr;gap:3px}}
 
 /* ── 걱정 → 해법 ────────────────────────────────────────── */
 .prb{margin-top:clamp(26px,4vw,44px);border-top:1px solid var(--ink)}
@@ -190,6 +185,31 @@ ul,ol{padding:0;list-style:none}
 .ask__a{margin-top:10px;font-size:13px;line-height:1.9;color:var(--muted)}
 .ask__foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11.4px;line-height:1.7;color:var(--muted)}
 
+/* ── 업종 필터 + 사례 ───────────────────────────────────── */
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:clamp(22px,3vw,30px);padding-bottom:6px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font-size:12.6px;font-weight:700;letter-spacing:-.01em;color:var(--muted);cursor:pointer;transition:all .16s}
+.chip:hover{border-color:rgba(23,21,19,.34);color:var(--ink)}
+.chip.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cases{display:grid;gap:12px;margin-top:18px}
+@media (min-width:700px){.cases{grid-template-columns:1fr 1fr;gap:14px}}
+@media (min-width:1040px){.cases{grid-template-columns:repeat(3,1fr)}}
+.case{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,2.4vw,24px);border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+.case:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(182,130,94,.45)}
+.case__top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.case__tag{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2)}
+.case__site{font-size:10px;color:var(--muted);letter-spacing:.02em}
+.case__t{font-family:var(--serif);font-size:clamp(16px,1.9vw,18.5px);font-weight:500;line-height:1.5;letter-spacing:-.03em}
+.case__rows{display:grid;gap:0;margin-top:2px}
+.case__rows > div{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.case__rows dt{font-size:9.8px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.case__rows dd{font-size:12.6px;line-height:1.7;color:var(--ink-2)}
+.case__rows > div:last-child dd{color:var(--gold-2);font-weight:700}
+.case[hidden]{display:none}
+
 /* ── 요청 → 반영 전/후 ──────────────────────────────────── */
 .cmp{margin-top:clamp(26px,4vw,40px)}
 .cmp__chat{display:grid;gap:12px;max-width:640px}
@@ -219,59 +239,82 @@ ul,ol{padding:0;list-style:none}
 .cmp__lines li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:12.4px;line-height:1.7;color:var(--muted)}
 .cmp__lines li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:9px}
 
-/* ── 제작 예시 ──────────────────────────────────────────── */
-.work{display:grid;gap:16px;margin-top:clamp(26px,4vw,40px)}
-@media (min-width:780px){.work{grid-template-columns:repeat(3,1fr)}}
-.work__card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
-  transition:transform .18s ease,box-shadow .18s ease}
-.work__card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.work__shot{padding:16px 16px 0;background:linear-gradient(180deg,var(--soft),transparent)}
-.work__frame{background:#fff;border:1px solid var(--line);border-radius:8px 8px 0 0;padding:12px 14px 16px;min-height:190px;display:grid;align-content:start;gap:7px}
-.work__bar{display:flex;gap:4px;align-items:center;font-size:7.6px;letter-spacing:.04em;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--line)}
-.work__bar i{width:5px;height:5px;border-radius:50%;background:var(--soft-2)}
-.work__bar span{margin-left:auto}
-.work__eb{font-size:7.8px;font-weight:800;letter-spacing:.18em;color:var(--gold-2);margin-top:6px}
-.work__h{font-family:var(--serif);font-size:15px;line-height:1.45;letter-spacing:-.03em}
-.work__l{font-size:9.6px;line-height:1.6;color:var(--muted)}
-.work__rows{display:grid;gap:5px;margin-top:4px}
-.work__rows i{height:5px;border-radius:2px;background:var(--soft)}
-.work__rows i:nth-child(2){width:82%}
-.work__rows i:nth-child(3){width:58%}
-.work__body{padding:16px;display:grid;gap:4px}
-.work__tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold-2);text-transform:uppercase}
-.work__t{font-size:14.5px;font-weight:750;letter-spacing:-.02em}
-.work__d{font-size:12.4px;line-height:1.7;color:var(--muted)}
+/* ── 4단계 한 번에 ─────────────────────────────────────── */
+.flow{display:grid;gap:clamp(18px,3vw,28px);margin-top:clamp(26px,4vw,40px)}
+@media (min-width:900px){.flow{grid-template-columns:1.25fr .75fr;align-items:start}}
+.flow__list{display:grid;gap:0;border-top:1px solid var(--ink)}
+.flow__step{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:clamp(16px,2.2vw,22px) 0;border-bottom:1px solid var(--line)}
+.flow__no{font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:var(--gold-2);padding-top:4px}
+.flow__t{font-family:var(--serif);font-size:clamp(17px,2vw,20px);font-weight:500;letter-spacing:-.03em;line-height:1.45}
+.flow__d{margin-top:6px;font-size:13.2px;line-height:1.8;color:var(--muted)}
+.flow__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.flow__meta span{font-size:10.8px;font-weight:700;letter-spacing:.01em;color:var(--gold-2);
+  border:1px solid rgba(182,130,94,.4);border-radius:999px;padding:3px 9px}
+.flow__note{background:var(--ink);color:#F8F6F2;border-radius:var(--radius);padding:clamp(22px,3vw,30px)}
+.flow__note .k{font-size:10px;font-weight:800;letter-spacing:.2em;color:rgba(248,246,242,.6)}
+.flow__note h3{margin-top:12px;font-family:var(--serif);font-size:clamp(18px,2.2vw,22px);font-weight:400;line-height:1.5;letter-spacing:-.03em}
+.flow__note h3 em{font-style:normal;color:var(--gold)}
+.flow__note p{margin-top:12px;font-size:12.8px;line-height:1.85;color:rgba(248,246,242,.72)}
+.flow__note ul{margin-top:14px;display:grid;gap:7px}
+.flow__note li{display:grid;grid-template-columns:14px 1fr;gap:8px;font-size:12.4px;line-height:1.7;color:rgba(248,246,242,.8)}
+.flow__note li::before{content:"✓";color:var(--gold);font-weight:800;font-size:11px}
 
-/* ── 옵션 ───────────────────────────────────────────────── */
-.opts{display:grid;gap:14px;margin-top:clamp(26px,4vw,40px)}
-@media (min-width:820px){.opts{grid-template-columns:repeat(3,1fr);align-items:stretch}}
-.opt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,2.4vw,26px);
-  display:flex;flex-direction:column}
-.opt--pick{border-color:rgba(182,130,94,.6);box-shadow:var(--shadow)}
-.opt__pick{position:absolute;top:-1px;right:18px;background:var(--gold);color:#171513;font-size:10px;font-weight:800;
+/* ── 비교 3단 (시간·관리·비용) ─────────────────────────── */
+.cmp3{margin-top:clamp(26px,4vw,40px);border-top:1px solid var(--ink)}
+.cmp3__row{display:grid;grid-template-columns:1fr;gap:8px;padding:18px 0;border-bottom:1px solid var(--line)}
+.cmp3__row--head{display:none}
+@media (min-width:820px){
+  .cmp3__row{grid-template-columns:.9fr 1.15fr 1.15fr;gap:24px;align-items:start;padding:20px 0}
+  .cmp3__row--head{display:grid;padding:12px 0 12px 0;border-bottom:1px solid var(--line)}
+  .cmp3__row--head span{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .cmp3__row--head span:last-child{color:var(--gold-2)}
+}
+.cmp3__k{font-family:var(--serif);font-size:clamp(16px,1.9vw,19px);font-weight:500;letter-spacing:-.02em;line-height:1.45}
+.cmp3__k span{display:block;margin-top:3px;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.cmp3__cell{position:relative;padding-left:58px;font-size:13px;line-height:1.8;color:var(--muted)}
+.cmp3__cell::before{position:absolute;left:0;top:1px;font-size:9.6px;font-weight:800;letter-spacing:.1em}
+.cmp3__cell--old::before{content:"따로";color:var(--muted);opacity:.8}
+.cmp3__cell--new::before{content:"한 팀";color:var(--gold-2)}
+.cmp3__cell--new{color:var(--ink-2);font-weight:600}
+@media (min-width:820px){
+  .cmp3__cell{padding-left:0}
+  .cmp3__cell::before{display:none}
+}
+
+/* ── 패키지 ─────────────────────────────────────────────── */
+.pkgs{display:grid;gap:14px;margin-top:clamp(26px,4vw,40px)}
+@media (min-width:860px){.pkgs{grid-template-columns:repeat(3,1fr);align-items:stretch}}
+.pkg{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:clamp(20px,2.4vw,26px);display:flex;flex-direction:column}
+.pkg--pick{border-color:rgba(182,130,94,.6);box-shadow:var(--shadow)}
+.pkg__pick{position:absolute;top:-1px;right:18px;background:var(--gold);color:#171513;font-size:10px;font-weight:800;
   letter-spacing:.1em;padding:5px 10px;border-radius:0 0 6px 6px}
-.opt__k{font-size:10.4px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.opt__name{margin-top:10px;font-family:var(--serif);font-size:clamp(19px,2.3vw,23px);font-weight:500;line-height:1.45;letter-spacing:-.03em}
-.opt__desc{margin-top:8px;font-size:12.8px;line-height:1.75;color:var(--muted)}
-.opt__price{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--serif);font-size:16.5px;color:var(--gold-2);letter-spacing:-.02em}
-.opt__price small{display:block;font-family:var(--sans);font-size:11.4px;color:var(--muted);letter-spacing:0;margin-top:3px}
-.opt__list{margin-top:16px;display:grid;gap:9px;font-size:12.7px;line-height:1.6}
-.opt__list li{display:grid;grid-template-columns:14px 1fr;gap:8px}
-.opt__list li::before{content:"✓";color:var(--gold-2);font-weight:800;font-size:11px;line-height:1.7}
-.opt__list li.off{color:var(--muted);opacity:.55}
-.opt__list li.off::before{content:"–";color:var(--muted)}
-.opt__btn{margin-top:auto;padding-top:20px}
-.opt__btn .btn{width:100%;min-height:44px;font-size:13px}
-.opts__note{margin-top:20px;display:grid;gap:6px;font-size:12px;line-height:1.8;color:var(--muted)}
-.opts__note b{color:var(--ink-2)}
+.pkg__k{display:flex;align-items:center;gap:8px;font-size:10.4px;font-weight:800;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.pkg__k b{font-weight:800;color:var(--gold-2);letter-spacing:.06em;font-size:9.6px;border:1px solid rgba(182,130,94,.45);border-radius:999px;padding:2px 7px}
+.pkg__name{margin-top:12px;font-family:var(--serif);font-size:clamp(19px,2.3vw,23px);font-weight:500;line-height:1.45;letter-spacing:-.03em}
+.pkg__desc{margin-top:7px;font-size:12.8px;line-height:1.75;color:var(--muted)}
+.pkg__price{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+.pkg__price b{font-family:var(--serif);font-size:clamp(26px,3.4vw,32px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.pkg__price small{display:block;margin-top:6px;font-size:11.4px;color:var(--muted);letter-spacing:0}
+.pkg__price small s{color:var(--muted);opacity:.75}
+.pkg__list{margin-top:16px;display:grid;gap:9px;font-size:12.7px;line-height:1.6}
+.pkg__list li{display:grid;grid-template-columns:14px 1fr;gap:8px}
+.pkg__list li::before{content:"✓";color:var(--gold-2);font-weight:800;font-size:11px;line-height:1.7}
+.pkg__list li.off{color:var(--muted);opacity:.55}
+.pkg__list li.off::before{content:"–";color:var(--muted)}
+.pkg__btn{margin-top:auto;padding-top:20px}
+.pkg__btn .btn{width:100%;min-height:46px;font-size:13px}
+.pkgs__note{margin-top:22px;display:grid;gap:7px;font-size:12px;line-height:1.8;color:var(--muted);max-width:52em}
+.pkgs__note b{color:var(--ink-2)}
+.pkgs__note .warn{color:var(--ink-2);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:11px 14px;line-height:1.75}
 
-/* ── 진행 순서 ──────────────────────────────────────────── */
+/* ── 진행 일정 ──────────────────────────────────────────── */
 .steps{display:grid;gap:2px;margin-top:clamp(26px,4vw,40px);border-top:1px solid var(--ink)}
-.step{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:clamp(18px,2.4vw,24px) 0;border-bottom:1px solid var(--line);align-items:start}
-@media (min-width:820px){.step{grid-template-columns:64px 1.05fr 1fr;gap:24px;align-items:center}}
-.step__no{font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:var(--gold-2);padding-top:2px}
-.step__t{font-family:var(--serif);font-size:clamp(17px,2.1vw,21px);font-weight:500;letter-spacing:-.03em;line-height:1.45}
-.step__d{font-size:13.2px;line-height:1.8;color:var(--muted);margin-top:4px}
+.step{display:grid;grid-template-columns:60px 1fr;gap:14px;padding:clamp(16px,2.2vw,22px) 0;border-bottom:1px solid var(--line);align-items:start}
+@media (min-width:820px){.step{grid-template-columns:76px 1.05fr 1fr;gap:24px;align-items:center}}
+.step__d0{font-family:var(--serif);font-size:11.5px;letter-spacing:.04em;color:var(--gold-2);padding-top:3px;white-space:nowrap}
+.step__t{font-family:var(--serif);font-size:clamp(16.5px,2vw,20px);font-weight:500;letter-spacing:-.03em;line-height:1.45}
+.step__d{font-size:13px;line-height:1.8;color:var(--muted);margin-top:4px}
 @media (min-width:820px){.step__d{margin-top:0}}
 .step__meta{grid-column:2;font-size:11.4px;letter-spacing:.02em;color:var(--gold-2);margin-top:2px}
 @media (min-width:820px){.step__meta{grid-column:3;text-align:right;margin:0}}
@@ -328,10 +371,10 @@ ul,ol{padding:0;list-style:none}
       <span class="brand__txt">숏폼레시피<em>SHORTFORM RECIPE</em></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="#problems">문제와 해결</a>
-      <a href="#process">제작 과정</a>
-      <a href="#work">제작 예시</a>
-      <a href="#options">옵션·비용</a>
+      <a href="#cases">업종 예시</a>
+      <a href="#flow">진행 방식</a>
+      <a href="#compare">비교</a>
+      <a href="#packages">패키지·가격</a>
       <a href="#faq">자주 묻는 질문</a>
     </nav>
     <a class="btn btn--dark btn--sm top__cta" href="#contact">상담 문의</a>
@@ -345,17 +388,22 @@ ul,ol{padding:0;list-style:none}
     <div class="wrap">
       <div class="hero__grid">
         <div>
-          <p class="eyebrow">릴스 대행 · SHORTFORM RECIPE</p>
-          <h1>잘 찍는 것부터,<br><span class="hl">터지는 구조까지.</span></h1>
+          <p class="eyebrow">릴스 + 랜딩 한 팀 · SHORTFORM RECIPE</p>
+          <h1>숏폼만, 랜딩만<br><span class="hl">따로 맡기지 마세요.</span></h1>
           <p class="hero__lead">
-            타겟 후킹부터 대본·촬영표, 랜딩 연동까지.<br>
-            완성된 릴스와 페이지를 <b>대표님 계정으로 그대로</b> 넘겨드립니다.
+            기획·대본·편집·업종 맞춤 랜딩·문의 동선까지 한 번에.<br>
+            영상 첫 문장과 페이지 첫 문장을 <b>같은 말로</b> 잇습니다.
           </p>
+          <ul class="nums">
+            <li><b>99,000원~</b><span>초기 특가 · 랜딩 1장</span></li>
+            <li><b>5일</b><span>기획부터 납품까지</span></li>
+            <li><b>19업종</b><span>숏폼 + 랜딩 한 번에</span></li>
+          </ul>
           <div class="btns">
-            <a class="btn btn--gold" href="#contact">상담 문의하기</a>
-            <a class="btn btn--ghost" href="#work">제작 예시 보기</a>
+            <a class="btn btn--gold" href="#packages">패키지 · 가격 보기</a>
+            <a class="btn btn--ghost" href="#contact">상담 문의하기</a>
           </div>
-          <p class="hero__note">첫 상담은 무료입니다 · 최근 릴스 한 편만 있으면 됩니다</p>
+          <p class="hero__note">결제 전 무료 진단 1회 · 최근 릴스 한 편만 있으면 됩니다</p>
         </div>
 
         <div class="art" aria-hidden="true">
@@ -372,33 +420,22 @@ ul,ol{padding:0;list-style:none}
             <div class="page__hero">
               <p class="page__eb">CAFE · NEW MENU</p>
               <p class="page__h">문의가 끊긴 이유는<br>마지막 3초에 있습니다.</p>
-              <p class="page__l">영상이 데려온 손님이<br>머무는 한 장.</p>
-              <span class="page__btn">상담 문의 →</span>
+              <div class="page__price">
+                <i><b>01 신메뉴</b><em>9,000원</em></i>
+                <i><b>02 세트</b><em>13,000원</em></i>
+                <i><b>03 예약</b><em>문의</em></i>
+              </div>
+              <span class="page__btn">예약하기 →</span>
             </div>
-            <div class="page__rows"><i></i><i></i><i></i></div>
           </div>
-          <span class="art__tag">릴스 → 랜딩, 한 흐름으로</span>
-        </div>
-      </div>
-
-      <!-- 납품 구성 -->
-      <div class="deliver" style="margin-top:clamp(34px,5vw,60px)">
-        <div class="deliver__head"><span>REEL PROJECT</span><span class="badge">납품 구성</span></div>
-        <div class="deliver__grid">
-          <p class="deliver__t">대표님의 릴스와 페이지,<br><em>완성되었습니다.</em></p>
-          <ul class="deliver__list">
-            <li><b>타겟 후킹</b><span>11개 업종 330선에서 고른 첫 3초</span></li>
-            <li><b>대본 · 촬영표</b><span>장면·자막·촬영 순서까지 한 장으로</span></li>
-            <li><b>랜딩 연동</b><span>영상과 같은 말로 잇는 페이지 한 장</span></li>
-            <li><b>원본 · 계정</b><span>처음부터 대표님 명의, 그대로 인계</span></li>
-          </ul>
+          <span class="art__tag">릴스 → 랜딩 → 문의, 한 흐름으로</span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 문제와 해결 -->
-  <section class="sec" id="problems">
+  <section class="sec" id="problems" style="padding-top:0">
     <div class="wrap">
       <div class="sec__head">
         <p class="kicker">Problem</p>
@@ -424,7 +461,7 @@ ul,ol{padding:0;list-style:none}
             <h3 class="prb__q">조회수만 오르고,<br>문의가 안 온다면.</h3>
             <p class="prb__d">영상은 잘 나왔는데 손님은 그대로입니다.<br>어디를 고쳐야 하는지도 모르겠습니다.</p>
             <p class="prb__fix">숏폼레시피는 조회수가 아니라<br>문의로 끝냅니다.</p>
-            <p class="prb__step"><b>01</b><span>릴스 → 랜딩 한 흐름</span><em>영상 마지막 3초에 랜딩을 걸고, 첫 화면에서 바로 문의를 받습니다.</em></p>
+            <p class="prb__step"><b>01</b><span>릴스 → 랜딩 한 흐름</span><em>영상 마지막 3초에 랜딩을 걸고, 첫 화면에서 바로 문의·예약을 받습니다.</em></p>
             <p class="prb__step"><b>02</b><span>같은 말로 잇기</span><em>영상 첫 문장과 랜딩 첫 문장을 같은 말로 맞춥니다. 넘어와도 말이 끊기지 않게요.</em></p>
             <p class="prb__note">조회수는 퍼포먼스, 문의는 설계입니다.<br>영상과 페이지를 한 팀이 만들면 중간에서 말이 새지 않습니다.</p>
           </div>
@@ -470,6 +507,112 @@ ul,ol{padding:0;list-style:none}
           </aside>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 업종 예시 -->
+  <section class="sec" id="cases" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Industry</p>
+        <h2 class="h2">우리 업종은<br>어디가 달라지는지 먼저 보세요.</h2>
+        <p class="lede">업종을 고르면 그 업종의 예시만 보여 드립니다.<br>아래는 업종별 적용 예시 시나리오입니다.</p>
+      </div>
+
+      <div class="chips" role="group" aria-label="업종 필터">
+        <button type="button" class="chip is-on" data-cat="all">전체</button>
+        <button type="button" class="chip" data-cat="cafe">카페·베이커리</button>
+        <button type="button" class="chip" data-cat="beauty">뷰티·네일</button>
+        <button type="button" class="chip" data-cat="clinic">병원·의원</button>
+        <button type="button" class="chip" data-cat="pro">전문직</button>
+        <button type="button" class="chip" data-cat="interior">인테리어·시공</button>
+        <button type="button" class="chip" data-cat="fitness">운동·필라테스</button>
+        <button type="button" class="chip" data-cat="edu">교육·클래스</button>
+        <button type="button" class="chip" data-cat="car">중고차·수출</button>
+      </div>
+
+      <div class="cases" id="case-list">
+        <article class="case" data-cat="cafe">
+          <div class="case__top"><span class="case__tag">카페 · 베이커리</span><span class="case__site">songjeong.cafe</span></div>
+          <h3 class="case__t">신메뉴 릴스는 저장만 되고, 방문으로 이어지지 않던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>릴스는 반응이 오는데, 매장에 오는 손님은 그대로였어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>메뉴와 위치는 프로필 링크의 블로그에서 찾게 했어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>첫 3초에 이번 주 신메뉴 하나, 랜딩 첫 화면에 메뉴·위치·여는 시간을 한 번에.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="beauty">
+          <div class="case__top"><span class="case__tag">뷰티 · 네일</span><span class="case__site">sonkkeut.nail</span></div>
+          <h3 class="case__t">가격 문의 DM만 반복되고, 예약까지 가지 않던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>같은 가격 질문에 매번 답하고, 예약은 손님이 한 번 더 물어야 했어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>시술 사진은 피드에, 가격은 DM으로 하나씩 알려 줬어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>시술 메뉴를 01·02 번호와 가격으로 정리하고, 예약 버튼을 화면마다 고정.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="clinic">
+          <div class="case__top"><span class="case__tag">병원 · 의원</span><span class="case__site">clinic.first-visit</span></div>
+          <h3 class="case__t">처음 오는 환자가 무엇부터 해야 할지 몰라 전화하던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>첫 방문 문의가 하루에도 몇 통, 같은 설명을 반복했어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>진료 안내는 전화로만, 페이지는 병원 소개뿐이었어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>첫 방문 순서와 준비물을 페이지에, 예약·전화 버튼을 한 화면에.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="pro">
+          <div class="case__top"><span class="case__tag">전문직 · 상담</span><span class="case__site">office.consult</span></div>
+          <h3 class="case__t">상담 문의가 와도 사건이 맞는지 확인하느라 시간이 걸리던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>문의는 오는데, 상담 전에 확인할 것이 많아 왕복이 길었어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>업무 분야는 블로그 글 목록으로만 보여 줬어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>상담 전에 확인할 것과 비용 기준을 먼저, 문의 폼에는 사건 한 줄만 받게.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="interior">
+          <div class="case__top"><span class="case__tag">인테리어 · 시공</span><span class="case__site">interior.remodel</span></div>
+          <h3 class="case__t">견적 문의가 와도 범위가 달라 다시 묻던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>상담을 잡아도 범위가 매번 달라 견적을 두세 번 다시 썼어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>시공 사진만 올리고, 금액은 상담 자리에서 처음 알려 줬어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>공사 항목별 기준 금액과 진행 순서를 먼저, 상담은 범위 확인부터.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="fitness">
+          <div class="case__top"><span class="case__tag">운동 · 필라테스</span><span class="case__site">sum.pilates</span></div>
+          <h3 class="case__t">체험 수업 문의가 주말에만 몰리던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>평일 저녁 자리는 비는데, 문의는 주말에만 들어왔어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>시간표는 카톡으로 캡처해 보내고, 신청은 DM으로 받았어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>수업 시간과 가격을 페이지에, 체험 신청 버튼을 하단에 고정.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="edu">
+          <div class="case__top"><span class="case__tag">교육 · 클래스</span><span class="case__site">class.4weeks</span></div>
+          <h3 class="case__t">수강료를 묻는 DM에 같은 답을 쓰던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>과정이 여러 개라, 상담마다 처음부터 설명했어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>커리큘럼은 블로그, 신청은 DM으로 따로 받았어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>과정별 수강료와 4주 흐름을 한 장에, 신청은 한 번에.</dd></div>
+          </dl>
+        </article>
+
+        <article class="case" data-cat="car">
+          <div class="case__top"><span class="case__tag">중고차 · 수출</span><span class="case__site">export.car</span></div>
+          <h3 class="case__t">사진과 실물이 다를까 봐 문의 전에 망설여지던 곳</h3>
+          <dl class="case__rows">
+            <div><dt>진행 전 고민</dt><dd>문의가 와도 “실물은 어때요?”라는 질문부터 돌아왔어요.</dd></div>
+            <div><dt>기존 방식과 비교</dt><dd>매물 사진은 일부만, 이력은 문의해야 알려 줬어요.</dd></div>
+            <div><dt>바뀐 점</dt><dd>전면·측면·계기판·엔진룸 4컷과 이력을 먼저, 문의는 매물 단위로.</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="tiny">업종별 적용 예시 시나리오입니다. 실제 고객 후기가 아니며, 결과는 업종·소재·응대에 따라 다릅니다.</p>
     </div>
   </section>
 
@@ -532,182 +675,202 @@ ul,ol{padding:0;list-style:none}
     </div>
   </section>
 
-  <!-- 제작 예시 -->
-  <section class="sec" id="work" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Work</p>
-        <h2 class="h2">이런 릴스와 페이지를 만듭니다.</h2>
-        <p class="lede">영상 첫 문장과 랜딩 첫 문장을 같은 말로 맞추는 게 기본입니다.<br>아래는 업종별 예시 시안입니다.</p>
-      </div>
-
-      <div class="work">
-        <article class="work__card">
-          <div class="work__shot">
-            <div class="work__frame">
-              <div class="work__bar"><i></i><i></i><i></i><span>songjeong.cafe</span></div>
-              <p class="work__eb">CAFE · NEW MENU</p>
-              <p class="work__h">여름 신메뉴,<br>사진보다 먼저 오는 냄새</p>
-              <p class="work__l">매일 아침 굽는 빵과 함께, 이번 주 신메뉴를 소개합니다.</p>
-              <div class="work__rows"><i></i><i></i><i></i></div>
-            </div>
-          </div>
-          <div class="work__body">
-            <p class="work__tag">릴스 + 랜딩</p>
-            <p class="work__t">카페 · 신메뉴 캠페인</p>
-            <p class="work__d">첫 3초에 냄새를 상상하게 만들고, 랜딩에서 메뉴와 위치로 이어 줍니다.</p>
-          </div>
-        </article>
-
-        <article class="work__card">
-          <div class="work__shot">
-            <div class="work__frame">
-              <div class="work__bar"><i></i><i></i><i></i><span>clinic.first-visit</span></div>
-              <p class="work__eb">CLINIC · FIRST VISIT</p>
-              <p class="work__h">처음 오는 날,<br>덜 긴장하셔도 됩니다</p>
-              <p class="work__l">접수부터 진료, 귀가까지 순서대로 안내해 드립니다.</p>
-              <div class="work__rows"><i></i><i></i><i></i></div>
-            </div>
-          </div>
-          <div class="work__body">
-            <p class="work__tag">릴스 + 랜딩</p>
-            <p class="work__t">피부과 · 첫 방문 안내</p>
-            <p class="work__d">긴장을 먼저 알아주는 첫 문장, 방문 순서를 담은 페이지로 이어 줍니다.</p>
-          </div>
-        </article>
-
-        <article class="work__card">
-          <div class="work__shot">
-            <div class="work__frame">
-              <div class="work__bar"><i></i><i></i><i></i><span>export.car</span></div>
-              <p class="work__eb">EXPORT · USED CAR</p>
-              <p class="work__h">사진 네 장으로<br>먼저 확인하세요</p>
-              <p class="work__l">전면·측면·계기판·엔진룸을 같은 날 찍어 그대로 보여 드립니다.</p>
-              <div class="work__rows"><i></i><i></i><i></i></div>
-            </div>
-          </div>
-          <div class="work__body">
-            <p class="work__tag">릴스 + 랜딩</p>
-            <p class="work__t">중고차 수출 · 매물 소개</p>
-            <p class="work__d">의심을 줄이는 첫 문장, 매물 사진과 문의로 이어지는 페이지.</p>
-          </div>
-        </article>
-      </div>
-      <p class="tiny">업종별 예시 시안입니다. 실제 작업물은 대표님 업종과 소재에 맞춰 새로 만듭니다.</p>
-    </div>
-  </section>
-
-  <!-- 옵션 -->
-  <section class="sec" id="options" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Option</p>
-        <h2 class="h2">어디까지 맡기실 건가요.</h2>
-        <p class="lede">가격은 범위에 따라 달라집니다.<br>상담에서 범위를 확인한 뒤, 항목별로 나눠 한 장에 정리해 드려요.</p>
-      </div>
-
-      <div class="opts">
-        <article class="opt">
-          <p class="opt__k">Monthly</p>
-          <h3 class="opt__name">월간 릴스 패키지</h3>
-          <p class="opt__desc">매달 올리는 릴스, 기획부터 편집까지.</p>
-          <p class="opt__price">상담 후 맞춤 견적<small>편수와 촬영 일수에 따라 달라집니다</small></p>
-          <ul class="opt__list">
-            <li>타겟 후킹 · 대본 · 촬영표</li>
-            <li>촬영 · 자막 · 컷 편집</li>
-            <li>원본 파일 전달</li>
-            <li>업로드 문구 · 해시태그 정리</li>
-            <li>첫 달 반응 보고 3초 보정 1회</li>
-          </ul>
-          <div class="opt__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 옵션으로 상담</a></div>
-        </article>
-
-        <article class="opt opt--pick">
-          <span class="opt__pick">추천</span>
-          <p class="opt__k">Monthly + Landing</p>
-          <h3 class="opt__name">릴스 + 랜딩 올인원</h3>
-          <p class="opt__desc">영상이 데려온 손님이 머물 페이지까지.</p>
-          <p class="opt__price">상담 후 맞춤 견적<small>월간 릴스 패키지 전체 포함</small></p>
-          <ul class="opt__list">
-            <li>월간 릴스 패키지 전체 포함</li>
-            <li>랜딩페이지 1장 (PC · 모바일)</li>
-            <li>영상·랜딩 첫 문장 맞추기</li>
-            <li>문의 폼 · 카톡·인스타 연결</li>
-            <li>랜딩 소스 · 계정 인계</li>
-            <li>첫 달 반응 보고 3초 보정 1회</li>
-          </ul>
-          <div class="opt__btn"><a class="btn btn--gold btn--sm" href="#contact">이 옵션으로 상담</a></div>
-        </article>
-
-        <article class="opt">
-          <p class="opt__k">Custom</p>
-          <h3 class="opt__name">맞춤 프로젝트</h3>
-          <p class="opt__desc">채널이 여럿이거나, 브랜드 단위로 맡기실 때.</p>
-          <p class="opt__price">상담 후 맞춤 견적<small>범위와 일정을 먼저 정리해 드립니다</small></p>
-          <ul class="opt__list">
-            <li>브랜드 · 캠페인 단위 기획</li>
-            <li>릴스 · 쇼츠 · 채널별 편집본</li>
-            <li>11개 업종 330선 구조 적용</li>
-            <li>월 1회 성과 리포트</li>
-            <li>소스 · 계정 인계 문서</li>
-            <li>필요하면 외주 편집·촬영 연결</li>
-          </ul>
-          <div class="opt__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 옵션으로 상담</a></div>
-        </article>
-      </div>
-
-      <div class="opts__note">
-        <p><b>필수 장기 약정은 없습니다.</b> 편수 단위로 시작하시고, 맞으면 늘리시면 됩니다.</p>
-        <p>원본·업로드 계정·랜딩 소스는 처음부터 대표님 명의입니다.</p>
-        <p>광고비와 외부 서비스 이용료는 제작비에 포함되지 않습니다. 견적서에 따로 적어 드려요.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 진행 순서 -->
+  <!-- 4단계 한 번에 -->
   <section class="sec" id="flow" style="padding-top:0">
     <div class="wrap">
       <div class="sec__head">
-        <p class="kicker">Process</p>
-        <h2 class="h2">상담하고, 첫 3초를 정하고,<br>인계까지.</h2>
-        <p class="lede">상담에서 견적까지 보통 2주, 촬영 뒤 1주면 첫 편이 나옵니다.</p>
+        <p class="kicker">One team</p>
+        <h2 class="h2">따로 알아볼 필요 없이,<br>네 단계를 한 번에.</h2>
+        <p class="lede">영상은 A, 페이지는 B, 문의 동선은 또 따로.<br>그 사이에서 말이 새는 걸 막는 게 저희 일입니다.</p>
+      </div>
+
+      <div class="flow">
+        <ol class="flow__list">
+          <li class="flow__step">
+            <span class="flow__no">01</span>
+            <div>
+              <h3 class="flow__t">후킹·대본 설계</h3>
+              <p class="flow__d">후킹 330선(11업종 × 30상황)에서 우리 업종 구조를 고르고, 15초 5단계(멈춤→공감→반전→증거→행동) 대본과 촬영표를 먼저 보여 드립니다.</p>
+              <div class="flow__meta"><span>후킹 3안 → 택1</span><span>촬영표 1장</span></div>
+            </div>
+          </li>
+          <li class="flow__step">
+            <span class="flow__no">02</span>
+            <div>
+              <h3 class="flow__t">숏폼 편집</h3>
+              <p class="flow__d">자막·컷·BGM까지. 1초 컷이 필요한 구간과 자막이 읽히는 속도를 계산해 편집합니다.</p>
+              <div class="flow__meta"><span>세로 1080×1920</span><span>릴스·쇼츠·틱톡 한 벌</span></div>
+            </div>
+          </li>
+          <li class="flow__step">
+            <span class="flow__no">03</span>
+            <div>
+              <h3 class="flow__t">업종 맞춤 랜딩</h3>
+              <p class="flow__d">19업종 시안에서 색·폰트·사진 배치를 고르고, 메뉴·약속·FAQ·오시는 길 네 블록을 채웁니다.</p>
+              <div class="flow__meta"><span>모바일 우선</span><span>PC 반응형</span></div>
+            </div>
+          </li>
+          <li class="flow__step">
+            <span class="flow__no">04</span>
+            <div>
+              <h3 class="flow__t">카톡·문의 동선 연결</h3>
+              <p class="flow__d">카톡·전화·문의 폼을 한 화면에. 어디서 눌러도 예약·문의로 이어지게 붙입니다.</p>
+              <div class="flow__meta"><span>버튼 위치</span><span>문의 문구까지</span></div>
+            </div>
+          </li>
+        </ol>
+
+        <aside class="flow__note">
+          <p class="k">Setting</p>
+          <h3>호스팅·도메인,<br><em>새로 살 필요 없습니다.</em></h3>
+          <p>페이지는 한 장짜리 HTML로 넘겨드립니다.<br>지금 쓰는 호스팅이나 무료 정적 호스팅에 올리는 방법까지 안내합니다.</p>
+          <ul>
+            <li>서버·DB 세팅이 필요한 기능은 넣지 않습니다</li>
+            <li>그래서 페이지가 가볍고, 모바일에서 바로 열립니다</li>
+            <li>도메인·호스팅 비용은 제작비에 포함되지 않습니다</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 비교 3단 -->
+  <section class="sec" id="compare" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Compare</p>
+        <h2 class="h2">시간·관리·비용,<br>어디서 줄어드는지.</h2>
+        <p class="lede">따로 맡길 때와 한 팀에 맡길 때를 같은 기준으로 놓고 봤습니다.</p>
+      </div>
+
+      <div class="cmp3">
+        <div class="cmp3__row cmp3__row--head"><span>기준</span><span>따로 맡길 때</span><span>숏폼레시피</span></div>
+        <div class="cmp3__row">
+          <p class="cmp3__k">시간<span>시작까지</span></p>
+          <p class="cmp3__cell cmp3__cell--old">영상·페이지·디자인 업체마다 견적을 받고 일정을 맞춥니다. 순서를 맞추는 동안 시작이 밀립니다.</p>
+          <p class="cmp3__cell cmp3__cell--new">상담 D+0, 무료 진단 D+1, 기획 확정 D+2. 랜딩 5일 / 랜딩+릴스 7일 / 5편 14일.</p>
+        </div>
+        <div class="cmp3__row">
+          <p class="cmp3__k">관리<span>중간 확인</span></p>
+          <p class="cmp3__cell cmp3__cell--old">문의가 와도 어느 업체에 무엇을 물어야 할지 매번 정해야 합니다.</p>
+          <p class="cmp3__cell cmp3__cell--new">창구는 하나. 중간 확인은 카톡 한 줄, 고칠 것은 모아서 한 번에 반영합니다.</p>
+        </div>
+        <div class="cmp3__row">
+          <p class="cmp3__k">비용<span>견적 구조</span></p>
+          <p class="cmp3__cell cmp3__cell--old">랜딩 따로, 릴스 편당 따로. 견적마다 항목이 달라 비교가 어렵습니다.</p>
+          <p class="cmp3__cell cmp3__cell--new">9.9만 · 29만 · 59만 세 단계로 고정. 추가 수정 1회 3만 원, 릴스 1편 9만 원.</p>
+        </div>
+      </div>
+      <p class="tiny">결제 전 무료 진단 1회. 광고비·도메인·호스팅은 제작비에 포함되지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 패키지 -->
+  <section class="sec" id="packages" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Package</p>
+        <h2 class="h2">세 단계 중에서<br>고르시면 됩니다.</h2>
+        <p class="lede">지금은 초기 리뷰 확보 기간 한정 특가입니다.<br>구성과 작업일은 아래 표 그대로 진행합니다.</p>
+      </div>
+
+      <div class="pkgs">
+        <article class="pkg">
+          <p class="pkg__k">Standard <b>특가</b></p>
+          <h3 class="pkg__name">심플 원페이지 랜딩</h3>
+          <p class="pkg__desc">페이지 한 장만 필요한 대표님</p>
+          <p class="pkg__price"><b>99,000원</b><small>초기 특가 · 정가 <s>290,000원</s></small></p>
+          <ul class="pkg__list">
+            <li>랜딩페이지 1장 (심플 원페이지)</li>
+            <li>첫 3초 카피 1안 · 랜딩 카피 전문</li>
+            <li>버튼·문의 폼 연결</li>
+            <li>HTML 원본 인계</li>
+            <li>수정 2회 · 작업일 5일</li>
+            <li class="off">릴스·쇼츠 편집</li>
+          </ul>
+          <div class="pkg__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 구성으로 상담</a></div>
+        </article>
+
+        <article class="pkg pkg--pick">
+          <span class="pkg__pick">추천</span>
+          <p class="pkg__k">Deluxe <b>특가</b></p>
+          <h3 class="pkg__name">랜딩 + 릴스 2편</h3>
+          <p class="pkg__desc">영상과 페이지를 함께 시작</p>
+          <p class="pkg__price"><b>290,000원</b><small>초기 특가 · 정가 <s>690,000원</s></small></p>
+          <ul class="pkg__list">
+            <li>랜딩페이지 1장 + 릴스·쇼츠 2편</li>
+            <li>후킹 3안 중 택1 · 대본·촬영표 2편</li>
+            <li>영상→랜딩 첫 문장 일치</li>
+            <li>편집 원본 · 업로드 계정 명의 이전</li>
+            <li>수정 2회 · 작업일 7일</li>
+            <li>30일 오류 수정</li>
+          </ul>
+          <div class="pkg__btn"><a class="btn btn--gold btn--sm" href="#contact">이 구성으로 상담</a></div>
+        </article>
+
+        <article class="pkg">
+          <p class="pkg__k">Premium <b>특가</b></p>
+          <h3 class="pkg__name">기획부터 릴스 5편까지</h3>
+          <p class="pkg__desc">한 달 치 콘텐츠를 한 번에</p>
+          <p class="pkg__price"><b>590,000원</b><small>초기 특가 · 정가 <s>1,290,000원</s></small></p>
+          <ul class="pkg__list">
+            <li>랜딩페이지 1장 (전환 설계형)</li>
+            <li>릴스·쇼츠 5편</li>
+            <li>후킹 330선에서 업종 핀셋 5안</li>
+            <li>카톡·전화·폼 연결까지</li>
+            <li>기획안·촬영표·소스 문서화</li>
+            <li>수정 3회 · 작업일 14일</li>
+          </ul>
+          <div class="pkg__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 구성으로 상담</a></div>
+        </article>
+      </div>
+
+      <div class="pkgs__note">
+        <p><b>세 구성 공통</b> · 19업종 랜딩 시안에서 업종에 맞는 톤·폰트·사진 배치로 제작 / 모바일·PC 반응형 / 원본 인계 / 30일 오류 수정 / 결제 전 무료 진단 1회</p>
+        <p><b>부가 옵션</b> · 추가 수정 1회 30,000원 / 릴스 1편 추가 90,000원 / 도메인·호스팅은 미포함(방법만 안내)</p>
+        <p class="warn"><b>메타 픽셀 설치와 DB(리드) 수집 연동은 하지 않습니다.</b><br>광고는 대표님 계정에서 직접 집행하시고, 저희는 소재와 페이지까지 맡습니다.</p>
+        <p>지금은 초기 리뷰 확보 기간 한정 특가입니다. 리뷰 5건이 되면 정상가(290,000 / 690,000 / 1,290,000원)로 인상됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 진행 일정 -->
+  <section class="sec" id="schedule" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Schedule</p>
+        <h2 class="h2">상담부터 납품까지,<br>날짜로 보시면 이렇습니다.</h2>
+        <p class="lede">자료를 받은 날부터 셉니다.<br>중간 확인은 카톡으로 짧게, 결정할 것만 모아서 여쭙습니다.</p>
       </div>
 
       <div class="steps">
         <div class="step">
-          <p class="step__no">01</p>
-          <div>
-            <h3 class="step__t">상담과 방향</h3>
-            <p class="step__d">업종·목표·문의 경로를 듣고, 예시 릴스로 원하는 톤을 함께 정합니다.</p>
-          </div>
-          <p class="step__meta">무료 상담 → 예시 고르기</p>
+          <p class="step__d0">D+0</p>
+          <div><h3 class="step__t">상담</h3><p class="step__d">업종·목표·지금 있는 자료를 확인합니다. 최근 릴스 한 편과 주력 상품 한 줄이면 충분합니다.</p></div>
+          <p class="step__meta">무료 · 카톡 오픈채팅</p>
         </div>
         <div class="step">
-          <p class="step__no">02</p>
-          <div>
-            <h3 class="step__t">첫 3초와 기획안</h3>
-            <p class="step__d">후킹 후보 세 개와 대본·촬영표를 먼저 보여 드립니다. 마음에 드는 걸 고르시면 됩니다.</p>
-          </div>
-          <p class="step__meta">후킹 확정 → 대본·촬영표</p>
+          <p class="step__d0">D+1</p>
+          <div><h3 class="step__t">무료 진단</h3><p class="step__d">릴스 1편, 랜딩 1곳을 보고 가장 먼저 고칠 1가지와 견적을 정리해 보냅니다.</p></div>
+          <p class="step__meta">결제 전 · 1회</p>
         </div>
         <div class="step">
-          <p class="step__no">03</p>
-          <div>
-            <h3 class="step__t">촬영 · 편집 · 랜딩</h3>
-            <p class="step__d">촬영과 편집, 랜딩 한 장까지 같은 말로 맞춥니다. 중간 확인은 카톡으로 짧게.</p>
-          </div>
-          <p class="step__meta">촬영 → 편집 → 랜딩</p>
+          <p class="step__d0">D+2</p>
+          <div><h3 class="step__t">기획 확정</h3><p class="step__d">후킹 후보 3안, 랜딩 구성안, 촬영표를 글로 먼저 보여 드립니다. 마음에 드는 걸 고르시면 됩니다.</p></div>
+          <p class="step__meta">후킹 3안 → 택1</p>
         </div>
         <div class="step">
-          <p class="step__no">04</p>
-          <div>
-            <h3 class="step__t">인계와 다음 달</h3>
-            <p class="step__d">원본·계정·소스를 넘기고, 첫 달 반응을 보고 첫 3초를 한 번 더 다듬습니다.</p>
-          </div>
-          <p class="step__meta">소스 인계 → 반응 보정</p>
+          <p class="step__d0">D+3~</p>
+          <div><h3 class="step__t">제작</h3><p class="step__d">확정된 기획으로 편집과 페이지 제작. 중간 확인은 카톡으로 짧게, 고칠 것은 모아서 한 번에.</p></div>
+          <p class="step__meta">편집 → 랜딩 → 문의 연결</p>
+        </div>
+        <div class="step">
+          <p class="step__d0">납품</p>
+          <div><h3 class="step__t">인계</h3><p class="step__d">페이지 링크, 영상 파일, 원본, 인계 문서를 한 번에 넘깁니다. 납품 목록은 계약 전에 적어 둡니다.</p></div>
+          <p class="step__meta">원본·계정 명의 이전</p>
         </div>
       </div>
-      <p class="steps__foot">로고·사진·소개 문구가 없어도 괜찮습니다. 준비하는 과정부터 함께 정리해 드립니다.</p>
+      <p class="steps__foot">STANDARD 5일 · DELUXE 7일 · PREMIUM 14일이 기본입니다. 로고·사진·소개 문구가 없어도 괜찮습니다.</p>
     </div>
   </section>
 
@@ -720,12 +883,28 @@ ul,ol{padding:0;list-style:none}
       </div>
       <div class="faq">
         <details>
+          <summary>결제 전에 진단을 먼저 받을 수 있나요?</summary>
+          <p class="faq__a">됩니다. 지금 쓰는 릴스 1편과 주력 상품 한 줄만 보내 주시면, 가장 먼저 고칠 1가지를 결제 전에 진단해 드립니다.<br>그다음에 구성을 고르셔도 늦지 않습니다.</p>
+        </details>
+        <details>
+          <summary>특가는 언제까지인가요?</summary>
+          <p class="faq__a">초기 리뷰 확보 기간 한정입니다. 리뷰 5건이 달성되면 정상가(290,000 / 690,000 / 1,290,000원)로 인상됩니다.<br>인상 전에 시작하시면 특가로 진행됩니다.</p>
+        </details>
+        <details>
+          <summary>메타 픽셀이나 DB(리드) 연동도 해 주나요?</summary>
+          <p class="faq__a">하지 않습니다. 저희는 소재와 페이지까지입니다.<br>광고 집행과 픽셀 설치는 대표님 계정에서 하시고, 연결이 필요하면 방법만 안내해 드립니다.</p>
+        </details>
+        <details>
+          <summary>도메인·호스팅도 맡길 수 있나요?</summary>
+          <p class="faq__a">비용이 드는 계약은 대신하지 않습니다. 페이지는 한 장짜리 HTML로 넘겨드리고, 지금 쓰는 호스팅이나 무료 정적 호스팅에 올리는 방법까지 안내합니다.</p>
+        </details>
+        <details>
           <summary>최소 계약 기간이 있나요?</summary>
-          <p class="faq__a">없습니다. 편수 단위로 시작하시고, 맞으면 월 단위로 늘리시면 됩니다.<br>늘릴 때도 범위와 금액을 다시 정리해 드려요.</p>
+          <p class="faq__a">없습니다. 패키지 단위로 시작하시고, 맞으면 늘리시면 됩니다.<br>늘릴 때도 범위와 금액을 다시 정리해 드립니다.</p>
         </details>
         <details>
           <summary>원본과 계정은 누구 것인가요?</summary>
-          <p class="faq__a">대표님 것입니다. 업로드 계정과 편집 원본을 처음부터 대표님 명의로 열고, 납품 목록에 적어 드립니다.<br>랜딩도 소스와 함께 인계합니다.</p>
+          <p class="faq__a">대표님 것입니다. 업로드 계정과 편집 원본을 처음부터 대표님 명의로 열고, 납품 목록에 적어 드립니다.<br>랜딩도 HTML 원본과 함께 인계합니다.</p>
         </details>
         <details>
           <summary>편집만 맡길 수 있나요?</summary>
@@ -733,7 +912,7 @@ ul,ol{padding:0;list-style:none}
         </details>
         <details>
           <summary>우리 업종도 가능한가요?</summary>
-          <p class="faq__a">후킹 330선을 11개 업종으로 나눠 두었습니다. 해당 업종이 없어도 구조를 찾아 바꿔 씁니다.<br>업종이 낯설수록 현장 이야기를 더 많이 듣고 시작합니다.</p>
+          <p class="faq__a">후킹 330선을 11개 업종으로 나눠 두었고, 랜딩 시안은 19업종입니다. 해당 업종이 없어도 구조를 찾아 바꿔 씁니다.</p>
         </details>
         <details>
           <summary>광고비도 포함인가요?</summary>
@@ -754,7 +933,7 @@ ul,ol{padding:0;list-style:none}
         <div class="final__in">
           <p class="kicker">Contact</p>
           <h2>어떤 릴스를 만들지,<br>편하게 알려주세요.</h2>
-          <p>잘 찍는 것부터, 제대로 넘겨드리는 것까지.<br>첫 상담은 무료입니다. 최근 릴스 한 편만 있으면 충분해요.</p>
+          <p>기획부터 랜딩·문의 동선까지 한 번에.<br>결제 전 무료 진단 1회, 최근 릴스 한 편만 있으면 충분해요.</p>
           <div class="btns">
             <a class="btn btn--gold" href="https://open.kakao.com/o/so1OZEXi" target="_blank" rel="noopener">카카오톡 오픈채팅 문의 ↗</a>
             <a class="btn btn--ghost" href="https://ig.me/m/shortform.recipe" target="_blank" rel="noopener">인스타그램 DM 보내기 ↗</a>
@@ -771,20 +950,20 @@ ul,ol{padding:0;list-style:none}
     <div class="foot__in">
       <p class="foot__brand"><span class="brand__mark" aria-hidden="true">숏</span>숏폼레시피 · SHORTFORM RECIPE</p>
       <nav class="foot__links" aria-label="바로가기">
-        <a href="#problems">문제와 해결</a>
-        <a href="#work">제작 예시</a>
-        <a href="#options">옵션·비용</a>
+        <a href="#cases">업종 예시</a>
+        <a href="#flow">진행 방식</a>
+        <a href="#packages">패키지·가격</a>
         <a href="#faq">자주 묻는 질문</a>
         <a href="https://open.kakao.com/o/so1OZEXi" target="_blank" rel="noopener">카카오톡 오픈채팅 ↗</a>
         <a href="https://www.instagram.com/shortform.recipe/" target="_blank" rel="noopener">인스타그램 ↗</a>
       </nav>
-      <p class="foot__copy">© 2026 숏폼레시피. 릴스 기획·제작 대행.</p>
+      <p class="foot__copy">© 2026 숏폼레시피. 릴스 기획·제작 · 랜딩 제작 대행.</p>
     </div>
   </div>
 </footer>
 
 <div class="mbar">
-  <a class="btn btn--ghost" href="#work">예시 보기</a>
+  <a class="btn btn--ghost" href="#packages">가격 보기</a>
   <a class="btn btn--gold" href="#contact">상담 문의하기</a>
 </div>
 
@@ -835,7 +1014,25 @@ ul,ol{padding:0;list-style:none}
     });
   });
 
-  /* 메뉴에서 현재 위치 표시 (선택) */
+  /* 업종 필터 — 고른 업종의 사례만 남깁니다 */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cases = Array.prototype.slice.call(document.querySelectorAll('.case'));
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var cat = c.getAttribute('data-cat');
+      chips.forEach(function (x) {
+        var on = x === c;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      cases.forEach(function (k) {
+        k.hidden = !(cat === 'all' || k.getAttribute('data-cat') === cat);
+      });
+    });
+    c.setAttribute('aria-pressed', c.classList.contains('is-on') ? 'true' : 'false');
+  });
+
+  /* 메뉴에서 현재 위치 표시 */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
   var targets = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   if ('IntersectionObserver' in window && targets.filter(Boolean).length) {

@@ -304,6 +304,299 @@ window.LPRender = (function () {
     '사진관·웨딩': '촬영', '여행·체험': '체험'
   };
 
+  /* ── 업종별 기본 예시 (2026-12-09) ──────────────────────────────
+     위저드 '예시로 채우기'와, 자동으로 채우는 세 블록에 씁니다.
+       MENU_EXAMPLES  Service — 01·02 번호 + 항목명 + 가격 + 짧은 설명
+       PROMISE_PRESETS Promise — 01 확인 → 02 맞춤 → 03 마무리
+       FAQ_PRESETS     FAQ — 업종별 핵심 질문 3개(+가격·연락처는 자동)
+     대표님이 직접 적은 값이 있으면 언제나 그 값이 먼저입니다. */
+  var MENU_EXAMPLES = {
+    '식당·카페': [
+      { name: '대표 메뉴', price: '9,000원', desc: '가장 많이 나가는 메뉴입니다. 처음 오시면 여기서 시작하세요.' },
+      { name: '세트 메뉴', price: '13,000원', desc: '대표 메뉴에 사이드와 음료를 더한 구성입니다.' },
+      { name: '단체·예약', price: '별도 문의', desc: '인원과 시간을 알려 주시면 자리를 잡아 둡니다.' }
+    ],
+    '뷰티·네일': [
+      { name: '기본 시술', price: '50,000원', desc: '처음 오시면 상담 뒤 기본 시술부터 권해 드립니다.' },
+      { name: '추천 시술', price: '90,000원', desc: '가장 많이 받는 구성입니다.' },
+      { name: '정기 관리', price: '별도 문의', desc: '주기와 상태를 보고 맞춰 안내합니다.' }
+    ],
+    '병원·의원': [
+      { name: '초진 상담', price: '30,000원', desc: '증상을 듣고 필요한 검사를 정합니다.' },
+      { name: '기본 검사', price: '60,000원', desc: '상담 뒤 필요한 항목만 진행합니다.' },
+      { name: '경과 관찰', price: '별도 문의', desc: '치료 뒤 상태를 보고 다음 일정을 잡습니다.' }
+    ],
+    '쇼핑몰·제품': [
+      { name: '대표 상품', price: '29,000원', desc: '가장 많이 팔리는 상품입니다.' },
+      { name: '세트 상품', price: '49,000원', desc: '두 개를 함께 담은 구성입니다.' },
+      { name: '선물 포장', price: '3,000원', desc: '받는 분께 바로 보낼 수 있게 포장합니다.' }
+    ],
+    '교육·클래스': [
+      { name: '1회 체험', price: '30,000원', desc: '들어 보고 결정하실 수 있는 한 번 수업입니다.' },
+      { name: '4주 과정', price: '120,000원', desc: '기초부터 한 달 동안 이어지는 과정입니다.' },
+      { name: '1:1 수업', price: '별도 문의', desc: '목표에 맞춰 시간을 따로 잡습니다.' }
+    ],
+    '전문직·상담': [
+      { name: '첫 상담', price: '50,000원', desc: '사건을 정리하고 방향을 잡는 상담입니다.' },
+      { name: '사건 수임', price: '별도 문의', desc: '범위를 확인한 뒤 비용을 정리해 드립니다.' },
+      { name: '서류 검토', price: '100,000원', desc: '계약서·내용증명을 미리 살펴 드립니다.' }
+    ],
+    '운동·스튜디오': [
+      { name: '체험 수업', price: '20,000원', desc: '수업 분위기를 먼저 볼 수 있는 한 번입니다.' },
+      { name: '10회권', price: '250,000원', desc: '일주일에 두 번, 한 달 반 분량입니다.' },
+      { name: '1:1 PT', price: '별도 문의', desc: '목표와 상태에 맞춰 시간을 잡습니다.' }
+    ],
+    '영상·숏폼 제작': [
+      { name: '랜딩 1장', price: '99,000원', desc: '업종 톤에 맞춘 원페이지입니다.' },
+      { name: '랜딩 + 릴스 2편', price: '290,000원', desc: '영상과 페이지 첫 문장을 맞춥니다.' },
+      { name: '랜딩 + 릴스 5편', price: '590,000원', desc: '기획안과 촬영표까지 문서로 드립니다.' }
+    ],
+    '펜션·숙소': [
+      { name: '기준 객실', price: '120,000원', desc: '2인 기준, 주중 요금입니다.' },
+      { name: '복층 객실', price: '180,000원', desc: '4인까지 머무실 수 있습니다.' },
+      { name: '주말·성수기', price: '별도 문의', desc: '날짜에 따라 요금이 달라집니다.' }
+    ],
+    '꽃집·플라워': [
+      { name: '꽃다발', price: '35,000원', desc: '예산에 맞춰 그날 꽃으로 짭니다.' },
+      { name: '꽃바구니', price: '70,000원', desc: '개업·행사에 많이 보내십니다.' },
+      { name: '정기 꽃 배송', price: '별도 문의', desc: '주기와 예산을 정해 두고 보내 드립니다.' }
+    ],
+    '인테리어·시공': [
+      { name: '도배', price: '실측 후 견적', desc: '벽 상태와 면적을 보고 금액을 정합니다.' },
+      { name: '장판·강마루', price: '실측 후 견적', desc: '자재를 고르신 뒤 견적을 드립니다.' },
+      { name: '부분 시공', price: '별도 문의', desc: '한 곳만 손보는 작업도 합니다.' }
+    ],
+    '자동차·정비': [
+      { name: '엔진오일 교환', price: '80,000원', desc: '차량에 맞는 오일로 교환합니다.' },
+      { name: '타이어 교체', price: '별도 문의', desc: '사이즈와 브랜드를 골라 견적 드립니다.' },
+      { name: '점검', price: '30,000원', desc: '이상이 없는지 먼저 확인합니다.' }
+    ],
+    '자동차·중고차': [
+      { name: '2019 K5 1.6T', price: '1,250만원', desc: '실물 4컷과 이력을 함께 올립니다.' },
+      { name: '2020 쏘렌토', price: '2,300만원', desc: '주행 거리와 정비 이력을 확인해 주세요.' },
+      { name: '매물 문의', price: '별도 문의', desc: '원하시는 차종을 알려 주시면 찾아 드립니다.' }
+    ],
+    '자동차·수출': [
+      { name: '말소·수출신고', price: '대행 문의', desc: '서류를 한 창구에서 처리합니다.' },
+      { name: '통관', price: '대행 문의', desc: '국가별 서류를 확인해 진행합니다.' },
+      { name: '선적', price: '별도 문의', desc: '배 일정에 맞춰 잡아 드립니다.' }
+    ],
+    '청소·이사·생활': [
+      { name: '입주 청소', price: '200,000원', desc: '면적과 오염도에 따라 달라집니다.' },
+      { name: '이사 청소', price: '150,000원', desc: '짐을 뺀 뒤 한 번에 정리합니다.' },
+      { name: '정기 청소', price: '별도 문의', desc: '주기와 범위를 정해 진행합니다.' }
+    ],
+    '반려동물': [
+      { name: '목욕', price: '40,000원', desc: '아이 크기에 따라 달라집니다.' },
+      { name: '전체 미용', price: '70,000원', desc: '견종과 털 상태에 맞춰 자릅니다.' },
+      { name: '장기 위탁', price: '별도 문의', desc: '맡기실 날짜와 아이 상태를 알려 주세요.' }
+    ],
+    '사진관·웨딩': [
+      { name: '프로필 촬영', price: '150,000원', desc: '보정본 5장과 원본을 드립니다.' },
+      { name: '가족 촬영', price: '250,000원', desc: '인원과 시간에 따라 달라집니다.' },
+      { name: '웨딩 촬영', price: '별도 문의', desc: '일정과 장소를 먼저 정합니다.' }
+    ],
+    '여행·체험': [
+      { name: '기본 프로그램', price: '35,000원', desc: '한 번에 적은 인원으로 진행합니다.' },
+      { name: '가족 프로그램', price: '별도 문의', desc: '인원에 맞춰 시간을 조절합니다.' },
+      { name: '단체 체험', price: '별도 문의', desc: '날짜와 인원을 알려 주시면 맞춰 드립니다.' }
+    ]
+  };
+
+  /* Promise — 01 확인 → 02 맞춤 → 03 마무리 */
+  var PROMISE_PRESETS = {
+    '식당·카페': [
+      { t: '확인', d: '예약 인원과 시간, 못 드시는 재료가 있는지 먼저 확인합니다.' },
+      { t: '맞춤', d: '그날 준비된 재료와 손님 취향에 맞춰 메뉴를 권해 드립니다.' },
+      { t: '마무리', d: '식사 뒤에 불편했던 점을 여쭙고 다음 방문에 반영합니다.' }
+    ],
+    '뷰티·네일': [
+      { t: '확인', d: '원하는 느낌을 사진으로 보고 지금 상태를 먼저 확인합니다.' },
+      { t: '맞춤', d: '머리·손톱 상태에 맞춰 시술을 조절하고, 불편하면 중간에 멈춥니다.' },
+      { t: '마무리', d: '집에서 관리하는 방법과 다음 시술 시기를 알려 드립니다.' }
+    ],
+    '병원·의원': [
+      { t: '확인', d: '증상과 지금 드시는 약, 이전 진료 기록을 먼저 확인합니다.' },
+      { t: '맞춤', d: '검사 결과를 보고 치료 방향을 쉬운 말로 설명해 드립니다.' },
+      { t: '마무리', d: '다음 방문 일정과 집에서 챙길 것을 정리해 드립니다.' }
+    ],
+    '쇼핑몰·제품': [
+      { t: '확인', d: '주문 전에 상품 상태와 배송 일정을 확인합니다.' },
+      { t: '맞춤', d: '쓰임에 맞춰 사이즈와 구성을 함께 골라 드립니다.' },
+      { t: '마무리', d: '받으신 뒤 상태를 확인하고 교환·환불 기준을 안내합니다.' }
+    ],
+    '교육·클래스': [
+      { t: '확인', d: '배우려는 목표와 지금 수준을 먼저 확인합니다.' },
+      { t: '맞춤', d: '목표에 맞춰 과정과 속도를 조절합니다.' },
+      { t: '마무리', d: '수업 뒤에 무엇을 고치면 되는지 피드백을 드립니다.' }
+    ],
+    '전문직·상담': [
+      { t: '확인', d: '지금까지의 경과와 오간 자료를 먼저 정리합니다.' },
+      { t: '맞춤', d: '가능한 방향과 비용, 걸리는 시간을 함께 설명합니다.' },
+      { t: '마무리', d: '진행 상황을 수시로 알려 드리고, 끝나면 서류를 정리해 드립니다.' }
+    ],
+    '운동·스튜디오': [
+      { t: '확인', d: '지금 몸 상태와 운동 경험을 먼저 확인합니다.' },
+      { t: '맞춤', d: '무리하지 않는 선에서 동작과 강도를 맞춥니다.' },
+      { t: '마무리', d: '집에서 할 수 있는 동작과 다음 목표를 정해 드립니다.' }
+    ],
+    '영상·숏폼 제작': [
+      { t: '확인', d: '지금 쓰는 채널과 남기고 싶은 한 문장을 먼저 확인합니다.' },
+      { t: '맞춤', d: '업종과 목표에 맞춰 후킹과 구성을 고릅니다.' },
+      { t: '마무리', d: '영상과 페이지를 같은 말로 맞춰 넘기고 원본까지 인계합니다.' }
+    ],
+    '펜션·숙소': [
+      { t: '확인', d: '예약 인원과 도착 시간을 먼저 확인합니다.' },
+      { t: '맞춤', d: '인원과 목적에 맞춰 객실을 안내합니다.' },
+      { t: '마무리', d: '머무시는 동안 불편한 점이 없는지 한 번 여쭙습니다.' }
+    ],
+    '꽃집·플라워': [
+      { t: '확인', d: '누구에게 보내는지, 예산과 분위기를 먼저 확인합니다.' },
+      { t: '맞춤', d: '그날 들어온 꽃으로 가능한 구성 중에 골라 드립니다.' },
+      { t: '마무리', d: '보내기 전 사진으로 보여 드리고, 받으신 뒤 상태를 확인합니다.' }
+    ],
+    '인테리어·시공': [
+      { t: '확인', d: '현장 상태와 원하시는 범위를 먼저 확인합니다.' },
+      { t: '맞춤', d: '예산에 맞춰 자재와 공정을 골라 견적을 드립니다.' },
+      { t: '마무리', d: '마감 상태를 함께 보고, 하자가 생기면 다시 봐 드립니다.' }
+    ],
+    '자동차·정비': [
+      { t: '확인', d: '증상과 이전 정비 이력을 먼저 확인합니다.' },
+      { t: '맞춤', d: '필요한 작업과 그 이유를 보여 드리고 진행합니다.' },
+      { t: '마무리', d: '들어낸 부품과 작업 사진을 남겨 드립니다.' }
+    ],
+    '자동차·중고차': [
+      { t: '확인', d: '차량 이력과 실제 상태를 먼저 확인합니다.' },
+      { t: '맞춤', d: '예산과 용도에 맞춰 매물을 골라 드립니다.' },
+      { t: '마무리', d: '이전·말소 서류를 정리해 넘겨 드립니다.' }
+    ],
+    '자동차·수출': [
+      { t: '확인', d: '차량 정보와 수출 가능 여부를 먼저 확인합니다.' },
+      { t: '맞춤', d: '서류와 배 일정에 맞춰 진행 순서를 잡습니다.' },
+      { t: '마무리', d: '선적까지 단계별로 사진과 서류로 알려 드립니다.' }
+    ],
+    '청소·이사·생활': [
+      { t: '확인', d: '집 상태와 원하시는 범위를 먼저 확인합니다.' },
+      { t: '맞춤', d: '범위에 맞춰 인원과 시간을 정하고 견적을 드립니다.' },
+      { t: '마무리', d: '끝난 뒤 함께 확인하고, 빠진 곳은 다시 해 드립니다.' }
+    ],
+    '반려동물': [
+      { t: '확인', d: '아이의 성격과 건강 상태를 먼저 확인합니다.' },
+      { t: '맞춤', d: '아이가 싫어하지 않는 방식으로 맞춰 진행합니다.' },
+      { t: '마무리', d: '관리 중 사진과 집에서 챙길 것을 알려 드립니다.' }
+    ],
+    '사진관·웨딩': [
+      { t: '확인', d: '원하시는 분위기와 촬영 목적을 먼저 확인합니다.' },
+      { t: '맞춤', d: '그 분위기에 맞춰 배경과 빛을 잡습니다.' },
+      { t: '마무리', d: '보정본과 원본을 한 번에 전달해 드립니다.' }
+    ],
+    '여행·체험': [
+      { t: '확인', d: '인원과 원하시는 체험을 먼저 확인합니다.' },
+      { t: '맞춤', d: '날씨와 현장 사정에 맞춰 순서를 조절합니다.' },
+      { t: '마무리', d: '끝난 뒤 불편했던 점을 여쭙고 다음에 반영합니다.' }
+    ]
+  };
+
+  /* FAQ — 확인되지 않은 운영 사실은 단정하지 않고, 페이지에 있는 정보로 답합니다. */
+  var FAQ_PRESETS = {
+    '식당·카페': [
+      { q: '예약 없이 가도 되나요?', a: '예약은 필수가 아닙니다.\n단체나 주말 저녁처럼 인원이 많은 때는 미리 연락 주시면 자리를 잡아 두겠습니다.' },
+      { q: '메뉴와 가격은 어디서 보나요?', a: '페이지 위의 대표 메뉴에서 가격과 함께 보실 수 있습니다.\n그날 준비된 메뉴는 매장에서 다시 안내해 드립니다.' },
+      { q: '위치와 영업시간은 어디에 있나요?', a: '페이지 아래 오시는 길에 주소와 여는 시간을 적어 두었습니다.\n휴무일은 방문 전에 한 번 확인해 주세요.' }
+    ],
+    '뷰티·네일': [
+      { q: '처음인데 어떤 시술을 받아야 할지 모르겠어요', a: '원하시는 느낌을 사진으로 보여 주시면 상담 뒤에 정해 드립니다.\n처음이시면 기본 시술부터 권해 드립니다.' },
+      { q: '시술 시간은 얼마나 걸리나요?', a: '시술마다 다릅니다.\n예약하실 때 어떤 시술인지 알려 주시면 걸리는 시간까지 함께 안내해 드립니다.' },
+      { q: '당일 예약도 되나요?', a: '되는 날이 더 많지만, 주말은 미리 잡아 두시는 편이 좋습니다.\n전화로 그날 자리가 있는지 확인해 주세요.' }
+    ],
+    '병원·의원': [
+      { q: '예약하고 가야 하나요?', a: '예약제로 운영하고 있습니다.\n전화로 시간을 잡으시면 기다리는 시간을 줄일 수 있습니다.' },
+      { q: '첫 방문에 무엇을 준비해야 하나요?', a: '신분증과 지금 드시는 약이 있으면 가져오시면 됩니다.\n궁금한 점은 적어 오시면 놓치지 않습니다.' },
+      { q: '진료비는 어떻게 확인하나요?', a: '항목과 범위에 따라 달라집니다.\n페이지의 진료 항목에서 기준 금액을 보시고, 상담에서 정확한 금액을 안내받으세요.' }
+    ],
+    '쇼핑몰·제품': [
+      { q: '배송은 얼마나 걸리나요?', a: '상품마다 다릅니다.\n주문 전에 상품 안내의 배송 문구를 확인해 주세요.' },
+      { q: '교환·환불이 되나요?', a: '가능합니다.\n받으신 뒤 상태를 확인하고 문의 주시면 순서대로 안내해 드립니다.' },
+      { q: '품절이면 어떻게 되나요?', a: '다시 들어오는 날이 정해지면 알려 드립니다.\n원하시면 들어오는 대로 연락드립니다.' }
+    ],
+    '교육·클래스': [
+      { q: '처음인데 따라갈 수 있을까요?', a: '기초부터 시작합니다.\n한 명씩 봐 드릴 수 있는 인원으로 받고 있습니다.' },
+      { q: '수업은 얼마나 걸리나요?', a: '과정마다 다릅니다.\n페이지의 과정 안내에서 시간을 확인해 주세요.' },
+      { q: '들어 보고 결정할 수 있나요?', a: '먼저 들어 보시고 정하실 수 있습니다.\n문의 주시면 가능한 날짜를 함께 확인해 드립니다.' }
+    ],
+    '전문직·상담': [
+      { q: '첫 상담은 유료인가요?', a: '상담 비용은 사건과 범위에 따라 다릅니다.\n문의 주시면 상담 전에 금액을 먼저 알려 드립니다.' },
+      { q: '어떤 자료를 준비하면 되나요?', a: '지금까지 오간 문자·계약서·사진이 있으면 가져오시면 됩니다.\n없어도 상담은 가능합니다.' },
+      { q: '상담 내용은 비밀이 지켜지나요?', a: '상담 내용은 외부에 알리지 않습니다.\n진행 중에도 공유 범위를 먼저 정하고 움직입니다.' }
+    ],
+    '운동·스튜디오': [
+      { q: '운동을 처음 해 보는데 괜찮을까요?', a: '괜찮습니다.\n기초 동작부터, 무리하지 않는 선에서 시작합니다.' },
+      { q: '한 타임에 몇 명인가요?', a: '소수 정예로 받고 있습니다.\n정확한 인원은 문의 주시면 알려 드립니다.' },
+      { q: '준비물이 있나요?', a: '편한 옷과 물만 챙겨 오시면 됩니다.\n나머지는 스튜디오에 있습니다.' }
+    ],
+    '영상·숏폼 제작': [
+      { q: '영상만, 페이지만 따로도 되나요?', a: '됩니다.\n다만 둘을 같이 맡기실 때 첫 문장을 맞출 수 있어 문의까지 이어집니다.' },
+      { q: '촬영을 못 하는데 괜찮나요?', a: '괜찮습니다.\n휴대폰으로 찍은 사진과 짧은 영상이면 충분합니다.' },
+      { q: '원본과 계정은 누구 것인가요?', a: '대표님 것입니다.\n원본과 계정을 처음부터 대표님 명의로 열고 목록에 적어 드립니다.' }
+    ],
+    '펜션·숙소': [
+      { q: '체크인·체크아웃은 몇 시인가요?', a: '객실마다 다릅니다.\n예약하실 때 정확한 시간을 함께 알려 드립니다.' },
+      { q: '반려동물과 함께 가도 되나요?', a: '객실에 따라 다릅니다.\n예약 전에 꼭 말씀해 주세요.' },
+      { q: '조리 시설이 있나요?', a: '객실 구성에 따라 다릅니다.\n페이지의 객실 안내를 확인해 주세요.' }
+    ],
+    '꽃집·플라워': [
+      { q: '당일 주문도 되나요?', a: '되는 날이 더 많지만, 오전에 주문하실수록 여유가 있습니다.\n급하시면 전화로 먼저 확인해 주세요.' },
+      { q: '예산만 말해도 되나요?', a: '됩니다.\n금액과 분위기만 알려 주시면 그 안에서 가장 나은 구성으로 짜 드립니다.' },
+      { q: '보내기 전에 확인할 수 있나요?', a: '사진으로 먼저 보여 드립니다.\n그때 바꾸실 부분을 말씀해 주세요.' }
+    ],
+    '인테리어·시공': [
+      { q: '견적은 무료인가요?', a: '현장을 보고 드리는 견적은 무료입니다.\n범위가 크면 실측 일정을 먼저 잡습니다.' },
+      { q: '공사 기간은 얼마나 걸리나요?', a: '범위에 따라 다릅니다.\n견적서에 날짜를 함께 적어 드립니다.' },
+      { q: '추가금이 생기면 어떻게 되나요?', a: '처음 견적에서 금액이 바뀌지 않는 것을 기준으로 합니다.\n꼭 필요한 추가가 있으면 진행 전에 먼저 말씀드립니다.' }
+    ],
+    '자동차·정비': [
+      { q: '작업 시간은 얼마나 걸리나요?', a: '작업마다 다릅니다.\n차를 맡기실 때 예상 시간을 먼저 알려 드립니다.' },
+      { q: '교체 전에 확인할 수 있나요?', a: '들어낸 부품을 보여 드리고 진행합니다.\n왜 필요한지도 함께 설명합니다.' },
+      { q: '순정과 호환 중에 고를 수 있나요?', a: '둘 다 견적 내어 드립니다.\n가격과 기간을 보고 고르시면 됩니다.' }
+    ],
+    '자동차·중고차': [
+      { q: '사진에 있는 차 그대로인가요?', a: '전면·측면·계기판·엔진룸을 찍은 그대로 올립니다.\n다른 부분이 있으면 미리 말씀드립니다.' },
+      { q: '시승이 가능한가요?', a: '가능합니다.\n일정을 알려 주시면 시간을 잡아 드립니다.' },
+      { q: '서류는 누가 처리하나요?', a: '이전·말소 서류를 한 창구에서 처리합니다.\n필요한 서류를 미리 알려 드립니다.' }
+    ],
+    '자동차·수출': [
+      { q: '어떤 차가 수출에 유리한가요?', a: '연식·배기량·상태에 따라 다릅니다.\n차량 정보를 주시면 수출 가능 여부부터 확인해 드립니다.' },
+      { q: '일정은 얼마나 걸리나요?', a: '서류와 배 일정에 따라 다릅니다.\n단계별로 어디까지 됐는지 알려 드립니다.' },
+      { q: '서류는 어디까지 해 주나요?', a: '말소·수출신고·통관까지 한 창구에서 처리합니다.' }
+    ],
+    '청소·이사·생활': [
+      { q: '견적은 어떻게 받나요?', a: '집 상태를 보고 정확한 금액을 먼저 드립니다.\n사진 몇 장만 보내 주셔도 대략을 알려 드립니다.' },
+      { q: '빠진 곳이 있으면요?', a: '다시 가서 해 드립니다.\n끝난 뒤 바로 말씀해 주세요.' },
+      { q: '사용할 물품은 있나요?', a: '필요한 물품은 저희가 챙겨 갑니다.\n집에 있는 것을 쓰셔도 됩니다.' }
+    ],
+    '반려동물': [
+      { q: '아이가 낯을 가리는데 괜찮을까요?', a: '한 마리씩 봅니다.\n아이가 싫어하면 중간에 멈추고 상태를 알려 드립니다.' },
+      { q: '관리 중 사진을 받을 수 있나요?', a: '됩니다.\n관리 중 모습을 사진으로 보내 드립니다.' },
+      { q: '예방접종은 꼭 해야 하나요?', a: '아이와 다른 아이를 위해 접종 기록을 확인합니다.\n맡기실 때 한 번 보여 주세요.' }
+    ],
+    '사진관·웨딩': [
+      { q: '원본도 받을 수 있나요?', a: '촬영 원본을 모두 드립니다.\n보정본과 함께 전달해 드립니다.' },
+      { q: '보정은 어디까지 되나요?', a: '얼굴은 그대로, 빛과 톤만 정리합니다.\n원하시는 부분을 미리 말씀해 주세요.' },
+      { q: '촬영은 얼마나 걸리나요?', a: '상품마다 다릅니다.\n예약하실 때 걸리는 시간까지 함께 알려 드립니다.' }
+    ],
+    '여행·체험': [
+      { q: '비 오면 어떻게 되나요?', a: '날씨가 안 좋으면 미리 연락 드립니다.\n일정 변경이나 환불로 안내해 드립니다.' },
+      { q: '현장에서 결제할 수 있나요?', a: '가능한 경우가 많습니다.\n예약하실 때 결제 방식을 함께 확인해 주세요.' },
+      { q: '인원 제한이 있나요?', a: '한 번에 적은 인원만 모십니다.\n정확한 인원은 페이지의 프로그램 안내를 봐 주세요.' }
+    ]
+  };
+
+  var FAQ_FALLBACK = [
+    { q: '처음인데 어떻게 시작하면 되나요?', a: '아래 문의 버튼으로 연락 주시면 순서대로 안내해 드립니다.\n궁금한 점을 한 번에 적어 보내 주셔도 좋습니다.' },
+    { q: '운영 시간은 어디에 있나요?', a: '페이지 아래 오시는 길에 적어 두었습니다.\n휴무일은 방문 전에 한 번 확인해 주세요.' },
+    { q: '어떤 자료를 준비하면 되나요?', a: '지금 쓰는 사진과 소개 문구가 있으면 충분합니다.\n없으면 상담에서 함께 정리합니다.' }
+  ];
+
   function S(v) { return v == null ? '' : String(v); }
   function esc(v) {
     return S(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -410,6 +703,13 @@ window.LPRender = (function () {
       price_note: S(d.price_note).trim(),
 
       promise: promiseOf(d.promise),
+      /* 약속 3단계 — 01 확인 → 02 맞춤 → 03 마무리 */
+      promise_title: S(d.promise_title).trim() || '이렇게 진행합니다',
+      promise_note: S(d.promise_note).trim(),
+      promise_steps: A(d.promise_steps).map(function (x) {
+        x = O(x);
+        return { t: S(x.t || x.title || x.name).trim(), d: S(x.d || x.text || x.desc).trim() };
+      }).filter(function (x) { return x.t || x.d; }).slice(0, 4),
       options_title: S(d.options_title).trim() || '어디까지 해 드리는지',
       options_note: S(d.options_note).trim(),
       options: A(d.options).map(function (o) {
@@ -764,6 +1064,13 @@ window.LPRender = (function () {
 '.lp-promise__line{font-family:var(--f-title);font-size:clamp(21px,3.1vw,34px);font-weight:500;line-height:1.5;',
 '  letter-spacing:-.028em;color:var(--ink);max-width:24em;margin:0 auto;text-wrap:balance}',
 '.lp-promise__note{margin-top:14px;font-size:13.2px;color:var(--muted);line-height:1.75;max-width:34em;margin-left:auto;margin-right:auto}',
+/* 약속 3단계 — 01 · 02 · 03 */
+'.lp .lp-ps{display:grid;gap:12px;margin-top:26px}',
+'@media (min-width:760px){.lp .lp-ps{grid-template-columns:repeat(3,1fr);gap:16px}}',
+'.lp-ps__card{position:relative;padding:22px 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card,rgba(255,255,255,.55))}',
+'.lp-ps__no{display:inline-block;font-family:var(--f-accent);font-size:11.5px;font-weight:600;letter-spacing:.14em;color:var(--accent)}',
+'.lp-ps__t{margin-top:9px;font-family:var(--f-title);font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.45}',
+'.lp-ps__d{margin-top:7px;font-size:13.2px;line-height:1.75;color:var(--muted)}',
 
 /* ── 옵션 비교 ──────────────────────────────────────────── */
 '.lp .lp-opts{margin-top:26px;display:grid;gap:12px}',
@@ -851,11 +1158,12 @@ window.LPRender = (function () {
 
 /* ── 가격 ───────────────────────────────────────────────── */
 '.lp .lp-price{margin-top:24px;border-top:1px solid var(--ink);border-color:var(--ink)}',
-'.lp-price__row{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:15px 0;border-bottom:1px solid var(--line);align-items:baseline}',
+'.lp-price__row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline}',
 '.lp-price__row:last-child{border-bottom:0}',
+'.lp-price__no{font-family:var(--f-accent);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;padding-top:3px}',
 '.lp-price__n{font-size:15.4px;font-weight:700;letter-spacing:-.02em;line-height:1.5}',
-'.lp-price__note{grid-column:1;font-size:12.4px;color:var(--muted);margin-top:2px;line-height:1.6}',
-'.lp-price__p{grid-row:1;grid-column:2;font-family:var(--f-accent);font-size:15.6px;font-weight:600;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}',
+'.lp-price__note{grid-column:2 / -1;font-size:12.4px;color:var(--muted);margin-top:3px;line-height:1.6}',
+'.lp-price__p{grid-row:1;grid-column:3;font-family:var(--f-accent);font-size:15.6px;font-weight:600;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}',
 '.lp-price-note{margin-top:16px;font-size:12.2px;color:var(--muted);line-height:1.75}',
 
 /* ── 후기 ───────────────────────────────────────────────── */
@@ -2115,6 +2423,23 @@ window.LPRender = (function () {
     '</section>';
   }
 
+  /* 약속 3단계 — 01 확인 → 02 맞춤 → 03 마무리 (업종에 맞춰 자동으로 들어갑니다) */
+  function promiseStepsHtml(p) {
+    if (!p.promise_steps.length) return '';
+    return '<section class="lp-sec lp-pssec">' +
+      '<p class="lp-kicker">Promise</p>' +
+      '<h2 class="lp-h2">' + esc(p.promise_title) + '</h2>' +
+      (p.promise_note ? '<p class="lp-body">' + nl2br(prose(p.promise_note)) + '</p>' : '') +
+      '<div class="lp-ps">' + p.promise_steps.map(function (x, i) {
+        return '<article class="lp-ps__card">' +
+          '<span class="lp-ps__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+          (x.t ? '<h3 class="lp-ps__t">' + nl2br(x.t) + '</h3>' : '') +
+          (x.d ? '<p class="lp-ps__d">' + nl2br(prose(x.d)) + '</p>' : '') +
+        '</article>';
+      }).join('') + '</div>' +
+    '</section>';
+  }
+
   /* 옵션 3단 비교 — 포함(✓) / 고객 준비(□) 를 나눠 보여 줍니다 */
   function optionsHtml(p) {
     if (!p.options.length) return '';
@@ -2321,10 +2646,13 @@ window.LPRender = (function () {
   /* 가격표 */
   function priceHtml(p) {
     if (!p.menu.length && !p.menu_note && !p.price_note) return '';
-    var rows = p.menu.map(function (m) {
-      return '<div class="lp-price__row"><p class="lp-price__n">' + nl2br(m.name) + '</p>' +
+    var rows = p.menu.map(function (m, i) {
+      var body = m.desc || m.note;
+      return '<div class="lp-price__row">' +
+        '<span class="lp-price__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+        '<p class="lp-price__n">' + nl2br(m.name) + '</p>' +
         '<p class="lp-price__p">' + (m.price ? esc(m.price) : '문의') + '</p>' +
-        (m.note ? '<p class="lp-price__note">' + nl2br(m.note) + '</p>' : '') + '</div>';
+        (body ? '<p class="lp-price__note">' + nl2br(prose(body)) + '</p>' : '') + '</div>';
     }).join('');
     return '<section class="lp-sec lp-pricesec" id="price"><p class="lp-kicker">Price</p>' +
       '<h2 class="lp-h2">' + esc(priceTitleOf(p)) + '</h2>' +
@@ -2430,11 +2758,12 @@ window.LPRender = (function () {
       h += '<div class="lp-info-row"><span class="lp-info-ic">' + icon('pin') + '</span><div><p class="lp-info-k">영업 방식</p>' +
         '<p class="lp-info-v">온라인으로만 운영합니다</p><p class="lp-info-n">주문·문의는 아래 연락처로 주세요.</p></div></div>';
     } else if (p.place.address) {
+      var mapQ = (p.name ? p.name + ' ' : '') + p.place.address;
       h += '<div class="lp-info-row"><span class="lp-info-ic">' + icon('pin') + '</span><div><p class="lp-info-k">주소</p>' +
         '<p class="lp-info-v">' + nl2br(p.place.address) + '</p>' +
         (p.place.note ? '<p class="lp-info-n">' + nl2br(p.place.note) + '</p>' : '') + '</div></div>' +
         '<div class="lp-info-row"><span class="lp-info-ic">' + icon('arrow') + '</span><div><p class="lp-info-k">길 찾기</p>' +
-        '<a class="lp-info-v" href="https://map.naver.com/p/search/' + encodeURIComponent(p.place.address) + '" target="_blank" rel="noopener">네이버 지도에서 보기 →</a></div></div>';
+        '<a class="lp-info-v" href="https://map.naver.com/p/search/' + encodeURIComponent(mapQ) + '" target="_blank" rel="noopener">' + esc(p.name) + ' · 네이버 지도에서 보기 →</a></div></div>';
     }
     if (p.place.hours) {
       h += '<div class="lp-info-row"><span class="lp-info-ic">' + icon('clock') + '</span><div><p class="lp-info-k">여는 시간</p>' +
@@ -2523,6 +2852,7 @@ window.LPRender = (function () {
     secs.push(problemsHtml(p));
     secs.push(compareHtml(p));
     secs.push(promiseHtml(p));
+    secs.push(promiseStepsHtml(p));
     secs.push(optionsHtml(p));
     secs.push(tabsHtml(p, opts));
     if (layout === 'zigzag') {
@@ -2649,17 +2979,59 @@ window.LPRender = (function () {
   }
 
   /* ── 9단계 답변 → page_data 초안 ────────────────────────── */
+  /* 업종 예시에서 같은 이름의 설명을 찾아 빈 설명을 채웁니다. */
+  function exampleDescOf(cat, name) {
+    var list = MENU_EXAMPLES[cat] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name === S(name).trim()) return list[i].desc || '';
+    }
+    return '';
+  }
+
+  /* 업종 기본 FAQ + 페이지에 있는 값으로 만든 질문(가격·연락처) */
+  function autoFaqFor(page, cat) {
+    var out = [];
+    (FAQ_PRESETS[cat] || FAQ_FALLBACK).forEach(function (q) {
+      out.push({ q: q.q, a: q.a });
+    });
+    var priced = (page.menu || []).filter(function (m) { return m.name && m.price; });
+    if (priced.length) {
+      var list = priced.slice(0, 3).map(function (m) { return m.name + ' ' + m.price; }).join(', ');
+      out.push({
+        q: '가격은 어떻게 되나요?',
+        a: list + '입니다.\n페이지 위 가격표에서 한 번에 보실 수 있습니다.'
+      });
+    }
+    var ctaLabel = (page.cta && page.cta.label) || '문의';
+    if (page.contact && page.contact.phone) {
+      out.push({
+        q: '문의는 어떻게 하나요?',
+        a: '전화 ' + page.contact.phone + '로 하시면 됩니다.\n페이지 아래 ' + ctaLabel + ' 버튼으로도 바로 이어집니다.'
+      });
+    } else if (page.cta && page.cta.href) {
+      out.push({
+        q: '문의는 어떻게 하나요?',
+        a: '페이지 아래 ' + ctaLabel + ' 버튼을 눌러 주세요.\n궁금한 점을 함께 적어 보내 주시면 순서대로 알려 드립니다.'
+      });
+    }
+    return out.slice(0, 7);
+  }
+
   function pageDataFromBrief(brief) {
     var b = O(brief);
-    var preset = CATEGORY_PRESETS[S(b.category).trim()] || null;
+    var cat = S(b.category).trim();
+    var preset = CATEGORY_PRESETS[cat] || null;
     var theme = themeOf(b.theme || (preset && preset.theme) || 'cream');
-    var menu = A(b.menu).map(function (m) { m = O(m); return { name: S(m.name).trim(), price: S(m.price).trim() }; })
-      .filter(function (m) { return m.name; });
+    var menu = A(b.menu).map(function (m) {
+      m = O(m);
+      var nm = S(m.name).trim();
+      return { name: nm, price: S(m.price).trim(), desc: S(m.desc || m.description).trim() || exampleDescOf(cat, nm) };
+    }).filter(function (m) { return m.name; });
     var ctaType = S(b.cta_type).trim() || '문의하기';
     var ctaValue = S(b.cta_value).trim();
     var kind = /^0\d/.test(ctaValue.replace(/-/g, '')) ? 'phone'
       : (S(b.cta_kind).trim() || (/kakao|pf\.kakao/.test(ctaValue) ? 'kakao' : (/^@/.test(ctaValue) ? 'link' : 'link')));
-    return {
+    var page = {
       version: 1,
       name: S(b.name).trim() || '우리 가게',
       eyebrow: [S(b.area).trim(), S(b.category).trim()].filter(Boolean).join(' · ') || S(b.category).trim(),
@@ -2704,12 +3076,34 @@ window.LPRender = (function () {
       timeline: A(b.timeline),
       faq: A(b.faq)
     };
+
+    /* ── 자동으로 채우는 세 블록 (2026-12-09) ───────────────────
+       대표님이 넣은 값이 있으면 그대로 두고, 비어 있을 때만 넣습니다. */
+    var steps = A(b.promise_steps).map(function (x) {
+      x = O(x);
+      return { t: S(x.t || x.title || x.name).trim(), d: S(x.d || x.text || x.desc).trim() };
+    }).filter(function (x) { return x.t || x.d; });
+    if (!steps.length) steps = (PROMISE_PRESETS[cat] || []).slice();
+    page.promise_steps = steps.slice(0, 4);
+    page.promise_title = S(b.promise_title).trim() || '이렇게 진행합니다';
+    page.promise_note = S(b.promise_note).trim();
+
+    var faq = A(b.faq).map(function (q) {
+      q = O(q);
+      return { q: S(q.q || q.question || q.title).trim(), a: S(q.a || q.answer || q.d).trim() };
+    }).filter(function (q) { return q.q; });
+    page.faq = faq.length ? faq : autoFaqFor(page, cat);
+
+    return page;
   }
 
   return {
     THEMES: THEMES,
     LAYOUT_VARIANTS: LAYOUT_VARIANTS,
     CATEGORY_PRESETS: CATEGORY_PRESETS,
+    MENU_EXAMPLES: MENU_EXAMPLES,
+    PROMISE_PRESETS: PROMISE_PRESETS,
+    FAQ_PRESETS: FAQ_PRESETS,
     CAR_SLOTS: CAR_SLOTS,
     CAR_POS: CAR_POS,
     LP_CATS: LP_CATS,

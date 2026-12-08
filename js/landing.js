@@ -789,18 +789,24 @@
 
     if (step.type === 'menu') {
       var menu = Array.isArray(a('menu')) ? a('menu') : [];
+      var cat = S(a('category')).trim();
+      var ex = (R.MENU_EXAMPLES && R.MENU_EXAMPLES[cat]) || [];
       var rows = '';
       for (var i = 0; i < 4; i++) {
         var m = O(menu[i]);
         rows += '<div class="sflp-menu-row">' +
-          '<input class="input" data-lp-menu-name="' + i + '" type="text" value="' + esc(m.name || '') + '" placeholder="메뉴·상품 ' + (i + 1) + '" />' +
+          '<input class="input" data-lp-menu-name="' + i + '" type="text" value="' + esc(m.name || '') + '" placeholder="' + esc(ex[i] ? ex[i].name + ' (' + ex[i].price + ')' : '메뉴·상품 ' + (i + 1)) + '" />' +
           '<input class="input" data-lp-menu-price="' + i + '" type="text" value="' + esc(m.price || '') + '" placeholder="가격" />' +
         '</div>';
       }
-      return rows +
+      return (ex.length
+          ? '<div class="sflp-menu-ex"><span>' + esc(cat) + ' 예시</span>' +
+            '<button type="button" class="btn btn--line btn--sm" data-lp="menu-example">예시로 채우기</button></div>'
+          : '') +
+        rows +
         '<button type="button" class="sflp-toggle' + (a('price_on_request') ? ' is-on' : '') + '" data-lp="toggle" data-k="price_on_request">' +
         '<span class="sflp-toggle__dot"></span>가격은 상담 후에 알려 드려요</button>' +
-        '<p class="hint" style="margin-top:10px">가격을 적기 어려운 메뉴는 비워 두세요. 비운 칸은 페이지에서 &lsquo;문의&rsquo;로 표시됩니다.</p>';
+        '<p class="hint" style="margin-top:10px">가격을 적기 어려운 메뉴는 비워 두세요. 비운 칸은 페이지에서 &lsquo;문의&rsquo;로 표시됩니다.<br>예시를 채운 뒤에는 금액만 꼭 확인해 주세요. 설명은 가격표에 그대로 들어갑니다.</p>';
     }
 
     if (step.type === 'diff') {
@@ -962,11 +968,12 @@
       st.wizard.answers[k] = el.value;
     });
     if (step.type === 'menu') {
+      var prevMenu = Array.isArray(a('menu')) ? a('menu') : [];
       var menu = [];
       for (var i = 0; i < 4; i++) {
         var n = mainEl.querySelector('[data-lp-menu-name="' + i + '"]');
         var p = mainEl.querySelector('[data-lp-menu-price="' + i + '"]');
-        menu.push({ name: n ? n.value : '', price: p ? p.value : '' });
+        menu.push({ name: n ? n.value : '', price: p ? p.value : '', desc: S(O(prevMenu[i]).desc).trim() });
       }
       st.wizard.answers.menu = menu;
     }
@@ -1068,7 +1075,7 @@
       tagline: S(A2.tagline).trim(),
       category: S(A2.category).trim(),
       menu: (Array.isArray(A2.menu) ? A2.menu : []).map(function (m) {
-        return { name: S(m.name).trim(), price: S(m.price).trim() };
+        return { name: S(m.name).trim(), price: S(m.price).trim(), desc: S(m.desc).trim() };
       }).filter(function (m) { return m.name; }),
       price_on_request: !!A2.price_on_request,
       differentiator: S(A2.differentiator).trim(),
@@ -1208,8 +1215,11 @@
     var menuRows = '';
     for (var i = 0; i < 4; i++) {
       var m = p.menu[i] || {};
-      menuRows += '<div class="sflp-menu-row"><input class="input" data-edit-menu-name="' + i + '" type="text" value="' + esc(m.name || '') + '" placeholder="메뉴·상품 ' + (i + 1) + '" />' +
-        '<input class="input" data-edit-menu-price="' + i + '" type="text" value="' + esc(m.price || '') + '" placeholder="가격" /></div>';
+      menuRows += '<div class="sflp-menu-row">' +
+        '<input class="input" data-edit-menu-name="' + i + '" type="text" value="' + esc(m.name || '') + '" placeholder="메뉴·상품 ' + (i + 1) + '" />' +
+        '<input class="input" data-edit-menu-price="' + i + '" type="text" value="' + esc(m.price || '') + '" placeholder="가격" />' +
+        '<input class="input" data-edit-menu-desc="' + i + '" type="text" value="' + esc(m.desc || '') + '" placeholder="짧은 설명 (선택) · 가격표에 함께 나갑니다" style="grid-column:1 / -1" />' +
+      '</div>';
     }
     return '<div class="sflp-edit">' +
       '<div class="sflp-edit__grid">' +
@@ -1220,7 +1230,9 @@
       '<label class="field"><span class="field__label">우리 이야기</span><textarea class="textarea" data-edit="story" style="min-height:120px">' + esc(p.story.body) + '</textarea></label>' +
       '<label class="field"><span class="field__label">손님 한마디 (비우면 섹션이 빠져요)</span><textarea class="textarea" data-edit="quote" style="min-height:78px">' + esc(p.quote.text) + '</textarea></label>' +
       '<label class="field"><span class="field__label">한마디 뒤 이름</span><input class="input" data-edit="quote_from" type="text" value="' + esc(p.quote.from) + '" placeholder="예) 김O영 · 3개월째" /></label>' +
-      '<p class="section-title" style="font-size:13.5px;margin:8px 0 0">메뉴·가격</p>' + menuRows +
+      '<p class="section-title" style="font-size:13.5px;margin:8px 0 0">메뉴·가격</p>' +
+      '<p class="hint" style="margin-bottom:8px">가격표에 <b>01·02 번호 + 항목명 + 가격 + 한 줄 설명</b>으로 들어갑니다.</p>' + menuRows +
+      '<div class="notice" style="margin-top:12px"><span><b>약속 3단계와 자주 묻는 질문, 오시는 길</b>은 업종에 맞춰 자동으로 채워집니다. 문구를 바꾸고 싶으면 피클 채팅방에 말해 주세요.</span></div>' +
       '<div class="sflp-edit__grid">' +
         '<label class="field"><span class="field__label">버튼 문구</span><input class="input" data-edit="cta_label" type="text" value="' + esc(p.cta.label) + '" /></label>' +
         '<label class="field"><span class="field__label">버튼 링크·전화번호</span><input class="input" data-edit="cta_href" type="text" value="' + esc(p.cta.href) + '" /></label>' +
@@ -1271,7 +1283,8 @@
     for (var i = 0; i < 4; i++) {
       var n = mainEl.querySelector('[data-edit-menu-name="' + i + '"]');
       var pr = mainEl.querySelector('[data-edit-menu-price="' + i + '"]');
-      if (n && n.value.trim()) menu.push({ name: n.value.trim(), price: pr ? pr.value.trim() : '' });
+      var ds = mainEl.querySelector('[data-edit-menu-desc="' + i + '"]');
+      if (n && n.value.trim()) menu.push({ name: n.value.trim(), price: pr ? pr.value.trim() : '', desc: ds ? ds.value.trim() : '' });
     }
     var theme = p.theme || st.editTheme || 'cream';
     var proc = [0, 1, 2, 3].map(function (i) {
@@ -1312,6 +1325,9 @@
       stats: p.stats,
       badges: p.badges,
       promise: p.promise.line ? p.promise : '',
+      promise_title: p.promise_title,
+      promise_note: p.promise_note,
+      promise_steps: p.promise_steps,
       problems_title: p.problems_title,
       problems_note: p.problems_note,
       problems: p.problems,
@@ -1564,6 +1580,28 @@
       case 'suggest': {
         var f = mainEl.querySelector('[data-lp-field="' + t.getAttribute('data-k') + '"]');
         if (f) { f.value = t.getAttribute('data-v'); f.focus(); }
+        break;
+      }
+      case 'menu-example': {
+        var exCat = S(a('category')).trim();
+        var exList = (R.MENU_EXAMPLES && R.MENU_EXAMPLES[exCat]) || [];
+        if (!exList.length) break;
+        var filled = [];
+        for (var mi = 0; mi < exList.length; mi++) {
+          var ne = mainEl.querySelector('[data-lp-menu-name="' + mi + '"]');
+          var pe = mainEl.querySelector('[data-lp-menu-price="' + mi + '"]');
+          if (ne) ne.value = exList[mi].name;
+          if (pe) pe.value = exList[mi].price;
+          filled.push({ name: exList[mi].name, price: exList[mi].price, desc: exList[mi].desc || '' });
+        }
+        for (var mj = exList.length; mj < 4; mj++) {
+          var nn = mainEl.querySelector('[data-lp-menu-name="' + mj + '"]');
+          var pp = mainEl.querySelector('[data-lp-menu-price="' + mj + '"]');
+          if (nn) nn.value = '';
+          if (pp) pp.value = '';
+        }
+        st.wizard.answers.menu = filled;
+        toast('예시를 채웠어요 · 금액은 꼭 확인해 주세요', { ms: 2600 });
         break;
       }
       case 'cat': {
