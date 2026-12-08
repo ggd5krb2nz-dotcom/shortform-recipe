@@ -3192,7 +3192,7 @@ window.LP_SAMPLES = {
      ══════════════════════════════════════════════════════════════ */
 
   var CALC_CSS = [
-    '.lp-calc{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}',
+    '.lp-calc{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}',
     '.lp-calc__head{padding:15px 17px 13px;border-bottom:1px solid var(--line)}',
     '.lp-calc__head b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em}',
     '.lp-calc__head span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);line-height:1.6}',
