@@ -3618,7 +3618,7 @@ window.LP_SAMPLES = {
 
   /* ── 옵션 묶음 → 계산기 마크업 ─────────────────────────────── */
   var EST_CSS = [
-    '.lp-est{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}',
+    '.lp-est{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}',
     '.lp-est__head{padding:15px 17px 13px;border-bottom:1px solid var(--line)}',
     '.lp-est__head b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em}',
     '.lp-est__head span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);line-height:1.6}',
@@ -3639,7 +3639,7 @@ window.LP_SAMPLES = {
     '.lp-est__sum b{font-size:21px;font-weight:850;letter-spacing:-.035em;font-variant-numeric:tabular-nums}',
     '.lp-est__note{padding:0 17px 14px;font-size:12px;line-height:1.6;color:var(--muted)}',
     '.lp-est__note:empty{display:none}',
-    '.lp-ask{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);padding:16px 17px}',
+    '.lp-ask{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--soft);padding:16px 17px}',
     '.lp-ask__t{font-size:14.5px;font-weight:800;letter-spacing:-.02em}',
     '.lp-ask__d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.6}',
     '.lp-ask__row{display:grid;gap:8px;margin-top:12px}',

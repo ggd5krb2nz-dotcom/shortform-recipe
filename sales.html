@@ -271,13 +271,12 @@ ul,ol{padding:0;list-style:none}
 }
 .cmp3__k{font-family:var(--serif);font-size:clamp(16px,1.9vw,19px);font-weight:500;letter-spacing:-.02em;line-height:1.45}
 .cmp3__k span{display:block;margin-top:3px;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
-.cmp3__cell{position:relative;padding-left:58px;font-size:13px;line-height:1.8;color:var(--muted)}
-.cmp3__cell::before{position:absolute;left:0;top:1px;font-size:9.6px;font-weight:800;letter-spacing:.1em}
-.cmp3__cell--old::before{content:"따로";color:var(--muted);opacity:.8}
-.cmp3__cell--new::before{content:"한 팀";color:var(--gold-2)}
+.cmp3__cell{position:relative;font-size:13px;line-height:1.8;color:var(--muted)}
+.cmp3__cell::before{display:block;margin-bottom:3px;font-size:9.6px;font-weight:800;letter-spacing:.1em}
+.cmp3__cell--old::before{content:"따로 맡길 때";color:var(--muted);opacity:.8}
+.cmp3__cell--new::before{content:"숏폼레시피 한 팀";color:var(--gold-2)}
 .cmp3__cell--new{color:var(--ink-2);font-weight:600}
 @media (min-width:820px){
-  .cmp3__cell{padding-left:0}
   .cmp3__cell::before{display:none}
 }
 
