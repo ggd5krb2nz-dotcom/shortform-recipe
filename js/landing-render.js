@@ -3051,7 +3051,7 @@ window.LPRender = (function () {
       (opts.mini ? miniCss() : '') +
       '</head>\n<body class="lp" data-theme="' + p.theme + '" style="background:' + themeColor + '">\n' +
       bodyHtml(p, { baseUrl: opts.baseUrl || location.href }) +
-      (opts.mini ? '' : '\n<script>try{window.LPRender&&window.LPRender.scrolltelling(document)}catch(e){}</script>') +
+      (opts.mini ? '' : '\n<script>try{(' + scrolltelling.toString() + ')(document)}catch(e){}</script>') +
       '\n</body>\n</html>';
   }
 
@@ -3233,11 +3233,13 @@ window.LPRender = (function () {
   /* ── 스크롤텔링: 진행 바 · 미니 헤더 · 스크롤 리빌 ─────────────────
      lp.html 처럼 innerHTML 로 그리는 곳과, 다운로드한 한 장짜리 HTML
      (docHtml 이 끝에 끼워 넣는 스크립트)에서 모두 같은 함수를 씁니다. */
-  var SCT_RV = '.lp-hd,.lp-poster,.lp-wrap > .lp-sec,.lp-wrap > .lp-statsec,.lp-wrap > .lp-deliver-sec,.lp-close,' +
-    '.lp-svc__item,.lp-zzrow,.lp-ps__card,.lp-step,.lp-price__row,.lp-opt,.lp-tl__row,' +
-    '.lp-faq details,.lp-info-row,.lp-cmp__card,.lp-est__grp,.lp-close__row';
-
+  /* 이 함수는 바깥 변수를 쓰지 않습니다.
+     그래서 docHtml 이 이 함수의 소스를 그대로 페이지에 심어 씁니다
+     (스튜디오 미리보기 iframe·내려받은 HTML 에는 LPRender 가 없기 때문). */
   function scrolltelling(root) {
+    var SCT_RV = '.lp-hd,.lp-poster,.lp-wrap > .lp-sec,.lp-wrap > .lp-statsec,.lp-wrap > .lp-deliver-sec,.lp-close,' +
+      '.lp-svc__item,.lp-zzrow,.lp-ps__card,.lp-step,.lp-price__row,.lp-opt,.lp-tl__row,' +
+      '.lp-faq details,.lp-info-row,.lp-cmp__card,.lp-est__grp,.lp-close__row';
     var scope = (root && root.querySelector) ? root : document;
     var lp = scope.querySelector('.lp') || document.querySelector('.lp');
     if (!lp) return;
