@@ -971,10 +971,9 @@ window.LPRender = (function () {
     '  .lp .lp-cmp__pair.is-stack > .lp-cmp__card{border-radius:min(18px,max(10px,var(--radius)))}',
     /* 약속 3단계 — 세 장이면 길이와 상관없이 쌓입니다 */
     '  .lp .lp-ps.is-stack{--lp-step:68px}',
-    '  .lp .lp-ps.is-stack > .lp-ps__card{border-radius:max(12px,min(18px,var(--radius)))}',
+    '  .lp .lp-ps.is-stack > .lp-ps__card{border-radius:14px}',
     /* 가격 옵션 */
     '  .lp .lp-opts.is-stack{--lp-step:70px}',
-    '  .lp .lp-opts.is-stack > .lp-opt{border-radius:max(12px,min(18px,var(--radius)))}',
     '}',
     /* ③-3 진행 절차 — 세로 연결선 + 동그란 번호(01 → 02 → 03) */
     '.lp .lp-steps{position:relative}',

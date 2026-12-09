@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>카드 스태킹 검수</title>
+<meta name="theme-color" content="#FBF7F1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+<style>html,body{margin:0;min-height:100%;}body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}</style>
+</head>
+<body>
+<div id="lp-host"></div>
+<script src="js/landing-samples.js?v=1209c"></script>
+<script src="js/landing-render.js?v=1209c"></script>
+<script>
+(function(){
+  var R = window.LPRender;
+  var qs = new URLSearchParams(location.search);
+  var layout = qs.get('layout') || '';
+  var theme = qs.get('theme') || 'cream';
+
+  var page = {
+    version: 1,
+    name: '결 스튜디오',
+    eyebrow: '울산 남구 삼산동 · 예약제 스튜디오',
+    tagline: '한 사람만 보고, 한 번에 끝내는\n예약제 스튜디오',
+    theme: theme,
+    layout: layout,
+    hero_image: '',
+    story: {
+      title: '왜 예약제로만 받을까요',
+      body: '사람이 몰리는 시간에 맞춰 급하게 하면, 결국 손님도 저도 만족하지 못합니다.\n\n하루에 받는 인원을 정해 두고, 그 시간에는 한 분만 봅니다. 그래서 준비부터 마무리까지 같은 사람이 처음부터 끝까지 맡습니다.'
+    },
+    features: [
+      { t: '한 분만 보는 예약', d: '시간이 겹치지 않게 하루 인원을 정해 둡니다.' },
+      { t: '상담 먼저 20분', d: '원하는 느낌을 사진으로 보여 주시면 같이 잡습니다.' },
+      { t: '끝까지 같은 사람', d: '중간에 담당이 바뀌지 않습니다.' }
+    ],
+    menu_title: '시술 메뉴',
+    menu: [
+      { name: '기본 케어 60분', price: '45,000원', meta: '처음 오시는 분 · 60분',
+        desc: '지금 상태를 먼저 보고 필요한 곳만 손봅니다. 집에서 할 수 있는 관리 방법도 같이 알려 드려요. 다음 방문 때까지 어떻게 유지하는지가 더 중요합니다.',
+        list: ['상태 확인 10분', '케어 40분', '마무리 정리 10분'] },
+      { name: '집중 케어 90분', price: '72,000원', meta: '손상된 상태 · 90분',
+        desc: '오래 방치된 곳을 집중적으로 봅니다. 한 번에 다 해결하기보다 다음 방문까지의 컨디션을 기준으로 순서를 짭니다. 무리하게 한 번에 끝내지 않습니다.',
+        list: ['정밀 상태 확인', '집중 케어 70분', '홈케어 처방'] },
+      { name: '정기 관리 4회', price: '월 180,000원', meta: '한 달 · 주 1회',
+        desc: '같은 요일 같은 시간에 오시는 정기 관리입니다. 상태가 좋아지면 간격을 늘리고, 나빠지면 줄입니다. 매번 처음부터 설명하지 않아도 됩니다.',
+        list: ['주 1회 고정', '상태 기록', '결석 시 보강 1회'] }
+    ],
+    menu_note: '금액은 부가세 포함입니다',
+    promise_steps: [
+      { t: '예약 전 상태 확인', d: '사진과 간단한 설명을 먼저 받습니다. 방문 시간을 넉넉히 잡습니다.' },
+      { t: '예약 시간 한 분만', d: '다른 손님과 겹치지 않게 하루 인원을 정해 둡니다.' },
+      { t: '끝난 뒤 홈케어', d: '집에서 어떻게 관리할지 한 장으로 정리해 드립니다.' }
+    ],
+    promise_title: '이렇게 진행합니다',
+    options_title: '어디까지 맡기실 건가요',
+    options_note: '세 가지 중에서 고르시면 됩니다. 견적은 상담 뒤 한 장으로 정리해 드립니다.',
+    options: [
+      { name: '한 번만', desc: '필요할 때 한 번', price: '45,000원부터',
+        list: [{ t: '상태 확인' }, { t: '기본 케어' }, { t: '홈케어 안내' }, { t: '정기 관리', on: false }] },
+      { name: '정기 4회', desc: '한 달에 네 번', price: '월 180,000원', pick: true,
+        list: [{ t: '주 1회 고정 예약' }, { t: '상태 기록' }, { t: '결석 시 보강' }, { t: '홈케어 처방' }] },
+      { name: '집중 8회', desc: '두 달 집중 관리', price: '월 320,000원',
+        list: [{ t: '주 2회 예약' }, { t: '정밀 상태 확인' }, { t: '제품 추천' }, { t: '10% 할인' }] }
+    ],
+    compare: {
+      title: '상담 한 번으로,\n이만큼 달라집니다',
+      note: '같은 사진으로 상담 전후를 비교한 예시입니다.',
+      ask: '요즘 상태가 너무 안 좋아요.\n어디서부터 손봐야 할까요?',
+      reply: '지금은 한 번에 다 하기보다\n순서를 나누는 게 좋습니다.',
+      before: { label: '상담 전', tag: '막연한 고민', head: '그냥\n관리 받으면 되나요', sub: '기준 없음', lines: ['무엇부터 해야 할지 모릅니다', '비용이 얼마인지 모릅니다'] },
+      after: { label: '상담 후', tag: '순서 정리', head: '이번 달은\n이 순서로', sub: '3단계 · 금액 확정', lines: ['상태 확인 → 기본 케어 → 홈케어', '방문 전에 금액을 확정합니다'] }
+    },
+    quote: {
+      text: '다른 곳은 시간에 쫓기듯 끝났는데, 여기는 끝나고도 집에서 뭘 해야 하는지까지 알려 주셨어요.',
+      from: '김O진 · 6개월째'
+    },
+    timeline_title: '예약하고 오시면',
+    timeline: [
+      { d: '도착', t: '상담 20분', d2: '원하는 느낌과 지금 상태를 같이 봅니다.' },
+      { d: '60분', t: '케어', d2: '필요한 곳만 집중해서 봅니다.' },
+      { d: '마무리', t: '홈케어 안내', d2: '다음 방문까지 관리 방법을 알려 드립니다.' }
+    ],
+    car_cases: [
+      { title: '첫 방문 전 / 후', price: '기본 케어', note: '상담 뒤 바로 시작한 사례입니다.',
+        shots: {} },
+      { title: '정기 관리 3개월', price: '정기 4회', note: '두 달째부터 상태가 안정되었습니다.',
+        shots: {} }
+    ],
+    faq: [
+      { q: '예약 없이 가도 되나요?', a: '어려워요. 한 분씩만 받아서 예약이 없으면 시작하지 않습니다.' },
+      { q: '얼마나 자주 와야 하나요?', a: '보통 한 달에 두 번에서 네 번입니다. 상태를 보고 간격을 정합니다.' }
+    ],
+    place: {
+      address: '울산 남구 삼산로 000, 2층 (삼산동)',
+      hours: '화–토 11:00 – 20:00 (예약제)',
+      note: '일·월 휴무 · 주차 2대'
+    },
+    contact: { phone: '052-000-0000', detail: '카카오톡 채널 @결스튜디오' },
+    cta: { label: '예약 문의하기', href: 'https://pf.kakao.com/_shortform', kind: 'kakao' },
+    stats: [ { v: '6년', k: '같은 자리에서' }, { v: '4.9', k: '재방문 비율' }, { v: '1:1', k: '예약제 운영' } ]
+  };
+
+  if (qs.get('mode') === 'doc') {
+    document.open();
+    document.write(R.docHtml(page, { baseUrl: location.href }));
+    document.close();
+    return;
+  }
+
+  var host = document.getElementById('lp-host');
+  var style = document.createElement('style'); style.textContent = R.css(); document.head.appendChild(style);
+  if (R.fontHref) { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = R.fontHref(page); document.head.appendChild(fl); }
+  var tc = R.pageBg ? R.pageBg(page) : '#FBF7F1';
+  document.title = R.metaTitle(page);
+  host.innerHTML = R.bodyHtml(page, { baseUrl: location.href });
+  document.body.style.background = tc;
+  try { if (R.scrolltelling) R.scrolltelling(host); } catch (e) { console.error(e); }
+})();
+</script>
+</body>
+</html>
