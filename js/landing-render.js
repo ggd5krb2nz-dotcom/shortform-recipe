@@ -936,20 +936,45 @@ window.LPRender = (function () {
     '@media (prefers-reduced-motion:reduce){.lpjs .lp [data-rv]{opacity:1!important;transform:none!important;transition:none!important}}',
     '@media print{.lpjs .lp [data-rv]{opacity:1!important;transform:none!important}}',
 
-    /* ③-1 약속 3단계 — 모바일에서 위에 차곡차곡 쌓입니다
-       (카드가 충분히 많을 때만 — 짧으면 JS 가 is-stack 을 붙였다 뗍니다) */
+    /* ③ 카드 스태킹 — 모바일에서 카드 묶음이 위에서 차곡차곡 쌓입니다.
+       서비스·메뉴, 약속 3단계, 가격 옵션, 사례, 반영 전/후 카드가 모두 대상입니다.
+       카드마다 --lp-i 만큼 top 을 내려, 앞 카드의 윗면(라벨)이 남습니다.
+       JS 가 is-stack 을 붙이고 뗍니다(카드 2장 이상 · 모바일). */
     '@media (max-width:759px){',
-    '  .lp .lp-ps.is-stack{display:block;--lp-step:44px}',
-    '  .lp .lp-ps.is-stack > .lp-ps__card{position:sticky;top:calc(58px + var(--lp-i,0) * var(--lp-step,44px));',
-    '    margin:0 0 12px;background:var(--card,#fff);border-radius:14px;box-shadow:0 14px 34px rgba(20,16,12,.10)}',
-    '  .lp .lp-ps.is-stack > .lp-ps__card:last-child{margin-bottom:0}',
-    '}',
-    /* ③-2 가격 옵션 — 마찬가지로 스택 */
-    '@media (max-width:759px){',
-    '  .lp .lp-opts.is-stack{display:block;--lp-step:70px}',
-    '  .lp .lp-opts.is-stack > .lp-opt{position:sticky;top:calc(58px + var(--lp-i,0) * var(--lp-step,70px));',
-    '    margin:0 0 12px;box-shadow:0 16px 38px rgba(20,16,12,.10)}',
-    '  .lp .lp-opts.is-stack > .lp-opt:last-child{margin-bottom:0}',
+    '  .lp .is-stack{display:block}',
+    '  .lp .is-stack > *{position:-webkit-sticky;position:sticky;',
+    '    top:calc(58px + var(--lp-i,0) * var(--lp-step,14px));z-index:calc(var(--lp-i,0) + 2);',
+    '    margin:0 0 14px;background:var(--card,#fff);',
+    '    box-shadow:0 -12px 26px -16px rgba(20,16,12,.42),0 18px 40px rgba(20,16,12,.10)}',
+    '  .lp .is-stack > *:last-child{margin-bottom:0}',
+    '  .lp .is-stack > * .lp-svc__spec li:last-child{border-bottom:0}',
+    /* 화면보다 긴 카드는 붙이지 않습니다 — 붙이면 아래쪽이 가려 읽지 못합니다 */
+    '  .lp .is-stack > .lp-nostack{position:relative;top:auto}',
+    /* 서비스 · 메뉴 카드 (사진 + 이름 + 가격 + 설명) */
+    '  .lp .lp-svc__list.is-stack{--lp-step:42px}',
+    '  .lp .lp-svc__list.is-stack > .lp-svc__item{display:block;overflow:hidden;padding:0 0 18px;',
+    '    border:1px solid var(--line);border-radius:min(18px,max(10px,var(--radius)))}',
+    '  .lp .lp-svc__list.is-stack > .lp-svc__item .lp-svc__media{aspect-ratio:16/10;border-radius:0}',
+    '  .lp .lp-svc__list.is-stack > .lp-svc__item .lp-svc__body{padding:16px 16px 0}',
+    /* 지그재그 스텝 카드 — 쌓일 때는 사진 위 카드 겹침을 펴고 한 장으로 */
+    '  .lp .lp-zzrows.is-stack{--lp-step:42px}',
+    '  .lp .lp-zzrows.is-stack > .lp-zzrow{display:block;overflow:hidden;padding:0 0 18px;',
+    '    border:1px solid var(--line);border-radius:min(18px,max(10px,var(--radius)))}',
+    '  .lp .lp-zzrows.is-stack > .lp-zzrow .lp-zzrow__media{aspect-ratio:16/10}',
+    '  .lp .lp-zzrows.is-stack > .lp-zzrow .lp-zzrow__body{margin:0;border:0;background:transparent;',
+    '    box-shadow:none;padding:16px 16px 0}',
+    /* 사례 카드 */
+    '  .lp .lp-cases.is-stack{--lp-step:44px}',
+    '  .lp .lp-cases.is-stack > .lp-case{margin:0 0 12px;border-radius:min(18px,max(10px,var(--radius)))}',
+    /* 반영 전 / 후 비교 카드 */
+    '  .lp .lp-cmp__pair.is-stack{--lp-step:46px}',
+    '  .lp .lp-cmp__pair.is-stack > .lp-cmp__card{border-radius:min(18px,max(10px,var(--radius)))}',
+    /* 약속 3단계 — 세 장이면 길이와 상관없이 쌓입니다 */
+    '  .lp .lp-ps.is-stack{--lp-step:68px}',
+    '  .lp .lp-ps.is-stack > .lp-ps__card{border-radius:max(12px,min(18px,var(--radius)))}',
+    /* 가격 옵션 */
+    '  .lp .lp-opts.is-stack{--lp-step:70px}',
+    '  .lp .lp-opts.is-stack > .lp-opt{border-radius:max(12px,min(18px,var(--radius)))}',
     '}',
     /* ③-3 진행 절차 — 세로 연결선 + 동그란 번호(01 → 02 → 03) */
     '.lp .lp-steps{position:relative}',
@@ -2862,7 +2887,7 @@ window.LPRender = (function () {
     if (!p.car_cases.length) return '';
     return '<section class="lp-sec lp-casesec"><p class="lp-kicker">Case</p><h2 class="lp-h2">사례 사진 4컷</h2>' +
       '<p class="lp-body">실제 매물을 같은 날 찍은 사진만 올립니다. 아직 없는 칸은 예시로 표시됩니다.</p>' +
-      p.car_cases.map(function (c) {
+      '<div class="lp-cases">' + p.car_cases.map(function (c) {
         var head = (c.title || c.price)
           ? '<div class="lp-case__head">' + (c.title ? '<b>' + esc(c.title) + '</b>' : '<span></span>') +
             (c.price ? '<span class="lp-case__price">' + esc(c.price) + '</span>' : '') + '</div>'
@@ -2878,7 +2903,7 @@ window.LPRender = (function () {
         }).join('') + '</div>';
         return '<div class="lp-case">' + head + grid +
           (c.note ? '<p class="lp-case__note">' + nl2br(c.note) + '</p>' : '') + '</div>';
-      }).join('') + '</section>';
+      }).join('') + '</div></section>';
   }
 
   function infoHtml(p, tel) {
@@ -3313,22 +3338,31 @@ window.LPRender = (function () {
     paint();
     if (nodes.length) setTimeout(sweep, 80);
 
-    /* 스티키 카드 스태킹 — 카드 묶음이 화면의 70% 보다 길 때만 켭니다.
-       짧은 묶음에 켜면 카드가 금방 지나가 오히려 읽기 어려워집니다. */
+    /* 스티키 카드 스태킹 — 모바일에서 카드 묶음을 위에서 차곡차곡 쌓습니다.
+       서비스·메뉴 · 약속 3단계 · 가격 옵션 · 사례 · 반영 전/후 카드가 모두 대상입니다.
+       화면보다 긴 카드는 붙이면 아래가 가려지므로 그 카드만 흐르게 둡니다. */
     function stackFit() {
       var vh = window.innerHeight || 800;
       var narrow = true;
       try { narrow = window.matchMedia('(max-width:759px)').matches; } catch (e) {}
-      var groups = lp.querySelectorAll('.lp-ps,.lp-opts');
+      var groups = lp.querySelectorAll('.lp-svc__list,.lp-zzrows,.lp-ps,.lp-opts,.lp-cases,.lp-cmp__pair');
       for (var i = 0; i < groups.length; i++) {
-        var g = groups[i];
+        var g = groups[i], kids = g.children;
         g.classList.remove('is-stack');
-        if (!narrow || g.children.length < 3) continue;
-        if (g.offsetHeight > vh * 0.7) g.classList.add('is-stack');
+        for (var t = 0; t < kids.length; t++) kids[t].classList.remove('lp-nostack');
+        if (!narrow || kids.length < 2) continue;
+        for (var j = 0; j < kids.length; j++) {
+          kids[j].style.setProperty('--lp-i', String(j));
+          if (kids[j].offsetHeight > vh - 72) kids[j].classList.add('lp-nostack');
+        }
+        g.classList.add('is-stack');
       }
     }
     stackFit();
     window.addEventListener('resize', stackFit);
+    /* 사진·글꼴이 늦게 와서 카드 높이가 바뀌는 경우를 한 번 더 잽니다 */
+    window.addEventListener('load', stackFit);
+    setTimeout(stackFit, 1200);
   }
 
   return {
