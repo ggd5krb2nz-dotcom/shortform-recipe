@@ -885,11 +885,109 @@ window.LPRender = (function () {
   }
 
   /* ── 스타일 ─────────────────────────────────────────────── */
+  /* ══════════════════════════════════════════════════════════════
+     스크롤텔링 레이어 (2026-12-09)
+     ─ keunteul.studio 화면 녹화를 참고해 다섯 가지만 더합니다.
+       ① 섹션 넘버링        01 · STORY
+       ② 스크롤 연동 리빌   화면에 들어올 때 한 번, 카드는 순서대로
+       ③ 카드 스태킹        약속·가격 카드가 위에서 차곡차곡 / 절차는 타임라인
+       ④ 진행 바 · 미니 헤더 스크롤하면 얇은 바 + 한 줄 고정 헤더
+       ⑤ 콜아웃 배지 · 명암  사진 위 한 줄 배지, 약속 섹션은 딥 밴드
+     기존 테마·레이아웃(업종별 색·글꼴·구성) 규칙은 건드리지 않습니다. */
+  var SCT_CSS = [
+    /* ① 섹션 넘버링 — 키커가 있는 섹션에만 01, 02 … */
+    '.lp .lp-wrap{counter-reset:lpsec}',
+    '.lp .lp-kicker{counter-increment:lpsec}',
+    '.lp .lp-kicker::before{content:counter(lpsec,decimal-leading-zero) "·";font-family:var(--f-accent);',
+    '  font-size:10.8px;font-weight:700;letter-spacing:.02em;color:var(--accent);opacity:.92;',
+    '  margin-right:-8px;font-variant-numeric:tabular-nums}',
+    '.lp.lp--still .lp-kicker::before,.lp .lp-close__kick::before{content:none}',
+
+    /* ④-1 상단 진행 바 — 스크롤한 만큼 채워집니다 */
+    '.lp-prog{position:fixed;left:0;right:0;top:0;height:3px;z-index:95;pointer-events:none}',
+    '.lp-prog i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);',
+    '  transform-origin:0 50%;transition:transform .1s linear}',
+
+    /* ④-2 미니 고정 헤더 — 히어로를 지나면 한 줄로 내려옵니다 */
+    '.lp-top{position:fixed;left:0;right:0;top:0;z-index:80;padding-top:3px;background:var(--bg);',
+    '  border-bottom:1px solid transparent;transform:translateY(-104%);',
+    '  transition:transform .42s cubic-bezier(.22,.61,.36,1),border-color .2s,box-shadow .2s}',
+    '@supports (background:color-mix(in srgb,red 50%,transparent)){.lp-top{background:color-mix(in srgb,var(--bg) 97%,transparent);',
+    '  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25)}}',
+    '.lp-top.is-on{transform:translateY(0);border-bottom-color:var(--line);box-shadow:0 10px 26px rgba(20,16,12,.06)}',
+    '.lp-top__in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);min-height:52px;display:flex;',
+    '  align-items:center;justify-content:space-between;gap:12px}',
+    '.lp-top__brand{min-width:0;font-family:var(--f-accent);font-size:13.4px;font-weight:600;letter-spacing:.12em;',
+    '  color:var(--ink);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.lp-top__right{display:flex;align-items:center;gap:8px;flex:0 0 auto}',
+    '.lp-top__tel{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}',
+    '.lp-top__tel svg{width:15px;height:15px;display:block}',
+    '.lp-top__cta{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--accent);',
+    '  color:var(--accent-ink);font-size:12.2px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;',
+    '  max-width:56vw;overflow:hidden;text-overflow:ellipsis}',
+    '.lp-top__cta svg{width:12px;height:12px;display:block}',
+    '@media (max-width:420px){.lp-top__brand{font-size:12.2px;letter-spacing:.08em}.lp-top__cta{padding:8px 13px;font-size:11.6px}}',
+
+    /* ② 스크롤 연동 리빌 — html.lpjs 가 붙었을 때만(스크립트 없으면 그대로 보임) */
+    '.lpjs .lp [data-rv]{opacity:0;transform:translateY(18px);',
+    '  transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1)}',
+    '.lpjs .lp [data-rv].is-in{opacity:1;transform:none}',
+    '.lpjs .lp .lp-poster,.lpjs .lp .lp-sec,.lpjs .lp .lp-close,.lpjs .lp .lp-statsec,.lpjs .lp .lp-deliver-sec{animation:none!important}',
+    '@media (prefers-reduced-motion:reduce){.lpjs .lp [data-rv]{opacity:1!important;transform:none!important;transition:none!important}}',
+    '@media print{.lpjs .lp [data-rv]{opacity:1!important;transform:none!important}}',
+
+    /* ③-1 약속 3단계 — 모바일에서 위에 차곡차곡 쌓입니다
+       (카드가 충분히 많을 때만 — 짧으면 JS 가 is-stack 을 붙였다 뗍니다) */
+    '@media (max-width:759px){',
+    '  .lp .lp-ps.is-stack{display:block;--lp-step:44px}',
+    '  .lp .lp-ps.is-stack > .lp-ps__card{position:sticky;top:calc(58px + var(--lp-i,0) * var(--lp-step,44px));',
+    '    margin:0 0 12px;background:var(--card,#fff);border-radius:14px;box-shadow:0 14px 34px rgba(20,16,12,.10)}',
+    '  .lp .lp-ps.is-stack > .lp-ps__card:last-child{margin-bottom:0}',
+    '}',
+    /* ③-2 가격 옵션 — 마찬가지로 스택 */
+    '@media (max-width:759px){',
+    '  .lp .lp-opts.is-stack{display:block;--lp-step:70px}',
+    '  .lp .lp-opts.is-stack > .lp-opt{position:sticky;top:calc(58px + var(--lp-i,0) * var(--lp-step,70px));',
+    '    margin:0 0 12px;box-shadow:0 16px 38px rgba(20,16,12,.10)}',
+    '  .lp .lp-opts.is-stack > .lp-opt:last-child{margin-bottom:0}',
+    '}',
+    /* ③-3 진행 절차 — 세로 연결선 + 동그란 번호(01 → 02 → 03) */
+    '.lp .lp-steps{position:relative}',
+    '.lp .lp-steps::before{content:"";position:absolute;left:14.5px;top:34px;bottom:34px;width:1px;',
+    '  background:linear-gradient(180deg,transparent,var(--line) 6%,var(--line) 94%,transparent)}',
+    '.lp .lp-step{grid-template-columns:30px 1fr;gap:16px;padding:18px 0;border-bottom:0}',
+    '.lp .lp-step__no{display:grid;place-items:center;width:29px;height:29px;padding:0;border-radius:999px;',
+    '  border:1px solid var(--line);background:var(--bg);color:var(--accent);font-size:10px;font-weight:700;',
+    '  letter-spacing:.02em;position:relative;z-index:1;box-shadow:0 0 0 4px var(--bg)}',
+    '.lp .lp-step__t{font-size:15.8px;font-weight:750}',
+
+    /* ⑤-1 사진 위 플로팅 콜아웃 배지 */
+    '.lp .lp-callout{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;',
+    '  max-width:calc(100% - 24px);padding:7px 12px;border-radius:999px;background:rgba(20,16,12,.46);',
+    '  color:rgba(255,255,255,.96);font-size:11px;font-weight:650;letter-spacing:-.01em;line-height:1.25;',
+    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+    '  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 20px rgba(0,0,0,.16)}',
+    '.lp .lp-callout::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.88);flex:0 0 auto}',
+
+    /* ⑤-2 명암 리듬 — 숫자 약속은 딥 밴드로 한 번 끊어 줍니다 */
+    '.lp .lp-promise{margin:0 calc(50% - 50vw);padding:clamp(42px,6.2vw,78px) var(--pad-x);',
+    '  background:var(--ink);border-top:0;position:relative;overflow:hidden}',
+    '.lp .lp-promise::after{content:"";position:absolute;right:-16%;bottom:-70%;width:min(420px,80vw);',
+    '  height:min(420px,80vw);border-radius:50%;pointer-events:none;',
+    '  background:radial-gradient(circle,rgba(182,130,94,.30) 0%,rgba(182,130,94,0) 68%)}',
+    '.lp .lp-promise__line{color:var(--bg);position:relative;z-index:1}',
+    '.lp .lp-promise__note{color:var(--bg);opacity:.62;position:relative;z-index:1}',
+    '.lp .lp-promise em,.lp .lp-promise b{color:var(--gold,var(--accent))}'
+  ].join('\n');
+
   function css() {
     return [
 '*,*::before,*::after{box-sizing:border-box}',
 'html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}',
 'html,body{overflow-x:hidden}',
+/* overflow-x:hidden 은 body 를 스크롤 상자로 만들어 position:sticky 를 깨뜨립니다.
+   clip 을 지원하는 브라우저에서는 같은 효과를 내면서 스크롤 상자를 만들지 않습니다. */
+'@supports (overflow:clip){html,body{overflow-x:clip}}',
 'body.lp{margin:0;min-height:100vh;padding-bottom:104px;background:var(--bg);color:var(--ink);',
 '  font-family:var(--f-body);font-size:16px;line-height:1.78;letter-spacing:-.012em;word-break:keep-all;',
 '  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}',
@@ -1957,7 +2055,7 @@ window.LPRender = (function () {
 '.lp .lp-zzgal img{width:100%;height:100%;object-fit:cover;display:block}',
 '.lp--zigzag .lp-kicker{letter-spacing:.32em}',
 '.lp--zigzag .lp-close{background:var(--ink);color:var(--bg)}',
-    ].join('\n');
+    ].join('\n') + SCT_CSS;
   }
 
   /* ── 조각 ────────────────────────────────────────────────── */
@@ -2042,6 +2140,24 @@ window.LPRender = (function () {
       '</div>' +
       '<a class="lp-nav__cta" href="' + esc(link || (telOf(p) || '#contact')) + '">' + esc(ctaText) + '</a>' +
     '</nav>';
+  }
+
+  /* 스크롤 진행 바 — 히어로를 지나면 부드럽게 채워집니다 */
+  function progressHtml() {
+    return '<div class="lp-prog" aria-hidden="true"><i></i></div>';
+  }
+
+  /* 미니 고정 헤더 — 상호명 + 문의하기 한 줄(스크롤하면 내려옵니다) */
+  function topBarHtml(p, link, tel) {
+    return '<div class="lp-top">' +
+      '<div class="lp-top__in">' +
+        '<a class="lp-top__brand" href="#top">' + esc(p.name) + '</a>' +
+        '<div class="lp-top__right">' +
+          (tel ? '<a class="lp-top__tel" href="' + esc(tel) + '" aria-label="전화하기">' + icon('phone') + '</a>' : '') +
+          '<a class="lp-top__cta" href="' + esc(link || (tel || '#contact')) + '">' + esc(ctaLabel(p)) + icon('arrow') + '</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }
 
   function chipsHtml(p) {
@@ -2307,6 +2423,7 @@ window.LPRender = (function () {
         return '<article class="lp-zzrow">' +
           '<figure class="lp-zzrow__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '진행') + ' 사진') + '"' +
             ' loading="lazy" style="object-position:' + esc(c.pos) + '" />' +
+            calloutOf(it) +
             (example ? '<figcaption class="lp-svc__cap">예시 사진</figcaption>' : '') + '</figure>' +
           '<div class="lp-zzrow__body">' +
             '<span class="lp-zzrow__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
@@ -2363,6 +2480,15 @@ window.LPRender = (function () {
       return '<li>' + nl2br(it.t || it) + '</li>';
     }).join('') + '</ul>';
   }
+
+  /* 사진 위 한 줄 콜아웃 — 그 항목만의 조건을 짧게 줄여 답니다. */
+  function calloutOf(it) {
+    var raw = S(it.callout || '');
+    raw = raw.replace(/\s*\n+\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!raw) return '';
+    if (raw.length > 18) raw = raw.slice(0, 17).trim() + '…';
+    return '<span class="lp-callout">' + esc(raw) + '</span>';
+  }
   function showcaseHtml(p, opts) {
     var items = [];
     p.menu.slice(0, 3).forEach(function (m, i) {
@@ -2375,7 +2501,10 @@ window.LPRender = (function () {
         desc: m.desc || (p.features[i] ? p.features[i].d : ''),
         note: m.note,
         image: m.image,
-        specs: specs
+        specs: specs,
+        /* 사진 위 배지 — 이 항목만의 조건이 있을 때만 달아요.
+           (업종 공통 장점을 달면 카드마다 같은 말이 반복됩니다) */
+        callout: m.meta || (m.list.length ? (m.list[0] && (m.list[0].t || m.list[0])) : '') || m.note || ''
       });
     });
     /* 메뉴가 없거나 하나뿐이면 강점(features)으로 쇼케이스를 만듭니다 */
@@ -2400,6 +2529,7 @@ window.LPRender = (function () {
         var pos = cut ? cut.pos : (i % 2 ? '62% 58%' : '48% 52%');
         return '<article class="lp-svc__item">' +
           '<figure class="lp-svc__media"><img src="' + esc(src) + '" alt="' + esc(p.name + ' ' + (it.name || '서비스') + ' 사진') + '" loading="lazy" style="object-position:' + pos + '" />' +
+            calloutOf(it) +
             (example ? '<figcaption class="lp-svc__cap">예시 사진</figcaption>' : '') + '</figure>' +
           '<div class="lp-svc__body">' +
             '<h3 class="lp-svc__name">' + nl2br(it.name || '') + '</h3>' +
@@ -2431,7 +2561,7 @@ window.LPRender = (function () {
       '<h2 class="lp-h2">' + esc(p.promise_title) + '</h2>' +
       (p.promise_note ? '<p class="lp-body">' + nl2br(prose(p.promise_note)) + '</p>' : '') +
       '<div class="lp-ps">' + p.promise_steps.map(function (x, i) {
-        return '<article class="lp-ps__card">' +
+        return '<article class="lp-ps__card" style="--lp-i:' + i + '">' +
           '<span class="lp-ps__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
           (x.t ? '<h3 class="lp-ps__t">' + nl2br(x.t) + '</h3>' : '') +
           (x.d ? '<p class="lp-ps__d">' + nl2br(prose(x.d)) + '</p>' : '') +
@@ -2446,10 +2576,10 @@ window.LPRender = (function () {
     return '<section class="lp-sec lp-opts-sec"><p class="lp-kicker">Option</p>' +
       '<h2 class="lp-h2">' + esc(p.options_title) + '</h2>' +
       (p.options_note ? '<p class="lp-body">' + nl2br(prose(p.options_note)) + '</p>' : '') +
-      '<div class="lp-opts">' + p.options.map(function (o) {
+      '<div class="lp-opts">' + p.options.map(function (o, oi) {
         var yes = o.list.filter(function (it) { return it.on; });
         var no = o.list.filter(function (it) { return !it.on; });
-        return '<div class="lp-opt' + (o.pick ? ' lp-opt--pick' : '') + '">' +
+        return '<div class="lp-opt' + (o.pick ? ' lp-opt--pick' : '') + '" style="--lp-i:' + oi + '">' +
           (o.pick ? '<span class="lp-opt__pick">추천</span>' : '') +
           (o.name ? '<p class="lp-opt__name">' + nl2br(o.name) + '</p>' : '') +
           (o.desc ? '<p class="lp-opt__desc">' + nl2br(o.desc) + '</p>' : '') +
@@ -2870,7 +3000,8 @@ window.LPRender = (function () {
     secs.push(closeHtml(p, link, tel));
     secs.push(footHtml(p));
     return '<div class="lp lp--' + layout + (p.sales ? ' lp--sales' : '') + '" data-theme="' + p.theme + '" id="top">' +
-      openBar(p) + hero + '<div class="lp-wrap">' + secs.join('') + '</div>' +
+      openBar(p) + progressHtml() + topBarHtml(p, link, tel) + hero +
+      '<div class="lp-wrap">' + secs.join('') + '</div>' +
       fabHtml(p, link, tel) + barHtml(p, link, tel) + '</div>';
   }
 
@@ -2919,7 +3050,9 @@ window.LPRender = (function () {
       '<style>\n' + css() + '\n</style>\n' +
       (opts.mini ? miniCss() : '') +
       '</head>\n<body class="lp" data-theme="' + p.theme + '" style="background:' + themeColor + '">\n' +
-      bodyHtml(p, { baseUrl: opts.baseUrl || location.href }) + '\n</body>\n</html>';
+      bodyHtml(p, { baseUrl: opts.baseUrl || location.href }) +
+      (opts.mini ? '' : '\n<script>try{window.LPRender&&window.LPRender.scrolltelling(document)}catch(e){}</script>') +
+      '\n</body>\n</html>';
   }
 
   /* 작은 미리보기(썸네일)용 축소 스타일 —
@@ -2928,7 +3061,7 @@ window.LPRender = (function () {
   function miniCss() {
     return '<style>' +
       'body.lp{padding-bottom:0!important;display:flex!important;flex-direction:column!important;height:100vh!important;overflow:hidden!important}' +
-      '.lp .lp-open,.lp .lp-fab,.lp .lp-bar,.lp .lp-nav__menu,.lp .lp-hero__side,.lp .lp-poster__chips,.lp .lp-foot{display:none!important}' +
+      '.lp .lp-open,.lp .lp-fab,.lp .lp-bar,.lp .lp-top,.lp .lp-prog,.lp .lp-nav__menu,.lp .lp-hero__side,.lp .lp-poster__chips,.lp .lp-foot{display:none!important}' +
       '.lp .lp-wrap{padding:0 14px!important}' +
       '.lp .lp-hd{display:flex!important;flex-direction:column!important;height:100vh!important;flex:1 1 auto!important}' +
       '.lp .lp-nav{padding:6px 0 5px!important;grid-template-columns:1fr auto!important}' +
@@ -3097,6 +3230,105 @@ window.LPRender = (function () {
     return page;
   }
 
+  /* ── 스크롤텔링: 진행 바 · 미니 헤더 · 스크롤 리빌 ─────────────────
+     lp.html 처럼 innerHTML 로 그리는 곳과, 다운로드한 한 장짜리 HTML
+     (docHtml 이 끝에 끼워 넣는 스크립트)에서 모두 같은 함수를 씁니다. */
+  var SCT_RV = '.lp-hd,.lp-poster,.lp-wrap > .lp-sec,.lp-wrap > .lp-statsec,.lp-wrap > .lp-deliver-sec,.lp-close,' +
+    '.lp-svc__item,.lp-zzrow,.lp-ps__card,.lp-step,.lp-price__row,.lp-opt,.lp-tl__row,' +
+    '.lp-faq details,.lp-info-row,.lp-cmp__card,.lp-est__grp,.lp-close__row';
+
+  function scrolltelling(root) {
+    var scope = (root && root.querySelector) ? root : document;
+    var lp = scope.querySelector('.lp') || document.querySelector('.lp');
+    if (!lp) return;
+    var se = document.scrollingElement || document.documentElement;
+    var prog = lp.querySelector('.lp-prog i');
+    var topbar = lp.querySelector('.lp-top');
+    var anchor = lp.querySelector('.lp-hero') || lp.querySelector('.lp-poster') || lp.querySelector('.lp-hd');
+
+    function paint() {
+      var y = se.scrollTop || window.pageYOffset || 0;
+      var max = Math.max(1, se.scrollHeight - (window.innerHeight || se.clientHeight));
+      var p = Math.min(1, Math.max(0, y / max));
+      if (prog) prog.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      if (topbar) {
+        var th = anchor ? Math.max(80, Math.min(420, anchor.offsetHeight * 0.55)) : 200;
+        topbar.classList.toggle('is-on', y > th);
+      }
+    }
+
+    var nodes = [];
+    var io = null;
+    function sweep() {}
+
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+    if (!reduce && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('lpjs');
+      nodes = [].slice.call(lp.querySelectorAll(SCT_RV));
+      for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('data-rv', '');
+      for (var j = 0; j < nodes.length; j++) {
+        var el = nodes[j], pn = el.parentNode, idx = 0;
+        if (pn && pn.children) {
+          for (var k = 0; k < pn.children.length; k++) {
+            if (pn.children[k] === el) break;
+            if (pn.children[k].getAttribute && pn.children[k].getAttribute('data-rv') !== null) idx++;
+          }
+        }
+        el.style.transitionDelay = (Math.min(idx, 5) * 70) + 'ms';
+      }
+      io = new IntersectionObserver(function (entries) {
+        for (var n = 0; n < entries.length; n++) {
+          if (!entries[n].isIntersecting) continue;
+          entries[n].target.classList.add('is-in');
+          io.unobserve(entries[n].target);
+        }
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+      for (var m = 0; m < nodes.length; m++) io.observe(nodes[m]);
+      /* 안전망 — 화면 안으로 들어온 요소는 IO 가 놓쳐도 바로 보이게 */
+      sweep = function () {
+        var vh = window.innerHeight || 800;
+        for (var q = 0; q < nodes.length; q++) {
+          var e2 = nodes[q];
+          if (e2.classList.contains('is-in')) continue;
+          var r = e2.getBoundingClientRect();
+          if (r.top < vh * 0.96 && r.bottom > -8) e2.classList.add('is-in');
+        }
+      };
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      var run = function () { ticking = false; paint(); sweep(); };
+      if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+      else setTimeout(run, 16);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+    if (nodes.length) setTimeout(sweep, 80);
+
+    /* 스티키 카드 스태킹 — 카드 묶음이 화면의 70% 보다 길 때만 켭니다.
+       짧은 묶음에 켜면 카드가 금방 지나가 오히려 읽기 어려워집니다. */
+    function stackFit() {
+      var vh = window.innerHeight || 800;
+      var narrow = true;
+      try { narrow = window.matchMedia('(max-width:759px)').matches; } catch (e) {}
+      var groups = lp.querySelectorAll('.lp-ps,.lp-opts');
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i];
+        g.classList.remove('is-stack');
+        if (!narrow || g.children.length < 3) continue;
+        if (g.offsetHeight > vh * 0.7) g.classList.add('is-stack');
+      }
+    }
+    stackFit();
+    window.addEventListener('resize', stackFit);
+  }
+
   return {
     THEMES: THEMES,
     LAYOUT_VARIANTS: LAYOUT_VARIANTS,
@@ -3121,6 +3353,7 @@ window.LPRender = (function () {
     css: css,
     bodyHtml: bodyHtml,
     docHtml: docHtml,
+    scrolltelling: scrolltelling,
     metaTitle: metaTitle,
     pageDataFromBrief: pageDataFromBrief,
     esc: esc,
