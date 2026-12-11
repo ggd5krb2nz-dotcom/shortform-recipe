@@ -598,8 +598,44 @@ window.LPRender = (function () {
   ];
 
   function S(v) { return v == null ? '' : String(v); }
+
+  /* ── 이모지 걷어내기 (2026-12-11) ──────────────────────────────
+     시안이 번잡스럽다는 피드백에 따라 랜딩에 찍히는 글에서는 이모지를
+     전부 뺍니다. 시안 데이터뿐 아니라 브리프에서 자동으로 만들어진 글이나
+     저장된 페이지에 이모지가 섞여 들어와도 화면에는 나오지 않게
+     esc() 한 곳에서 막습니다.
+     →, ←, ↔, ✓, ×, · 같은 타이포그래피 기호는 이모지가 아니므로 그대로 둡니다. */
+  var KEEP_SIGNS = '[\\u2190-\\u2199\\u21A9\\u21AA\\u2713\\u2714\\u00D7\\u00B7\\u2022]';
+  /* 1️⃣ 처럼 숫자·#·* 에 붙는 키캡은 통째로 뺍니다(숫자는 남기지 않음) */
+  var KEYCAP_RE = /[0-9#*]\uFE0F?\u20E3/g;
+  var EMOJI_RUN_RE = (function () {
+    try {
+      return new RegExp('(?!' + KEEP_SIGNS + ')(?:[\\p{Extended_Pictographic}\\p{Emoji_Presentation}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u20E3])+', 'gu');
+    } catch (e) {
+      /* \p{…} 를 모르는 예전 브라우저용 대체식 */
+      return new RegExp('(?!' + KEEP_SIGNS + ')[\\u{1F000}-\\u{1FAFF}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\u{2300}-\\u{23FF}\\u{2600}-\\u{27BF}\\u{2B00}-\\u{2BFF}\\uFE0F\\u20E3]+', 'gu');
+    }
+  })();
+
+  function stripEmoji(v) {
+    var t = S(v);
+    if (!t) return t;
+    var out = t.replace(KEYCAP_RE, '').replace(EMOJI_RUN_RE, function (m, off, str) {
+      var before = str.charAt(off - 1);
+      var after = str.charAt(off + m.length);
+      /* 낱말 사이에 끼어 있던 이모지는 빈틈 없이 붙지 않도록 한 칸으로 */
+      if (before && after && !/\s/.test(before) && !/\s/.test(after)) return ' ';
+      return '';
+    });
+    if (out === t) return t;
+    /* 이모지를 뺀 자리에 남은 앞뒤 공백·겹친 공백 정리 */
+    return out.replace(/[ \t]{2,}/g, ' ')
+      .replace(/(^|\n)[ \t]+/g, '$1')
+      .replace(/[ \t]+(\n|$)/g, '$1');
+  }
+
   function esc(v) {
-    return S(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    return stripEmoji(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function nl2br(v) { return esc(v).replace(/\n/g, '<br>'); }

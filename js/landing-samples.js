@@ -4639,96 +4639,12 @@ window.LP_SAMPLES = {
 })();
 
 /* ══════════════════════════════════════════════════════════════
-   VER 22 · 업종별 이모티콘 포인트 (2026-12-04)
-   ─ 헤드라인은 건드리지 않고, 눈썹문구 · 강점 칩 · 일정표 · FAQ · 약속
-     문장에만 그 업종에 맞는 이모지를 1~2개씩 포인트로 넣습니다.
-   ─ 고급·장인 톤(인테리어·법률·세무·스튜디오·아뜰리에·누아르·꽃집·숙소)은
-     눈썹문구와 강점 칩에만 절제해서 넣습니다.
+   VER 22 이모티콘 포인트는 2026-12-11 에 걷어냈습니다
+   ─ 시안이 번잡해 보인다는 피드백에 따라 눈썹문구·강점 칩·일정표·
+     FAQ·약속 문장에 붙던 업종별 이모지를 전부 제거했습니다.
+   ─ 랜딩 출력에서는 js/landing-render.js 의 stripEmoji() 가 한 번 더
+     막아 주므로, 브리프에서 올라온 글에 이모지가 섞여도 찍히지 않습니다.
    ══════════════════════════════════════════════════════════════ */
-(function () {
-  'use strict';
-  var VER = 22;
-  if ((window.__lpxEmoji || 0) >= VER) return;
-  window.__lpxEmoji = VER;
-  var S = window.LP_SAMPLES;
-  if (!S) return;
-
-  var EMOJI = {
-    /* 친근·생활 밀착형 — 눈썹·강점·일정·FAQ·약속에 고루 */
-    laundry: {
-      eyebrow: '🧺', features: ['🧺', '🫧', '🔍'],
-      timeline: ['🚚', '🫧', '🚚'], faq: ['🧐', '🛏️', '⏰'], promise: '🚚'
-    },
-    nail: {
-      eyebrow: '💅', features: ['💅', '✨', '🎨'],
-      timeline: ['🪞', '🎨', '✨'], faq: ['💭', '📅', '⏳'], promise: '✨'
-    },
-    pilates: {
-      eyebrow: '🧘‍♀️', features: ['🧘‍♀️', '🏡', '🌱'],
-      timeline: ['🤸', '🌬️', '📋'], faq: ['🦴', '🅿️', '📅'], promise: '🧘‍♀️'
-    },
-    cafe: {
-      eyebrow: '☕', features: ['📅', '🔥', '🏠'],
-      timeline: ['🔥', '📦', '🚚'], faq: ['🤔', '⚙️', '🪑'], promise: '☕'
-    },
-    academy: {
-      eyebrow: '🎬', features: ['📅', '✏️', '📱'],
-      timeline: ['✏️', '🎬', '📈'], faq: ['🎬', '📷', '📅'], promise: '✏️'
-    },
-    derma: {
-      eyebrow: '🫧', features: ['🕒', '✅', '🌿'],
-      timeline: ['🔎', '📝', '🌤️', '📅'], faq: ['⏳', '1️⃣', '💬'], promise: '🫧'
-    },
-    usedcar: {
-      eyebrow: '🚗', features: ['📸', '💰', '📄'],
-      timeline: ['📸', '🔍', '📄', '🔑'], faq: ['🔍', '🚙', '🚢'], promise: '📸'
-    },
-    exportcar: {
-      eyebrow: '🚢', features: ['📄', '🔔', '⚓'],
-      timeline: ['🚗', '📄', '🚢', '📦'], faq: ['📄', '⏳', '💳'], promise: '🚢'
-    },
-    sage: {
-      eyebrow: '🌿', features: ['🧘', '🪷', '🧺'],
-      timeline: ['🕊️', '🧘', '📝'], promise: '🌿'
-    },
-
-    /* 고급·장인 에디토리얼 톤 — 눈썹과 강점 칩에만 절제해서 */
-    interior: { eyebrow: '🏠', features: ['🧾', '👷', '📷'] },
-    lawyer:   { eyebrow: '⚖️', features: ['🕐', '📝', '📣'] },
-    tax:      { eyebrow: '🧾', features: ['📚', '📅', '👥'] },
-    frame09:  { eyebrow: '📷', features: ['🌤️', '🎞️', '🖼️'] },
-    clinic:   { eyebrow: '🩺', features: ['🕐', '📋', '🔄'] },
-    atelier:  { eyebrow: '🪵', features: ['📐', '📷', '🛠️'] },
-    noir:     { eyebrow: '🍷', features: ['🕯️', '🌾', '🥜'] },
-    flower:   { eyebrow: '🌸', features: ['💰', '⏱️', '📷'], timeline: ['🌷', '📷', '🚚'] },
-    stay:     { eyebrow: '🌾', features: ['🏡', '🗝️', '🌲'] }
-  };
-
-  function put(text, emo) {
-    var t = String(text == null ? '' : text);
-    if (!emo || !t) return t;
-    return emo + ' ' + t;
-  }
-  function each(list, marks, key, field) {
-    if (!Array.isArray(list) || !Array.isArray(marks)) return;
-    list.forEach(function (item, i) {
-      if (!item || !marks[i] || typeof item !== 'object') return;
-      item[key] = put(item[key], marks[i]);
-    });
-  }
-
-  Object.keys(EMOJI).forEach(function (k) {
-    var s = S[k];
-    if (!s || !s.page) return;
-    var cfg = EMOJI[k];
-    var p = s.page;
-    p.eyebrow = put(p.eyebrow, cfg.eyebrow);
-    each(p.features, cfg.features, 't');
-    each(p.timeline, cfg.timeline, 't');
-    each(p.faq, cfg.faq, 'q');
-    if (cfg.promise && p.promise && p.promise.line) p.promise.line = put(p.promise.line, cfg.promise);
-  });
-})();
 
 /* ══════════════════════════════════════════════════════════════
    VER 23 · 제작·대행형 시안 '아크 스튜디오' (2026-12-06)
