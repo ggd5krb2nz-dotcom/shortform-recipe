@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>검증용 임시 페이지 (배포 전 삭제)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+<style>html,body{margin:0;min-height:100%;}body{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style>
+</head>
+<body>
+<div id="host"></div>
+<script src="js/landing-samples.js?v=1211a"></script>
+<script src="js/landing-render.js?v=1211a"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var key = q.get('sample') || 'nail';
+  var s = (window.LP_SAMPLES || {})[key];
+  var host = document.getElementById('host');
+  window.__errors = [];
+  window.addEventListener('error', function (e) { window.__errors.push(String(e.message)); });
+  if (!s) { host.textContent = 'no sample: ' + key; return; }
+  var R = window.LPRender;
+  var st = document.createElement('style');
+  st.textContent = R.css();
+  document.head.appendChild(st);
+  if (R.fontHref) {
+    var lk = document.createElement('link');
+    lk.rel = 'stylesheet'; lk.href = R.fontHref(s.page);
+    document.head.appendChild(lk);
+  }
+  document.body.style.background = R.pageBg ? R.pageBg(s.page) : '';
+  host.innerHTML = R.bodyHtml(s.page, { baseUrl: location.href });
+  try { R.scrolltelling(host); } catch (e) { window.__errors.push(String(e && e.message)); }
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

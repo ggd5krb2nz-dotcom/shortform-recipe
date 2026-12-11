@@ -5335,3 +5335,19 @@ window.LP_SAMPLES = {
   set('academy', 'zigzag', '바이올렛 에이전시 · 지그재그');
   set('tax', 'zigzag', '네이비 & 골드 · 지그재그');
 })();
+
+/* ─────────────────────────────────────────────────────────────
+   스크롤텔링 2차 (2026-12-11) — 시안 page 에 업종 이름을 실어 둡니다
+   ─────────────────────────────────────────────────────────────
+   '고객 속마음' 밴드는 업종을 알아야 문장을 고릅니다.
+   시안 카드에는 이미 industry 가 있는데 page 안에는 없어서,
+   이름·소개줄만 보고 업종을 추정하다 엉뚱한 업종이 잡히곤 했습니다.
+   여기서 한 번만 옮겨 두면 lp.html·스튜디오 미리보기·내려받은 HTML 이
+   모두 같은 업종 카피를 씁니다. */
+(function () {
+  var S = window.LP_SAMPLES || {};
+  Object.keys(S).forEach(function (k) {
+    var s = S[k];
+    if (s && s.page && s.industry && !s.page.industry) s.page.industry = s.industry;
+  });
+})();

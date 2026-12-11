@@ -665,6 +665,9 @@ window.LPRender = (function () {
       version: 1,
       name: name,
       eyebrow: S(d.eyebrow || d.category).trim(),
+      /* 업종 이름 — 있어도 되고 없어도 됩니다. 있으면 고객 속마음 카피가
+         정확해지고, 없으면 이름·소개줄·테마로 추정합니다(industryOf). */
+      industry: S(d.industry || d.category).trim(),
       tagline: S(d.tagline).trim(),
       theme: themeOf(d.theme),
       /* 사진 배치 변형 — collage / metrics_grid / zigzag (없으면 테마 기본) */
@@ -1003,6 +1006,436 @@ window.LPRender = (function () {
     '.lp .lp-promise__note{color:var(--bg);opacity:.62;position:relative;z-index:1}',
     '.lp .lp-promise em,.lp .lp-promise b{color:var(--gold,var(--accent))}'
   ].join('\n');
+
+  /* ── 스크롤텔링 2차 (2026-12-11) ────────────────────────────
+     sales.html(b0d9eda)에서 만든 세 가지를 전 업종 시안에 얹습니다.
+       ⓐ 히어로 키워드 하이라이트 + 말풍선 꼬리 콜아웃 2개
+       ⓑ 손·마우스 좌우 드래그 BEFORE / AFTER 비교 슬라이더
+       ⓒ 강조 밴드의 고객 속마음 체크 → 01·02·03 순차 점등 → CTA 점등
+     색은 전부 테마 토큰(--bg/--ink/--accent/--line/--soft)만 씁니다.
+     그래서 밝은 테마와 어두운 테마 모두에서 대비가 뒤집히지 않습니다. */
+  var SCT2_CSS = [
+    /* ⓐ-1 히어로 키워드 하이라이트 — 줄이 바뀌어도 표시가 이어집니다.
+       형광펜처럼 글자 아래쪽에만 색이 얹힙니다(테마마다 --hl 색을 따로). */
+    '.lp{--hl:rgba(34,72,60,.17)}',
+    '.lp[data-theme="rose"]{--hl:rgba(142,39,64,.14)}',
+    '.lp[data-theme="clean"]{--hl:rgba(19,41,75,.11)}',
+    '.lp[data-theme="dark"]{--hl:rgba(255,90,31,.24)}',
+    '.lp[data-theme="cafe"]{--hl:rgba(107,66,38,.16)}',
+    '.lp[data-theme="interior"]{--hl:rgba(46,51,47,.13)}',
+    '.lp[data-theme="clinic"]{--hl:rgba(47,107,87,.16)}',
+    '.lp[data-theme="lawyer"]{--hl:rgba(201,164,76,.26)}',
+    '.lp[data-theme="exportcar"]{--hl:rgba(76,155,255,.24)}',
+    '.lp[data-theme="flower"]{--hl:rgba(178,92,81,.16)}',
+    '.lp[data-theme="stay"]{--hl:rgba(124,101,71,.18)}',
+    '.lp[data-theme="academy"]{--hl:rgba(91,75,224,.15)}',
+    '.lp[data-theme="atelier"]{--hl:rgba(168,134,92,.22)}',
+    '.lp[data-theme="noir"]{--hl:rgba(232,220,192,.2)}',
+    '.lp[data-theme="sage"]{--hl:rgba(42,59,50,.16)}',
+    '.lp .lp-hl{background-image:linear-gradient(to top,var(--hl) 0,var(--hl) .5em,transparent .5em);',
+    '  padding:0 .03em;-webkit-box-decoration-break:clone;box-decoration-break:clone}',
+
+    /* ⓐ-2 말풍선 꼬리 콜아웃 — 히어로 제목 아래에서 위를 가리킵니다 */
+    '.lp .lp-annos{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px;position:relative;z-index:2}',
+    '.lp .lp-anno{position:relative;display:inline-flex;align-items:center;max-width:100%;padding:6px 11px;',
+    '  border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);',
+    '  font-family:var(--f-body);font-size:11.4px;font-weight:750;letter-spacing:-.015em;line-height:1.25;',
+    '  box-shadow:0 8px 18px rgba(20,16,12,.07)}',
+    '.lp .lp-anno::before{content:"";position:absolute;top:-5px;left:14px;width:8px;height:8px;',
+    '  background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);',
+    '  transform:rotate(45deg)}',
+    '.lp .lp-anno span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.lp .lp-anno--alt{background:var(--ink);border-color:var(--ink);color:var(--bg)}',
+    '.lp .lp-anno--alt::before{background:var(--ink);border-color:var(--ink)}',
+    '.lp--review .lp-anno--alt,.lp--firm .lp-anno--alt,.lp--banner .lp-anno--alt,.lp--agency .lp-anno--alt{',
+    '  background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}',
+    '.lp--review .lp-anno--alt::before,.lp--firm .lp-anno--alt::before,',
+    '.lp--banner .lp-anno--alt::before,.lp--agency .lp-anno--alt::before{background:var(--accent);border-color:var(--accent)}',
+
+    /* ⓑ-1 BEFORE / AFTER 드래그 비교 슬라이더 */
+    '.lp .lp-ba{margin-top:clamp(18px,2.6vw,26px)}',
+    '.lp .lp-ba__stage{--x:50%;position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;',
+    '  border:1px solid var(--line);border-radius:clamp(8px,1.4vw,14px);background:var(--soft);',
+    '  cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;',
+    '  -webkit-tap-highlight-color:transparent}',
+    '@media (min-width:760px){.lp .lp-ba__stage{aspect-ratio:16/9;max-height:520px}}',
+    '.lp .lp-ba__layer{position:absolute;inset:0;overflow:hidden}',
+    '.lp .lp-ba__layer--before{z-index:1}',
+    '.lp .lp-ba__layer--after{z-index:2;clip-path:inset(0 0 0 var(--x))}',
+    '.lp .lp-ba__mock{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;',
+    '  padding:clamp(34px,6vw,44px) clamp(13px,3.4vw,22px) clamp(11px,2.4vw,16px);',
+    '  background:var(--soft);color:var(--ink)}',
+    '.lp .lp-ba__panel{position:absolute;inset:0;background:var(--ink)}',
+    /* AFTER 내용은 오른쪽 절반에 — 반반일 때도 양쪽이 다 보입니다 */
+    '.lp .lp-ba__card{position:absolute;top:32px;bottom:10px;left:52%;right:10px;display:flex;flex-direction:column;',
+    '  justify-content:center;gap:6px;padding:clamp(8px,2vw,20px) clamp(8px,2vw,24px);',
+    '  border-left:1px solid var(--accent);color:var(--bg)}',
+    '@media (min-width:760px){.lp .lp-ba__card{left:52%;right:34px;top:50%;bottom:auto;',
+    '  transform:translateY(-50%);max-height:calc(100% - 52px)}}',
+    '.lp .lp-ba__eb{font-family:var(--f-body);font-size:9.4px;font-weight:800;letter-spacing:.14em;',
+    '  text-transform:uppercase;color:var(--muted);line-height:1.3}',
+    '.lp .lp-ba__h{font-family:var(--f-title);font-size:clamp(13.6px,2.1vw,21px);font-weight:600;',
+    '  letter-spacing:-.025em;line-height:1.42;white-space:pre-line;',
+    '  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}',
+    '.lp .lp-ba__p{font-size:clamp(10.4px,1.3vw,12.2px);line-height:1.7;color:var(--muted);',
+    '  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '.lp .lp-ba__card .lp-ba__p{color:var(--bg);opacity:.65}',
+    '.lp .lp-ba__dens{display:grid;gap:5px;margin:2px 0}',
+    '.lp .lp-ba__dens i{display:block;height:6px;border-radius:3px;background:var(--ink);opacity:.1}',
+    '.lp .lp-ba__dens i:nth-child(2){width:88%}',
+    '.lp .lp-ba__dens i:nth-child(4){width:95%}',
+    '.lp .lp-ba__dens i:nth-child(5){width:58%}',
+    '.lp .lp-ba__cta{align-self:flex-start;display:inline-flex;margin-top:2px;padding:7px 15px;border-radius:999px;',
+    '  background:var(--accent);color:var(--accent-ink);font-size:11.2px;font-weight:800;letter-spacing:-.01em}',
+    '.lp .lp-ba__foot{margin-top:auto;font-size:9.8px;line-height:1.55;color:var(--muted)}',
+    '.lp .lp-ba__card .lp-ba__foot{color:var(--bg);opacity:.5}',
+    '.lp .lp-ba__card .lp-ba__eb{color:var(--accent)}',
+    '.lp .lp-ba__tag{position:absolute;z-index:5;top:10px;max-width:44%;padding:4px 10px;border-radius:999px;',
+    '  font-size:9.8px;font-weight:800;letter-spacing:-.01em;line-height:1.3;white-space:nowrap;',
+    '  overflow:hidden;text-overflow:ellipsis;pointer-events:none}',
+    '.lp .lp-ba__tag--out{left:10px;background:var(--ink);color:var(--bg)}',
+    '.lp .lp-ba__tag--in{right:10px;background:var(--accent);color:var(--accent-ink)}',
+    '.lp .lp-ba__divider{position:absolute;z-index:4;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;',
+    '  background:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.28);pointer-events:none}',
+    '.lp .lp-ba__handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;',
+    '  border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);',
+    '  border:3px solid var(--bg);cursor:grab;pointer-events:auto;font-family:var(--f-body);',
+    '  font-size:13px;font-weight:800;line-height:1;box-shadow:0 10px 22px rgba(20,16,12,.28)}',
+    '.lp .lp-ba__stage.is-drag .lp-ba__handle{cursor:grabbing;transform:translate(-50%,-50%) scale(.95)}',
+    '.lp .lp-ba__hint{margin-top:11px;display:flex;align-items:flex-start;gap:7px;font-size:11.6px;',
+    '  line-height:1.6;color:var(--muted)}',
+    '.lp .lp-ba__hint b{color:var(--accent);flex:0 0 auto}',
+
+    /* ⓒ 강조 밴드 — 고객 속마음 체크 → 01·02·03 카드 → CTA 점등 */
+    '.lp .lp-mind{--bandfg:var(--bg);margin:0 calc(50% - 50vw);padding:clamp(40px,6vw,82px) var(--pad-x);',
+    '  background:var(--ink);color:var(--bandfg);position:relative;overflow:hidden}',
+    /* 어두운 테마는 페이지 바탕이 이미 어두우므로, 밴드를 뒤집지 않고
+       한 단계 다른 어두운 톤(--soft)으로만 갈라 줍니다 */
+    '.lp[data-theme="dark"] .lp-mind,.lp[data-theme="noir"] .lp-mind,.lp[data-theme="exportcar"] .lp-mind{',
+    '  --bandfg:var(--ink);background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}',
+    '.lp .lp-mind::after{content:"";position:absolute;right:-16%;top:-34%;width:min(420px,74vw);height:min(420px,74vw);',
+    '  border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--accent) 0%,transparent 68%);opacity:.22}',
+    '.lp .lp-mind__in{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto}',
+    '.lp .lp-mind .lp-kicker{color:var(--bandfg);opacity:.58}',
+    '.lp .lp-mind .lp-kicker::after{background:var(--bandfg);opacity:.16}',
+    '.lp .lp-mind .lp-h2{color:var(--bandfg)}',
+    '.lp .lp-mind__sub{margin-top:14px;font-size:clamp(13px,1.6vw,14.4px);line-height:1.9;',
+    '  color:var(--bandfg);opacity:.6;max-width:34em;text-wrap:pretty}',
+    '.lp .lp-mind__checks{margin-top:clamp(20px,3vw,28px);display:grid;gap:8px;max-width:36rem}',
+    '.lp .lp-mind__check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:center;',
+    '  padding:11px 14px;border-radius:12px;border:1px solid var(--line);',
+    '  font-size:clamp(12.6px,1.5vw,13.4px);font-weight:600;line-height:1.6;letter-spacing:-.01em}',
+    '.lp .lp-mind__check span{min-width:0;overflow-wrap:anywhere}',
+    '.lp .lp-mind__tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;',
+    '  border:1px solid currentColor;opacity:.5;font-size:10.5px;font-weight:800;line-height:1}',
+    '.lp .lp-mind--anim .lp-mind__check{opacity:.42;transform:translateY(8px);',
+    '  transition:opacity .5s ease,transform .5s ease,border-color .5s ease,background .5s ease,color .5s ease}',
+    '.lp .lp-mind__check.is-on{background:var(--hl);border-color:var(--accent);color:var(--bandfg);',
+    '  opacity:1;transform:none}',
+    '.lp .lp-mind__check.is-on .lp-mind__tick{opacity:1;border-color:var(--accent);color:var(--accent)}',
+    '.lp .lp-mind__steps{margin-top:clamp(22px,3.2vw,32px);display:grid;gap:10px}',
+    '@media (min-width:760px){.lp .lp-mind__steps{grid-template-columns:repeat(3,1fr);gap:14px}}',
+    '.lp .lp-mind__card{padding:clamp(15px,2.1vw,21px);border:1px solid var(--line);border-radius:14px}',
+    '.lp .lp-mind--anim .lp-mind__card{opacity:.4;transition:opacity .55s ease,border-color .55s ease,',
+    '  background .55s ease,color .55s ease,transform .55s ease,box-shadow .55s ease}',
+    '.lp .lp-mind__card.is-on{border-color:var(--accent);background:var(--hl);color:var(--bandfg);',
+    '  opacity:1;transform:translateY(-2px);box-shadow:0 18px 38px rgba(0,0,0,.28)}',
+    '.lp .lp-mind__no{display:block;font-family:var(--f-accent);font-size:10.6px;font-weight:700;',
+    '  letter-spacing:.16em;opacity:.62}',
+    '.lp .lp-mind__card.is-on .lp-mind__no{opacity:1;color:var(--accent)}',
+    '.lp .lp-mind__t{margin-top:8px;font-family:var(--f-title);font-size:clamp(15.6px,1.9vw,18.6px);',
+    '  font-weight:600;letter-spacing:-.025em;line-height:1.45}',
+    '.lp .lp-mind__d{margin-top:7px;font-size:12.4px;line-height:1.8;opacity:.72}',
+    '.lp .lp-mind__card.is-on .lp-mind__d{opacity:.92}',
+    '.lp .lp-mind__cta{margin-top:clamp(22px,3.2vw,32px);display:flex;flex-direction:column;align-items:center;',
+    '  justify-content:center;gap:2px;width:100%;max-width:36rem;padding:15px 20px;border-radius:14px;',
+    '  border:1px solid var(--line);color:var(--bandfg);text-align:center;',
+    '  transition:background .6s ease,color .6s ease,box-shadow .6s ease,border-color .6s ease,opacity .6s ease}',
+    '@media (min-width:760px){.lp .lp-mind__cta{margin-left:auto;margin-right:auto}}',
+    '.lp .lp-mind--anim .lp-mind__cta{opacity:.55}',
+    '.lp .lp-mind__cta b{font-size:14.2px;font-weight:800;letter-spacing:-.02em}',
+    '.lp .lp-mind__cta span{font-size:11.6px;font-weight:700;letter-spacing:.01em;opacity:.8}',
+    '.lp .lp-mind__cta.is-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);',
+    '  opacity:1;box-shadow:0 18px 40px rgba(0,0,0,.26)}',
+    '.lp .lp-mind__cta.is-on span{opacity:.9}',
+    '@media (prefers-reduced-motion:reduce){',
+    '  .lp .lp-ba__stage.is-drag .lp-ba__handle{transform:translate(-50%,-50%)}',
+    '  .lp .lp-mind__check,.lp .lp-mind__card,.lp .lp-mind__cta{transition:none!important}',
+    '  .lp .lp-mind--anim .lp-mind__check,.lp .lp-mind--anim .lp-mind__card,.lp .lp-mind--anim .lp-mind__cta{',
+    '    opacity:1!important;transform:none!important}}',
+    '@media print{.lp .lp-mind--anim .lp-mind__check,.lp .lp-mind--anim .lp-mind__card,.lp .lp-mind--anim .lp-mind__cta{',
+    '  opacity:1!important;transform:none!important}}'
+  ].join('\n');
+
+  /* ── 업종 판별 (스크롤텔링 2차 카피용) ────────────────────────
+     page_data 에는 업종 이름이 따로 없습니다(eyebrow 에 섞여 있습니다).
+     이름·지역줄·메뉴 제목·강점 문장을 훑어 업종을 고르고,
+     못 찾으면 테마로 대신합니다. 그래서 업종을 비워 둔 시안도
+     자기 톤의 카피를 받습니다 — 이게 폴백입니다. */
+  var IND_RULES = [
+    [/수출|통관|선적/, '자동차·수출'],
+    [/중고차|매매|매물/, '자동차·중고차'],
+    [/정비|카센터|타이어|엔진|판금|도색|오일/, '자동차·정비'],
+    [/영상 제작|숏폼|릴스|영상 편집|모션|콘텐츠 제작|촬영 대행/, '영상·숏폼 제작'],
+    [/사진관|웨딩|스냅|인물 사진|프로필 촬영|촬영 스튜디오/, '사진관·웨딩'],
+    [/인테리어|시공|리모델링|도배|장판|마루|주방|욕실/, '인테리어·시공'],
+    [/청소|이사|세탁|입주|정리수납/, '청소·이사·생활'],
+    [/변호사|법률|법무|세무|회계|노무사|전문직|상담소/, '전문직·상담'],
+    [/피부과|성형|치과|한의원|의원|병원|진료|클리닉/, '병원·의원'],
+    [/네일|뷰티|헤어|미용|속눈썹|왁싱|피부관리|에스테틱/, '뷰티·네일'],
+    [/필라테스|요가|헬스|크로스핏|운동|골프|재활/, '운동·스튜디오'],
+    [/펜션|숙소|스테이|게스트하우스|호텔|민박/, '펜션·숙소'],
+    [/꽃|플라워|화훼/, '꽃집·플라워'],
+    [/공방|원목|가구|목공|도자|가죽|캔들|공예/, '공방·원목가구'],
+    [/클래스|학원|교육|아카데미|강의|수강|레슨|과외/, '교육·클래스'],
+    [/쇼핑몰|제품|스토어|공식몰|판매|쇼핑/, '쇼핑몰·제품'],
+    [/반려|애견|강아지|고양이|펫/, '반려동물'],
+    [/여행|체험|투어|레저|액티비티/, '여행·체험'],
+    [/식당|레스토랑|다이닝|카페|베이커리|커피|브런치|한식|일식|양식|분식|치킨|고기|주점/, '식당·카페']
+  ];
+  var THEME_IND = {
+    cafe: '식당·카페', noir: '식당·카페', rose: '뷰티·네일', clean: '청소·이사·생활',
+    dark: '사진관·웨딩', interior: '인테리어·시공', clinic: '병원·의원', lawyer: '전문직·상담',
+    exportcar: '자동차·수출', flower: '꽃집·플라워', stay: '펜션·숙소', academy: '교육·클래스',
+    atelier: '공방·원목가구', sage: '운동·스튜디오', cream: '운동·스튜디오'
+  };
+
+  /* 업종 19종을 고객이 페이지를 보는 방식으로 6묶음 + 폴백으로 묶습니다.
+     같은 묶음이라도 업종 이름이 제목에 들어가 문장이 달라 보입니다. */
+  var IND_TONE = {
+    '식당·카페': 'visit', '꽃집·플라워': 'visit',
+    '뷰티·네일': 'book', '운동·스튜디오': 'book', '병원·의원': 'book',
+    '사진관·웨딩': 'book', '반려동물': 'book',
+    '전문직·상담': 'consult', '인테리어·시공': 'consult', '자동차·수출': 'consult',
+    '자동차·중고차': 'consult', '자동차·정비': 'consult', '영상·숏폼 제작': 'consult',
+    '쇼핑몰·제품': 'buy',
+    '펜션·숙소': 'experience', '여행·체험': 'experience', '교육·클래스': 'experience',
+    '공방·원목가구': 'experience',
+    '청소·이사·생활': 'care'
+  };
+  var MIND_TONES = {
+    visit: {
+      checks: ['“여기 뭐가 유명한지부터 보이면 좋겠다”', '“주차가 되고 몇 시까지 하는지 궁금해”', '“오늘 갈 수 있는지 바로 알고 싶어”'],
+      steps: [
+        { t: '메뉴부터 눈에 들어옵니다', d: '무엇을 먹으러 갈지, 사진과 가격으로 먼저 정합니다' },
+        { t: '가는 길을 확인합니다', d: '주소와 영업시간을 접지 않고 한 번에 봅니다' },
+        { t: '오늘 갈지 정합니다', d: '마음이 정해지면 화면 아래 버튼을 그 자리에서 누릅니다' }
+      ],
+      cta: '오늘 갈지, 지금 정하세요'
+    },
+    book: {
+      checks: ['“이 시간에 자리가 있을까”', '“가격이 미리 보였으면”', '“실제 사진이 궁금해”'],
+      steps: [
+        { t: '시간이 맞는지 봅니다', d: '걸리는 시간을 보고 내 일정에 들어오는지 확인합니다' },
+        { t: '가격과 결과물을 봅니다', d: '금액과 사진을 같은 화면에서 견줍니다' },
+        { t: '예약 버튼을 누릅니다', d: '전화를 걸기 전에 시간부터 잡습니다' }
+      ],
+      cta: '빈 시간부터 확인하세요'
+    },
+    consult: {
+      checks: ['“이런 경우도 맡는지 궁금해”', '“비용이 어떤 기준인지 알고 싶어”', '“말 걸어도 될지 망설여져”'],
+      steps: [
+        { t: '내 경우가 되는지 봅니다', d: '맡는 일과 맡지 않는 일을 나눠 읽습니다' },
+        { t: '비용의 기준을 봅니다', d: '금액보다 무엇에 따라 달라지는지를 먼저 봅니다' },
+        { t: '부담 없이 물어봅니다', d: '전화 대신 한 줄로 남깁니다' }
+      ],
+      cta: '한 줄만 남겨 주세요'
+    },
+    buy: {
+      checks: ['“실물이 사진과 같을까”', '“교환이나 환불은 어떻게 되나”', '“언제쯤 받을 수 있나”'],
+      steps: [
+        { t: '상품을 고릅니다', d: '사진과 가격을 나란히 두고 비교합니다' },
+        { t: '조건을 확인합니다', d: '배송과 교환 기준을 같은 화면에서 읽습니다' },
+        { t: '바로 주문합니다', d: '정한 순간 결제로 이어집니다' }
+      ],
+      cta: '받는 날짜까지 확인하세요'
+    },
+    experience: {
+      checks: ['“처음인데 괜찮을까”', '“준비물이 따로 있나”', '“취소하면 어떻게 되나”'],
+      steps: [
+        { t: '내가 할 수 있는지 봅니다', d: '난이도와 걸리는 시간을 먼저 확인합니다' },
+        { t: '준비할 것을 봅니다', d: '무엇을 가져오면 되고 무엇을 준비해 주는지 봅니다' },
+        { t: '날짜를 정해 신청합니다', d: '취소 기준을 보고 날짜를 고릅니다' }
+      ],
+      cta: '날짜만 정하면 됩니다'
+    },
+    care: {
+      checks: ['“얼마인지 먼저 알고 싶어”', '“누가 오는지 궁금해”', '“빠진 곳이 있으면 어쩌지”'],
+      steps: [
+        { t: '범위와 금액을 봅니다', d: '어디까지 포함인지 항목으로 확인합니다' },
+        { t: '누가 하는지 봅니다', d: '어떤 팀이 오는지, 직접 하는지 읽습니다' },
+        { t: '날짜를 잡습니다', d: '기준을 확인하고 날짜부터 예약합니다' }
+      ],
+      cta: '견적부터 받아 보세요'
+    }
+  };
+  /* 업종을 못 골랐을 때 쓰는 문장 — 어떤 업종에도 어색하지 않게 */
+  var MIND_FALLBACK = {
+    checks: ['“여기가 내가 찾던 곳인지”', '“얼마인지 먼저 알고 싶어”', '“물어보려면 어떻게 해야 하지”'],
+    steps: [
+      { t: '무엇을 하는 곳인지 봅니다', d: '첫 화면에서 하는 일과 대상이 보입니다' },
+      { t: '조건과 비용을 봅니다', d: '금액과 준비할 것을 같은 화면에서 확인합니다' },
+      { t: '문의를 남깁니다', d: '전화 대신 한 줄로 물어봅니다' }
+    ],
+    cta: '궁금한 것부터 물어보세요'
+  };
+
+  function industryOf(p) {
+    var hint = S(p.industry).trim();
+    if (hint) {
+      if (MIND_TONES[IND_TONE[hint]]) return hint;
+      for (var h = 0; h < IND_RULES.length; h++) {
+        if (IND_RULES[h][0].test(hint)) return IND_RULES[h][1];
+      }
+    }
+    var hay = [p.name, p.eyebrow, p.menu_title, p.tagline, p.story.title]
+      .concat(p.features.map(function (f) { return f.t + ' ' + f.d; }))
+      .concat(p.menu.map(function (m) { return m.name; }))
+      .join(' ').toLowerCase();
+    for (var i = 0; i < IND_RULES.length; i++) {
+      if (IND_RULES[i][0].test(hay)) return IND_RULES[i][1];
+    }
+    return THEME_IND[themeOf(p.theme)] || '';
+  }
+
+  /* ── ⓐ 히어로 키워드 하이라이트 ─────────────────────────────
+     제목 안에서 ① 숫자·기간 ② 강점 이름 ③ 메뉴 이름 순으로 한 조각을
+     찾아 형광펜처럼 눌러 줍니다. 다 없으면 마지막 줄(또는 앞 두 어절)을
+     씁니다. 글이 바뀌어도 강조 위치를 지어내지 않고 제목 안에서만 고릅니다. */
+  function heroMarkOf(p, head) {
+    var raw = S(head).replace(/\n+/g, ' ').trim();
+    if (!raw) return '';
+    var cands = [];
+    var num = raw.match(/\d[\d,.]*\s?(?:%|시간|일|분|초|원|개|명|년|회|배|평|곳|주|개월|가지|컷|석)/);
+    if (num) cands.push(num[0].replace(/\s+/g, ''));
+    p.features.forEach(function (f) { if (f.t) cands.push(cleanLabel(f.t)); });
+    if (p.menu[0] && p.menu[0].name) cands.push(cleanLabel(p.menu[0].name));
+    for (var i = 0; i < cands.length; i++) {
+      var c = S(cands[i]).replace(/\n+/g, ' ').trim();
+      if (!c || c.length < 2 || c.length > 14) continue;
+      if (raw.indexOf(c) > -1) return c;
+    }
+    /* 제목이 두 줄 이상이면 마지막 줄이 가장 센 문장입니다.
+       짧으면 그 줄을, 길면 앞 두 어절만 발라 줍니다(문장 전체를 칠하면 무겁습니다). */
+    var lines = S(head).split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (lines.length > 1) {
+      var last = lines[lines.length - 1];
+      if (last.length <= 12) return last;
+      var words = last.split(/\s+/).filter(Boolean);
+      /* 앞 어절이 길면 그것만, 짧으면 두 어절까지 — 조사 하나로 끊기지 않게 */
+      var take = (words[0] && words[0].length >= 8) ? 1 : 2;
+      var phrase = words.slice(0, take);
+      while (phrase.length > 1 && phrase[phrase.length - 1].length <= 1) phrase.pop();
+      var out = phrase.join(' ');
+      if (out && out !== last && out.length <= 14) return out;
+    }
+    return '';
+  }
+  function hlHeadHtml(p, head) {
+    var text = S(head);
+    var mark = heroMarkOf(p, text);
+    var at = mark ? text.indexOf(mark) : -1;
+    if (at < 0) return nl2br(text);
+    return nl2br(text.slice(0, at)) +
+      '<span class="lp-hl">' + nl2br(mark) + '</span>' +
+      nl2br(text.slice(at + mark.length));
+  }
+
+  /* ── ⓐ 말풍선 꼬리 콜아웃 2개 ──────────────────────────────
+     페이지에 실제로 적힌 것만 씁니다 — 강점 이름 · 가격 · 영업시간 · 수치.
+     비어 있으면 개수는 줄지만 지어내지는 않습니다. */
+  function heroAnnosHtml(p) {
+    var out = [];
+    function put(v, alt) {
+      var t = S(v).replace(/\s+/g, ' ').trim();
+      if (!t || t.length > 18) return;
+      for (var i = 0; i < out.length; i++) if (out[i].t === t) return;
+      if (out.length >= 2) return;
+      out.push({ t: t, alt: !!alt });
+    }
+    put(p.features[0] && cleanLabel(p.features[0].t), false);
+    put(p.menu[0] && p.menu[0].price ? (cleanLabel(p.menu[0].name) + ' ' + p.menu[0].price) : '', true);
+    if (out.length < 2) put(p.place.hours, true);
+    if (out.length < 2 && p.stats[0]) put(p.stats[0].v + ' ' + p.stats[0].k, true);
+    if (out.length < 2 && p.features[1]) put(cleanLabel(p.features[1].t), true);
+    if (out.length < 2 && p.eyebrow) {
+      var tail = S(p.eyebrow).split('·').pop();
+      put(tail, true);
+    }
+    if (!out.length) return '';
+    return '<div class="lp-annos">' + out.map(function (x) {
+      return '<span class="lp-anno' + (x.alt ? ' lp-anno--alt' : '') + '"><span>' + esc(x.t) + '</span></span>';
+    }).join('') + '</div>';
+  }
+
+  /* ── ⓑ BEFORE / AFTER 슬라이더 ───────────────────────────────
+     왼쪽은 소개형 페이지, 오른쪽은 이 페이지의 첫 화면.
+     compare 데이터가 있으면 그 문장을 그대로 쓰고, 없으면
+     제목·첫 강점·CTA 로 예시 화면을 만듭니다. */
+  function baHtml(p, link) {
+    var c = p.compare || {};
+    var cb = c.before || {}, ca = c.after || {};
+    var head = heroHeading(p);
+    var lines = S(head.h).split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    var afterH = ca.head || (lines.length ? lines[lines.length - 1] : p.name);
+    var afterP = ca.sub || (lines.length > 1 ? lines[0] : (p.features[0] ? p.features[0].d : ''));
+    var afterFoot = ca.tag || (p.features[0] ? cleanLabel(p.features[0].t) : '');
+    var beforeH = cb.head || ('안녕하세요,' + '\n' + p.name + '입니다');
+    var beforeP = (cb.lines && cb.lines[0]) || '가게 소개가 길게 이어지고, 가격과 사진은 아래로 지나야 보입니다';
+    var beforeP2 = (cb.lines && cb.lines[1]) || '오시는 길과 영업시간은 아래에서 확인해 주세요';
+    var beforeFoot = cb.tag || '인사말로 시작 · 문의 버튼은 맨 아래';
+    return '<div class="lp-ba" data-ba>' +
+      '<div class="lp-ba__stage" role="group" aria-label="화면 좌우 비교">' +
+        '<span class="lp-ba__tag lp-ba__tag--out">그냥 지나감</span>' +
+        '<span class="lp-ba__tag lp-ba__tag--in">끝까지 보고 문의</span>' +
+        '<div class="lp-ba__layer lp-ba__layer--before"><div class="lp-ba__mock">' +
+          '<p class="lp-ba__eb">' + esc(cb.label || '소개형 페이지') + '</p>' +
+          '<p class="lp-ba__h">' + nl2br(beforeH) + '</p>' +
+          '<p class="lp-ba__p">' + nl2br(beforeP) + '</p>' +
+          '<div class="lp-ba__dens"><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<p class="lp-ba__p">' + nl2br(beforeP2) + '</p>' +
+          '<p class="lp-ba__foot">' + nl2br(beforeFoot) + '</p>' +
+        '</div></div>' +
+        '<div class="lp-ba__layer lp-ba__layer--after"><div class="lp-ba__panel"></div><div class="lp-ba__card">' +
+          '<p class="lp-ba__eb">' + esc(ca.label || '이 페이지') + '</p>' +
+          '<p class="lp-ba__h">' + nl2br(afterH) + '</p>' +
+          (afterP ? '<p class="lp-ba__p">' + nl2br(afterP) + '</p>' : '') +
+          '<span class="lp-ba__cta">' + esc(ctaLabel(p)) + ' →</span>' +
+          (afterFoot ? '<p class="lp-ba__foot">' + nl2br(afterFoot) + '</p>' : '') +
+        '</div></div>' +
+        '<div class="lp-ba__divider">' +
+          '<button type="button" class="lp-ba__handle" role="slider" aria-label="화면 좌우 비교 손잡이"' +
+          ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="왼쪽 화면 50퍼센트">↔</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="lp-ba__hint"><b>↔</b> 가운데 손잡이를 좌우로 움직여 보세요 · 키보드 ←→ 도 됩니다</p>' +
+    '</div>';
+  }
+
+  /* ── ⓒ 고객 속마음 강조 밴드 ─────────────────────────────────
+     체크 3개 → 01·02·03 카드 → CTA 순서로 점등합니다(스크립트가 담당).
+     스크립트가 없거나 reduced-motion 이면 처음부터 다 켜진 채로 보입니다. */
+  function mindHtml(p, link) {
+    var ind = industryOf(p);
+    var tone = (ind && MIND_TONES[IND_TONE[ind]]) || MIND_FALLBACK;
+    var who = ind ? (ind + ' 고객은') : '이 페이지를 본 고객은';
+    return '<section class="lp-mind" id="mind">' +
+      '<div class="lp-mind__in">' +
+        '<p class="lp-kicker">고객 시선</p>' +
+        '<h2 class="lp-h2 lp-mind__h">' + esc(who) + '<br>이렇게 생각해요</h2>' +
+        '<p class="lp-mind__sub">페이지를 내리는 동안 남는 생각은 이 세 가지입니다.<br>그 순서대로 답이 보이게 배치했습니다.</p>' +
+        '<ul class="lp-mind__checks">' + tone.checks.map(function (q) {
+          return '<li class="lp-mind__check"><span class="lp-mind__tick" aria-hidden="true">✓</span><span>' + esc(q) + '</span></li>';
+        }).join('') + '</ul>' +
+        '<ol class="lp-mind__steps">' + tone.steps.map(function (s, i) {
+          return '<li class="lp-mind__card"><span class="lp-mind__no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+            '<h3 class="lp-mind__t">' + esc(s.t) + '</h3>' +
+            '<p class="lp-mind__d">' + esc(s.d) + '</p></li>';
+        }).join('') + '</ol>' +
+        '<a class="lp-mind__cta" href="' + esc(link || '#contact') + '">' +
+          '<b>' + esc(tone.cta) + '</b><span>' + esc(ctaLabel(p)) + ' →</span></a>' +
+      '</div></section>';
+  }
 
   function css() {
     return [
@@ -2079,7 +2512,7 @@ window.LPRender = (function () {
 '.lp .lp-zzgal img{width:100%;height:100%;object-fit:cover;display:block}',
 '.lp--zigzag .lp-kicker{letter-spacing:.32em}',
 '.lp--zigzag .lp-close{background:var(--ink);color:var(--bg)}',
-    ].join('\n') + SCT_CSS;
+    ].join('\n') + SCT_CSS + '\n' + SCT2_CSS;
   }
 
   /* ── 조각 ────────────────────────────────────────────────── */
@@ -2260,9 +2693,11 @@ window.LPRender = (function () {
       h.push('<h1 class="lp-h1">' + nl2br(p.name) + '</h1>');
       h.push('<p class="lp-hero__quote">' + nl2br(prose(p.quote.text)) + '</p>');
       if (p.quote.from) h.push('<p class="lp-hero__from">' + esc(p.quote.from) + '</p>');
+      h.push(heroAnnosHtml(p));
     } else {
       var head = heroHeading(p);
-      h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+      h.push('<h1 class="lp-h1">' + hlHeadHtml(p, head.h) + '</h1>');
+      h.push(heroAnnosHtml(p));
     }
     h.push('</div>');
 
@@ -2337,7 +2772,8 @@ window.LPRender = (function () {
       '<div class="lp-hero lp-hero--clg"><div class="lp-wrap lp-clg">',
       '<div class="lp-clg__txt">'];
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
-    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    h.push('<h1 class="lp-h1">' + hlHeadHtml(p, head.h) + '</h1>');
+    h.push(heroAnnosHtml(p));
     h.push('<span class="lp-clg__rule" aria-hidden="true"></span>');
     if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
     h.push(metaLine(p));
@@ -2374,7 +2810,8 @@ window.LPRender = (function () {
       '<div class="lp-hero lp-hero--mg"><div class="lp-wrap lp-mg">',
       '<div class="lp-mg__txt">'];
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
-    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    h.push('<h1 class="lp-h1">' + hlHeadHtml(p, head.h) + '</h1>');
+    h.push(heroAnnosHtml(p));
     if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
     h.push(metaLine(p));
     if (nums.length) {
@@ -2416,7 +2853,8 @@ window.LPRender = (function () {
       '<div class="lp-hero lp-hero--zz"><div class="lp-wrap lp-zz">',
       '<div class="lp-zz__txt">'];
     if (p.eyebrow) h.push('<p class="lp-eyebrow">' + esc(p.eyebrow) + '</p>');
-    h.push('<h1 class="lp-h1">' + nl2br(head.h) + '</h1>');
+    h.push('<h1 class="lp-h1">' + hlHeadHtml(p, head.h) + '</h1>');
+    h.push(heroAnnosHtml(p));
     if (head.lead) h.push('<p class="lp-hero__lead">' + nl2br(head.lead) + '</p>');
     h.push(metaLine(p));
     if (idx.length) {
@@ -2660,10 +3098,10 @@ window.LPRender = (function () {
     '</section>';
   }
 
-  /* 요청 → 반영 전 / 반영 후 */
-  function compareHtml(p) {
-    var c = p.compare;
-    if (!c.before.head && !c.after.head) return '';
+  /* 요청 → 반영 전 / 반영 후 — 위에 좌우로 끌어 보는 비교 슬라이더를 둡니다 */
+  function compareHtml(p, link) {
+    var c = p.compare || {};
+    var hasCmp = !!(c.before && c.after && (c.before.head || c.after.head));
     function card(side, cls, fallback) {
       return '<div class="lp-cmp__card lp-cmp__card--' + cls + '">' +
         '<div class="lp-cmp__top"><span class="lp-cmp__badge">' + esc(side.label || fallback) + '</span>' +
@@ -2677,16 +3115,22 @@ window.LPRender = (function () {
         '</div>' +
       '</div>';
     }
-    return '<section class="lp-sec lp-cmpsec"><p class="lp-kicker">Before / After</p>' +
-      '<h2 class="lp-h2">' + nl2br(c.title || '요청 하나로, 이만큼 달라집니다') + '</h2>' +
-      (c.note ? '<p class="lp-body">' + nl2br(c.note) + '</p>' : '') +
-      ((c.ask || c.reply) ? '<div class="lp-cmp">' +
+    var h2 = hasCmp ? (c.title || '요청 하나로, 이만큼 달라집니다') : '첫 문장이 달라지면,\n남는 시간이 달라집니다';
+    var note = hasCmp ? c.note : '같은 사진, 같은 가격으로 첫 문장만 바꾼 예시입니다.\n가운데 손잡이를 좌우로 움직여 보세요.';
+    var chat = '';
+    if (c.ask || c.reply) {
+      chat = '<div class="lp-cmp">' +
         (c.ask ? '<div class="lp-cmp__line lp-cmp__line--ask"><span class="lp-cmp__who">' + esc(c.ask_label || '대표님 요청') + '</span>' +
           '<p class="lp-cmp__bub lp-cmp__bub--ask">' + nl2br(c.ask) + '</p></div>' : '') +
         (c.reply ? '<div class="lp-cmp__line lp-cmp__line--reply"><span class="lp-cmp__who">' + esc(c.reply_label || '숏폼레시피') + '</span>' +
           '<p class="lp-cmp__bub lp-cmp__bub--reply">' + nl2br(c.reply) + '</p></div>' : '') +
-      '</div>' : '') +
-      '<div class="lp-cmp__pair">' + card(c.before, 'before', '반영 전') + card(c.after, 'after', '반영 후') + '</div>' +
+      '</div>';
+    }
+    return '<section class="lp-sec lp-cmpsec"><p class="lp-kicker">Before / After</p>' +
+      '<h2 class="lp-h2">' + nl2br(h2) + '</h2>' +
+      (note ? '<p class="lp-body">' + nl2br(prose(note)) + '</p>' : '') +
+      chat + baHtml(p, link) +
+      (hasCmp ? '<div class="lp-cmp__pair">' + card(c.before, 'before', '반영 전') + card(c.after, 'after', '반영 후') + '</div>' : '') +
     '</section>';
   }
 
@@ -3004,7 +3448,7 @@ window.LPRender = (function () {
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
     secs.push(showcaseHtml(p, opts));
     secs.push(problemsHtml(p));
-    secs.push(compareHtml(p));
+    secs.push(compareHtml(p, link));
     secs.push(promiseHtml(p));
     secs.push(promiseStepsHtml(p));
     secs.push(optionsHtml(p));
@@ -3019,6 +3463,7 @@ window.LPRender = (function () {
     secs.push(reviewHtml(p, opts));
     secs.push(carCasesHtml(p, opts));
     if (layout === 'zigzag') secs.push(zzGalleryHtml(p, opts));
+    secs.push(mindHtml(p, link));
     secs.push(faqHtml(p));
     secs.push(infoHtml(p, tel));
     secs.push(closeHtml(p, link, tel));
@@ -3191,6 +3636,7 @@ window.LPRender = (function () {
     var page = {
       version: 1,
       name: S(b.name).trim() || '우리 가게',
+      industry: cat,
       eyebrow: [S(b.area).trim(), S(b.category).trim()].filter(Boolean).join(' · ') || S(b.category).trim(),
       tagline: S(b.tagline).trim(),
       theme: theme,
@@ -3362,6 +3808,125 @@ window.LPRender = (function () {
     /* 사진·글꼴이 늦게 와서 카드 높이가 바뀌는 경우를 한 번 더 잽니다 */
     window.addEventListener('load', stackFit);
     setTimeout(stackFit, 1200);
+
+    /* ── 손·마우스 좌우 드래그 BEFORE / AFTER 슬라이더 (2026-12-11)
+       · 가로로 끌 때만 직접 움직입니다(세로 페이지 스크롤은 그대로)
+       · 세로 스와이프는 건드리지 않습니다 — 7px 넘고 가로가 더 클 때만 시작
+       · 손잡이는 button 이라 키보드 ←→ / Home / End 로도 움직입니다 */
+    var bas = lp.querySelectorAll('.lp-ba');
+    for (var bi = 0; bi < bas.length; bi++) {
+      (function (ba) {
+        var stage = ba.querySelector('.lp-ba__stage');
+        var handle = ba.querySelector('.lp-ba__handle');
+        if (!stage) return;
+        var dragging = false, pending = false, sx = 0, sy = 0, ptype = 'mouse';
+        function pct(clientX) {
+          var r = stage.getBoundingClientRect();
+          if (!r.width) return null;
+          return Math.max(4, Math.min(96, ((clientX - r.left) / r.width) * 100));
+        }
+        function paint(v) {
+          stage.style.setProperty('--x', v.toFixed(2) + '%');
+          if (!handle) return;
+          handle.setAttribute('aria-valuenow', String(Math.round(v)));
+          handle.setAttribute('aria-valuetext', '왼쪽 화면 ' + Math.round(v) + '퍼센트');
+        }
+        stage.addEventListener('pointerdown', function (e) {
+          ptype = e.pointerType || 'mouse';
+          sx = e.clientX; sy = e.clientY; pending = true;
+          if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+          /* 마우스는 누른 자리로 바로 이동하고, 손가락은 가로로 끌기 시작할 때만 */
+          if (ptype === 'mouse') {
+            dragging = true;
+            stage.classList.add('is-drag');
+            var p0 = pct(e.clientX);
+            if (p0 !== null) paint(p0);
+          }
+        });
+        stage.addEventListener('pointermove', function (e) {
+          if (!pending) return;
+          if (!dragging) {
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(dy)) return;
+            dragging = true;
+            stage.classList.add('is-drag');
+          }
+          if (e.cancelable) e.preventDefault();
+          var p = pct(e.clientX);
+          if (p !== null) paint(p);
+        });
+        function end() {
+          pending = false;
+          if (!dragging) return;
+          dragging = false;
+          stage.classList.remove('is-drag');
+        }
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        if (handle) {
+          handle.addEventListener('keydown', function (e) {
+            var now = parseFloat(handle.getAttribute('aria-valuenow')) || 50;
+            var next = null;
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = now - 4;
+            else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = now + 4;
+            else if (e.key === 'Home') next = 4;
+            else if (e.key === 'End') next = 96;
+            if (next === null) return;
+            e.preventDefault();
+            paint(Math.max(4, Math.min(96, next)));
+          });
+        }
+      })(bas[bi]);
+    }
+
+    /* ── 강조 밴드 : 고객 속마음 체크 → 01·02·03 카드 → CTA 순차 점등 (2026-12-11) */
+    var minds = lp.querySelectorAll('.lp-mind');
+    for (var mi = 0; mi < minds.length; mi++) {
+      (function (band) {
+        var checks = [].slice.call(band.querySelectorAll('.lp-mind__check'));
+        var cards = [].slice.call(band.querySelectorAll('.lp-mind__card'));
+        var cta = band.querySelector('.lp-mind__cta');
+        var all = checks.concat(cards);
+        function lightAll() {
+          for (var i = 0; i < all.length; i++) all[i].classList.add('is-on');
+          if (cta) cta.classList.add('is-on');
+        }
+        if (reduce || !('IntersectionObserver' in window)) { lightAll(); return; }
+        band.classList.add('lp-mind--anim');
+        function lightSeq(list, step, start, done) {
+          for (var i = 0; i < list.length; i++) {
+            (function (el, n) {
+              window.setTimeout(function () { el.classList.add('is-on'); }, start + n * step);
+            })(list[i], i);
+          }
+          if (done) window.setTimeout(done, start + Math.max(0, list.length - 1) * step + 60);
+        }
+        var cList = band.querySelector('.lp-mind__checks');
+        if (cList && checks.length) {
+          var ioC = new IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+              if (!entries[i].isIntersecting) continue;
+              ioC.unobserve(entries[i].target);
+              lightSeq(checks, 200, 60);
+            }
+          }, { threshold: 0.45 });
+          ioC.observe(cList);
+        }
+        var sList = band.querySelector('.lp-mind__steps');
+        if (sList && cards.length) {
+          var ioS = new IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+              if (!entries[i].isIntersecting) continue;
+              ioS.unobserve(entries[i].target);
+              lightSeq(cards, 300, 80, function () {
+                if (cta) cta.classList.add('is-on');
+              });
+            }
+          }, { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+          ioS.observe(sList);
+        }
+      })(minds[mi]);
+    }
   }
 
   return {
