@@ -483,3 +483,30 @@ html .sflp-sample__meta .lp-meta-dot{ color:#C9C2B7; }
 .sflp-lay__label{ font-size:12.8px; font-weight:750; color:var(--ink); }
 .sflp-lay__note{ font-size:11px; color:var(--muted); line-height:1.45; }
 @media (max-width:520px){ .sflp-lays{ grid-template-columns:1fr 1fr; } .sflp-lay__note{ display:none; } }
+
+/* ── 이용 전후 비교 슬라이더 스위치 (2026-12-12) ────────────────
+   위자드 '페이지에 넣을 섹션'과 고치기 화면이 같이 씁니다.
+   손잡이가 움직이는 실제 스위치 모양 — 상태는 aria-checked 로도 읽힙니다. */
+.sflp-switch{
+  display:flex; align-items:center; gap:11px; width:100%; margin-top:10px;
+  padding:11px 13px; text-align:left; border:1px solid rgba(20,18,16,.12);
+  border-radius:12px; background:#FFFFFF;
+  transition:border-color .14s, background .14s;
+}
+.sflp-switch:hover{ border-color:rgba(182,130,94,.34); }
+.sflp-switch:focus-visible{ outline:2px solid rgba(182,130,94,.55); outline-offset:2px; }
+.sflp-switch__track{
+  position:relative; flex:0 0 auto; width:38px; height:22px; border-radius:999px;
+  background:rgba(20,18,16,.18); transition:background .16s;
+}
+.sflp-switch__track i{
+  position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%;
+  background:#FFFFFF; box-shadow:0 1px 3px rgba(20,18,16,.28); transition:transform .16s;
+}
+.sflp-switch__text{ display:grid; gap:2px; min-width:0; }
+.sflp-switch__text b{ font-size:12.8px; font-weight:750; color:#5C5751; letter-spacing:-.01em; }
+.sflp-switch__text span{ font-size:11.6px; line-height:1.5; color:#8C857D; }
+.sflp-switch.is-on{ border-color:rgba(182,130,94,.38); background:rgba(182,130,94,.06); }
+.sflp-switch.is-on .sflp-switch__track{ background:var(--violet); }
+.sflp-switch.is-on .sflp-switch__track i{ transform:translateX(16px); }
+.sflp-switch.is-on .sflp-switch__text b{ color:#171513; }

@@ -342,6 +342,20 @@ supabase_lp_setup.sql              landing_pages 테이블 · RLS(authenticated 
 - 전문직 5유형을 카드 배지와 유형 필터로 드러냈습니다 — **정면 토킹형 · 시리즈형(법률) / 소비자 가이드형(의료) / 전후 비교형(인테리어) / 현장 토킹형 · 매물 가격 질문형(중고차)**.
   (`js/reel-refs.js`에 `subType` 추가, 법률 2편·피부과 1편·전후 1편·중고차 2편 신규)
 
+### 6-2-4. 이용 전후 비교 슬라이더 ON/OFF 스위치 (2026-12-12, 자산 `?v=1212b`)
+
+- 랜딩페이지의 **이용 전후 비교(BEFORE / AFTER) 섹션을 켜고 끄는 스위치**를 위자드 8번째 질문(사진·디자인) 맨 아래 **`페이지에 넣을 섹션`** 과 **`고치기` 탭** 같은 자리에 두었습니다.
+- **기본값은 켜짐**입니다 — 스위치를 건드리지 않은 기존 19개 시안과 예전에 만든 페이지는 지금과 똑같이 나옵니다(`bodyHtml` 결과가 이전 버전과 바이트까지 동일한 것을 확인).
+- 끄면 `bodyHtml`·`docHtml`(미리보기 iframe · `lp.html` · HTML 다운로드) 어디에도 이 섹션이 그리지 않고, 섹션 번호(`01·02…`)는 `.lp-kicker` CSS 카운터로 매기므로 **앞뒤 번호가 그대로 이어집니다**(예: 04 이용 전과 후가 빠지면 뒤 섹션이 05→04).
+- 스위치는 `<button role="switch" aria-checked>` 라 Enter·Space 로도 켜고 끌 수 있습니다.
+
+`page_data`에 추가된 필드:
+```json
+{ "compare_show": true }
+```
+- 값이 없으면 **켜짐**으로 읽습니다. 끄기는 `compare_show: false` (필요하면 `compare: false` 도 같은 뜻으로 받습니다).
+- `R.normalize()` 가 이 값을 `compare_show` 로 정리하고, `compareHtml()` 이 `false` 일 때 빈 문자열을 돌려줍니다.
+
 ### 6-3. Supabase 설정 (한 번만 + 잠금 SQL)
 1. https://supabase.com/dashboard/project/ehhuplgtmjhqlzqbjput/sql/new
 2. [`supabase_lp_setup.sql`](./supabase_lp_setup.sql) 전문을 붙여넣고 **RUN**.

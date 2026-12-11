@@ -686,6 +686,19 @@ window.LPRender = (function () {
     return { line: S(o.line || o.text || o.title).trim(), note: S(o.note).trim() };
   }
 
+  /* 이용 전후 비교(BEFORE / AFTER) 슬라이더 스위치 — 기본값은 켜짐입니다.
+     page_data 에 값이 없으면 켜진 것으로 봅니다(기존 19개 시안·예전에 만든 페이지가 그대로 보이도록).
+     손으로 만든 page_data 까지 헷갈리지 않게 off 표기를 몇 가지 함께 받습니다. */
+  function compareShowOf(d) {
+    d = O(d);
+    var raw = d.compare_show;
+    if (raw === undefined) raw = d.show_compare;
+    if (raw === undefined && d.compare_off !== undefined) raw = !d.compare_off;
+    if (raw === false || raw === 0 || raw === '0' || raw === 'false' || raw === 'off' || raw === 'no' || raw === 'n') return false;
+    if (d.compare === false || d.compare === 0 || d.compare === 'off' || d.compare === 'false') return false;
+    return true;
+  }
+
   function listOf(v) {
     return A(v).map(function (it) {
       if (typeof it === 'string') return { t: S(it).trim(), on: true };
@@ -827,6 +840,9 @@ window.LPRender = (function () {
           answer: S(x.answer || x.a).trim()
         };
       }).filter(function (x) { return x.q || x.fix; }).slice(0, 4),
+
+      /* 이용 전후 비교 슬라이더를 이 페이지에 그릴지 — 기본 켜짐(고치기·위자드 스위치가 여기를 바꿉니다) */
+      compare_show: compareShowOf(d),
 
       /* 요청 → 반영 전 / 반영 후 비교 */
       compare: (function () {
@@ -3631,8 +3647,11 @@ window.LPRender = (function () {
     '</section>';
   }
 
-  /* 요청 → 반영 전 / 반영 후 — 위에 좌우로 끌어 보는 비교 슬라이더를 둡니다 */
+  /* 요청 → 반영 전 / 반영 후 — 위에 좌우로 끌어 보는 비교 슬라이더를 둡니다.
+     스위치를 끄면 이 섹션 자체를 그리지 않습니다 — 섹션 번호(01·02…)는
+     .lp-kicker 카운터로 매기므로 앞뒤 번호가 자연히 이어집니다. */
   function compareHtml(p, link) {
+    if (p.compare_show === false) return '';
     var c = p.compare || {};
     var hasCmp = !!(c.before && c.after && (c.before.head || c.after.head));
     function card(side, cls, fallback) {
@@ -3981,7 +4000,7 @@ window.LPRender = (function () {
     if (layout === 'checklist' && p.features.length) secs.push('<section class="lp-sec lp-sheetsec">' + sheetHtml(p) + '</section>');
     secs.push(showcaseHtml(p, opts));
     secs.push(problemsHtml(p));
-    secs.push(compareHtml(p, link));
+    if (p.compare_show !== false) secs.push(compareHtml(p, link));
     secs.push(promiseHtml(p));
     secs.push(promiseStepsHtml(p));
     secs.push(optionsHtml(p));
@@ -4200,6 +4219,7 @@ window.LPRender = (function () {
       quote: b.no_quote ? { text: '', from: '' } : { text: S(b.quote).trim(), from: S(b.quote_from).trim() },
       cta: { label: ctaType, href: ctaValue, kind: kind },
       layout: isVariant(S(b.layout).trim()) ? S(b.layout).trim() : '',
+      compare_show: compareShowOf(b),
       place: {
         address: b.online_only ? '' : S(b.place_address).trim(),
         hours: b.hours_note ? '' : S(b.hours).trim(),
@@ -4477,6 +4497,7 @@ window.LPRender = (function () {
     MENU_TITLES: MENU_TITLES,
     NAV_WORDS: NAV_WORDS,
     normalize: normalize,
+    compareShowOf: compareShowOf,
     themeOf: themeOf,
     layoutOf: layoutOf,
     layoutOfP: layoutOfP,

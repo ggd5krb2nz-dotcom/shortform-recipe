@@ -706,6 +706,19 @@
   /* ── 위자드 ─────────────────────────────────────────────── */
   var CATS = Object.keys(R.CATEGORY_PRESETS);
 
+  /* 이용 전후 비교 슬라이더 스위치 — 위자드(만들기)와 고치기 화면이 같은 모양을 씁니다.
+     실제 버튼이라 Enter·Space 둘 다로 켜고 끌 수 있고, 상태는 aria-checked 로 읽힙니다. */
+  function compareSwitchHtml(on, scope) {
+    var attr = scope === 'edit' ? 'data-lp="edit-toggle" data-edit-toggle="compare_show"' : 'data-lp="switch" data-k="compare_show"';
+    return '<button type="button" class="sflp-switch' + (on ? ' is-on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" ' + attr + '>' +
+      '<span class="sflp-switch__track" aria-hidden="true"><i></i></span>' +
+      '<span class="sflp-switch__text"><b>이용 전후 비교 슬라이더</b><span>' +
+        (on ? '표시함 · 손님이 좌우로 끌어 전후를 비교합니다'
+            : '표시 안 함 · 이 섹션을 빼고 앞뒤 번호를 이어 붙입니다') +
+      '</span></span>' +
+    '</button>';
+  }
+
   var STEPS = [
     { key: 'name', tag: '기본 정보', q: '가게 이름이 뭐예요?', hint: '간판에 쓰는 이름 그대로 적어 주세요. 페이지 맨 위에 크게 들어갑니다.', type: 'text', ph: '예) 을지 평양냉면', required: true, suggests: ['을지 평양냉면', '숨 필라테스', '손끝 네일', '새하얀 세탁'] },
     { key: 'tagline', tag: '한 줄 소개', q: '어떤 가게인지 한 줄로 알려 주세요', hint: '업종을 고르면 디자인 톤과 기본 문구가 자동으로 잡혀요.', type: 'tagline', required: true, ph: '예) 매일 아침 직접 뽑는 평양냉면 · 물냉면 9,000원' },
@@ -915,6 +928,9 @@
         '<p class="section-title" style="font-size:13.5px;margin:22px 0 6px">사진 배치</p>' +
         '<p class="hint" style="margin-bottom:9px">색·글꼴(톤)은 그대로 두고 사진을 놓는 방식만 바꿉니다. 업종에 맞는 걸 골라 두면 그대로 저장돼요.</p>' +
         layoutPicker(a('layout'), 'wizard') +
+        '<p class="section-title" style="font-size:13.5px;margin:22px 0 6px">페이지에 넣을 섹션</p>' +
+        '<p class="hint" style="margin-bottom:9px">이용 전후 비교는 손님이 좌우로 끌어 보는 슬라이더입니다. 끄면 이 섹션을 빼고 앞뒤 섹션 번호가 이어져 만들어집니다.</p>' +
+        compareSwitchHtml(a('compare_show') !== false, 'wizard') +
       '</div>';
     }
 
@@ -945,6 +961,7 @@
       ['여는 시간', A2.hours_note ? '시간은 문의로 안내' : A2.hours],
       ['디자인 톤', (R.THEMES[A2.theme || ''] || {}).label || '업종 기본'],
       ['사진 배치', (R.LAYOUT_VARIANTS[A2.layout || ''] || {}).label || '톤 기본'],
+      ['이용 전후 비교', A2.compare_show === false ? '끔 (섹션 빼기)' : '켬'],
       ['사진', photoSummary()]
     ];
     return rows.map(function (r) {
@@ -1097,6 +1114,7 @@
       car_cases: isCarCat() ? [carCase()] : [],
       theme: S(A2.theme).trim(),
       layout: S(A2.layout).trim(),
+      compare_show: A2.compare_show !== false,
       area: S(A2.area).trim()
     };
   }
@@ -1267,7 +1285,10 @@
             return photoSlotHtml('car:' + slot.k, slot.label, (c0.shots || {})[slot.k], { theme: p.theme, scope: 'edit' });
           }).join('') + '</div>';
       })()) +
-      '<p class="section-title" style="font-size:13.5px;margin:8px 0 0">색상 톤</p>' + toneOptions(st.editTheme || p.theme) +
+      '<p class="section-title" style="font-size:13.5px;margin:18px 0 6px">페이지에 넣을 섹션</p>' +
+      '<p class="hint" style="margin-bottom:9px">끄면 미리보기와 내려받는 HTML 에서 이 섹션이 빠지고, 앞뒤 섹션 번호(01·02…)가 이어집니다.</p>' +
+      compareSwitchHtml(p.compare_show !== false, 'edit') +
+      '<p class="section-title" style="font-size:13.5px;margin:18px 0 0">색상 톤</p>' + toneOptions(st.editTheme || p.theme) +
       '<p class="section-title" style="font-size:13.5px;margin:18px 0 6px">사진 배치</p>' +
       '<p class="hint" style="margin-bottom:9px">같은 색이라도 사진을 놓는 방식이 다르면 페이지 인상이 달라집니다.</p>' +
       layoutPicker(p.layout, 'edit') +
@@ -1313,6 +1334,7 @@
       car_cases: cars,
       story: { title: p.story.title, body: val('story') },
       layout: S(p.layout).trim(),
+      compare_show: p.compare_show !== false,
       photos: p.photos,
       features: p.features,
       menu: menu.length ? menu : p.menu,
@@ -1625,6 +1647,22 @@
         var k = t.getAttribute('data-k');
         st.wizard.answers[k] = !st.wizard.answers[k];
         renderWizard();
+        break;
+      }
+      /* 이용 전후 비교 슬라이더 — 기본값이 켜짐이라 '켜짐이 아닐 때만 꺼짐'으로 뒤집어 기억합니다. */
+      case 'switch': {
+        readStep();
+        var sw = t.getAttribute('data-k');
+        st.wizard.answers[sw] = !(st.wizard.answers[sw] !== false);
+        renderWizard();
+        break;
+      }
+      case 'edit-toggle': {
+        var draft = readEdit(st.editDraft || pageOf(st.current));
+        var ek = t.getAttribute('data-edit-toggle');
+        if (ek === 'compare_show') draft.compare_show = !(draft.compare_show !== false);
+        st.editDraft = draft;
+        renderProject();
         break;
       }
       case 'tone': {
