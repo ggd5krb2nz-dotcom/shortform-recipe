@@ -46,6 +46,7 @@ h1,h2,h3,p,ul,ol,li,figure,dl,dd,dt{margin:0}
 ul,ol{padding:0;list-style:none}
 :focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.nw{white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;transition:top .2s}
 .skip:focus{top:12px}
 
@@ -242,7 +243,7 @@ ul,ol{padding:0;list-style:none}
 
 /* ── 4단계 한 번에 ─────────────────────────────────────── */
 .flow{display:grid;gap:clamp(18px,3vw,28px);margin-top:clamp(26px,4vw,40px)}
-@media (min-width:900px){.flow{grid-template-columns:1.25fr .75fr;align-items:start}}
+@media (min-width:900px){.flow{grid-template-columns:1fr}}
 .flow__list{display:grid;gap:0;border-top:2px solid var(--brand)}
 .flow__step{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:clamp(16px,2.2vw,22px) 0;border-bottom:1px solid var(--line)}
 .flow__no{font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:var(--brand-d);padding-top:4px}
@@ -251,15 +252,6 @@ ul,ol{padding:0;list-style:none}
 .flow__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .flow__meta span{font-size:10.8px;font-weight:700;letter-spacing:.01em;color:var(--brand-d);
   border:1px solid rgba(124,58,237,.4);border-radius:999px;padding:3px 9px}
-.flow__note{background:linear-gradient(158deg,#4C1D95 0%,#2E1065 48%,#121024 92%);color:#F7F6FC;border-radius:var(--radius);
-  padding:clamp(22px,3vw,30px);box-shadow:0 18px 44px rgba(46,16,101,.22)}
-.flow__note .k{font-size:10px;font-weight:800;letter-spacing:.2em;color:rgba(247,246,252,.6)}
-.flow__note h3{margin-top:12px;font-family:var(--serif);font-size:clamp(18px,2.2vw,22px);font-weight:400;line-height:1.5;letter-spacing:-.03em}
-.flow__note h3 em{font-style:normal;color:var(--lime)}
-.flow__note p{margin-top:12px;font-size:12.8px;line-height:1.85;color:rgba(247,246,252,.72)}
-.flow__note ul{margin-top:14px;display:grid;gap:7px}
-.flow__note li{display:grid;grid-template-columns:14px 1fr;gap:8px;font-size:12.4px;line-height:1.7;color:rgba(247,246,252,.8)}
-.flow__note li::before{content:"✓";color:var(--lime);font-weight:800;font-size:11px}
 
 /* ── 비교 3단 (시간·관리·비용) ─────────────────────────── */
 .cmp3{margin-top:clamp(26px,4vw,40px);border-top:2px solid var(--brand)}
@@ -296,12 +288,12 @@ ul,ol{padding:0;list-style:none}
 .pkg__name{margin-top:12px;font-family:var(--serif);font-size:clamp(19px,2.3vw,23px);font-weight:500;line-height:1.45;letter-spacing:-.03em}
 .pkg__desc{margin-top:7px;font-size:12.8px;line-height:1.75;color:var(--muted)}
 .pkg__price{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
-.pkg__price b{font-family:var(--serif);font-size:clamp(26px,3.4vw,32px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.pkg__price b{font-family:var(--serif);font-size:clamp(26px,3.4vw,32px);font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap}
 .pkg--pick .pkg__price b{color:var(--brand-d)}
 .pkg--pick .pkg__list li::before{color:var(--pink-d)}
 .pkg--pick .pkg__k b{border-color:rgba(244,63,94,.55);color:var(--pink-d)}
 .pkg__price small{display:block;margin-top:6px;font-size:11.4px;color:var(--muted);letter-spacing:0}
-.pkg__price small s{color:var(--muted);opacity:.75}
+.pkg__price small s{color:var(--muted);opacity:.75;white-space:nowrap}
 .pkg__list{margin-top:16px;display:grid;gap:9px;font-size:12.7px;line-height:1.6}
 .pkg__list li{display:grid;grid-template-columns:14px 1fr;gap:8px}
 .pkg__list li::before{content:"✓";color:var(--brand-d);font-weight:800;font-size:11px;line-height:1.7}
@@ -549,8 +541,8 @@ ul,ol{padding:0;list-style:none}
             영상 첫 문장과 페이지 첫 문장을 <b class="mark">같은 말로</b> 잇습니다.
           </p>
           <ul class="nums">
-            <li><b>99,000원~</b><span>초기 특가 · 랜딩 1장</span></li>
-            <li><b>5일~</b><span>랜딩만 맡길 때</span></li>
+            <li><b>99,000원~</b><span>초기 특가 · 릴스 1편</span></li>
+            <li><b>5일~</b><span>영상 1편부터 시작</span></li>
             <li><b>19업종</b><span>숏폼 + 랜딩 한 번에</span></li>
           </ul>
           <div class="btns">
@@ -926,17 +918,6 @@ ul,ol{padding:0;list-style:none}
             </div>
           </li>
         </ol>
-
-        <aside class="flow__note">
-          <p class="k">Setting</p>
-          <h3>호스팅·도메인,<br><em>새로 살 필요 없습니다.</em></h3>
-          <p>페이지는 한 장짜리 HTML로 넘겨드립니다.<br>지금 쓰는 호스팅이나 무료 정적 호스팅에 올리는 방법까지 안내합니다.</p>
-          <ul>
-            <li>서버·DB 세팅이 필요한 기능은 넣지 않습니다</li>
-            <li>그래서 페이지가 가볍고, 모바일에서 바로 열립니다</li>
-            <li>도메인·호스팅 비용은 제작비에 포함되지 않습니다</li>
-          </ul>
-        </aside>
       </div>
     </div>
   </section>
@@ -955,7 +936,7 @@ ul,ol{padding:0;list-style:none}
         <div class="cmp3__row">
           <p class="cmp3__k">시간<span>시작까지</span></p>
           <p class="cmp3__cell cmp3__cell--old">영상·페이지·디자인 업체마다 견적을 받고 일정을 맞춥니다. 순서를 맞추는 동안 시작이 밀립니다.</p>
-          <p class="cmp3__cell cmp3__cell--new">상담 D+0, 무료 진단 D+1, 기획 확정 D+2. 랜딩 5일 / 랜딩+릴스 7일 / 5편 14일.</p>
+          <p class="cmp3__cell cmp3__cell--new">상담 D+0, 무료 진단 D+1, 기획 확정 D+2. 릴스 1편 5일 / 랜딩+릴스 7일 / 5편 14일.</p>
         </div>
         <div class="cmp3__row">
           <p class="cmp3__k">관리<span>중간 확인</span></p>
@@ -984,16 +965,15 @@ ul,ol{padding:0;list-style:none}
       <div class="pkgs">
         <article class="pkg">
           <p class="pkg__k">Standard <b>특가</b></p>
-          <h3 class="pkg__name">심플 원페이지 랜딩</h3>
-          <p class="pkg__desc">페이지 한 장만 필요한 대표님</p>
+          <h3 class="pkg__name">릴스·쇼츠 1편</h3>
+          <p class="pkg__desc">영상 1편부터 가볍게 시작해 보세요</p>
           <p class="pkg__price"><b>99,000원</b><small>초기 특가 · 정가 <s>290,000원</s></small></p>
           <ul class="pkg__list">
-            <li>랜딩페이지 1장 (심플 원페이지)</li>
-            <li>첫 3초 카피 1안 · 랜딩 카피 전문</li>
-            <li>버튼·문의 폼 연결</li>
-            <li>HTML 원본 인계</li>
+            <li>릴스·쇼츠 1편</li>
+            <li>첫 3초 후킹·대본 1안</li>
+            <li>컷 편집·자막·규격 맞춤</li>
+            <li>업로드 계정 명의 귀속</li>
             <li>수정 2회 · 작업일 5일</li>
-            <li class="off">릴스·쇼츠 편집</li>
           </ul>
           <div class="pkg__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 구성으로 상담</a></div>
         </article>
@@ -1025,7 +1005,7 @@ ul,ol{padding:0;list-style:none}
             <li>릴스·쇼츠 5편</li>
             <li>후킹 330선에서 업종 핀셋 5안</li>
             <li>카톡·전화·폼 연결까지</li>
-            <li>기획안·촬영표·소스 문서화</li>
+            <li>기획안·촬영표</li>
             <li>수정 3회 · 작업일 14일</li>
           </ul>
           <div class="pkg__btn"><a class="btn btn--ghost btn--sm" href="#contact">이 구성으로 상담</a></div>
@@ -1033,10 +1013,10 @@ ul,ol{padding:0;list-style:none}
       </div>
 
       <div class="pkgs__note">
-        <p><b>세 구성 공통</b> · 19업종 랜딩 시안에서 업종에 맞는 톤·폰트·사진 배치로 제작 / 모바일·PC 반응형 / 원본 인계 / 30일 오류 수정 / 결제 전 무료 진단 1회</p>
-        <p><b>부가 옵션</b> · 추가 수정 1회 30,000원 / 릴스 1편 추가 90,000원 / 도메인·호스팅은 미포함(방법만 안내)</p>
+        <p><b>랜딩 포함 구성(DELUXE·PREMIUM) 공통</b> · 19업종 랜딩 시안에서 업종에 맞는 톤·폰트·사진 배치로 제작 / 모바일·PC 반응형 / 원본 인계 / 30일 오류 수정 / 결제 전 무료 진단 1회</p>
+        <p><b>부가 옵션</b> · 추가 수정 1회 30,000원 / 릴스 1편 추가 90,000원</p>
         <p class="warn"><b>메타 픽셀 설치와 DB(리드) 수집 연동은 하지 않습니다.</b><br>광고는 대표님 계정에서 직접 집행하시고, 저희는 소재와 페이지까지 맡습니다.</p>
-        <p>지금은 초기 리뷰 확보 기간 한정 특가입니다. 리뷰 5건이 되면 정상가(290,000 / 690,000 / 1,290,000원)로 인상됩니다.</p>
+        <p>지금은 초기 리뷰 확보 기간 한정 특가입니다. 리뷰 5건이 되면 <span class="nw">정상가(290,000 / 690,000 / 1,290,000원)</span>로 인상됩니다.</p>
       </div>
     </div>
   </section>
@@ -1095,15 +1075,7 @@ ul,ol{padding:0;list-style:none}
         </details>
         <details>
           <summary>특가는 언제까지인가요?</summary>
-          <p class="faq__a">초기 리뷰 확보 기간 한정입니다. 리뷰 5건이 달성되면 정상가(290,000 / 690,000 / 1,290,000원)로 인상됩니다.<br>인상 전에 시작하시면 특가로 진행됩니다.</p>
-        </details>
-        <details>
-          <summary>메타 픽셀이나 DB(리드) 연동도 해 주나요?</summary>
-          <p class="faq__a">하지 않습니다. 저희는 소재와 페이지까지입니다.<br>광고 집행과 픽셀 설치는 대표님 계정에서 하시고, 연결이 필요하면 방법만 안내해 드립니다.</p>
-        </details>
-        <details>
-          <summary>도메인·호스팅도 맡길 수 있나요?</summary>
-          <p class="faq__a">비용이 드는 계약은 대신하지 않습니다. 페이지는 한 장짜리 HTML로 넘겨드리고, 지금 쓰는 호스팅이나 무료 정적 호스팅에 올리는 방법까지 안내합니다.</p>
+          <p class="faq__a">초기 리뷰 확보 기간 한정입니다. 리뷰 5건이 달성되면 <span class="nw">정상가(290,000 / 690,000 / 1,290,000원)</span>로 인상됩니다.<br>인상 전에 시작하시면 특가로 진행됩니다.</p>
         </details>
         <details>
           <summary>최소 계약 기간이 있나요?</summary>
@@ -1111,7 +1083,7 @@ ul,ol{padding:0;list-style:none}
         </details>
         <details>
           <summary>원본과 계정은 누구 것인가요?</summary>
-          <p class="faq__a">대표님 것입니다. 업로드 계정과 편집 원본을 처음부터 대표님 명의로 열고, 납품 목록에 적어 드립니다.<br>랜딩도 HTML 원본과 함께 인계합니다.</p>
+          <p class="faq__a">대표님 것입니다. 업로드 계정과 편집 원본을 처음부터 대표님 명의로 열고, 납품 목록에 적어 드립니다.</p>
         </details>
         <details>
           <summary>편집만 맡길 수 있나요?</summary>
